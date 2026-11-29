@@ -5,9 +5,12 @@
  * The website sends one small JSON beacon per click (website/assets/download-notify.js). It
  * carries no IP address, cookie or visitor ID, only what the browser itself reports: the
  * installer file and version, operating system and browser estimated from the user agent,
- * languages, time zone, screen size, referrer, UTM tags and which button was clicked. Country is
- * estimated from the time zone below; city is never collected. A click is not a finished
- * download, because browsers do not report that.
+ * languages, time zone, screen size, referrer, UTM tags and which button was clicked, plus city,
+ * state and country that the page looked up from the visitor's IP with GeoJS (the IP itself is
+ * not sent here). Country is also estimated from the time zone below. Clicks on the Aira APK
+ * (sahkarmi.site/aira) get their own "Aira download" mail with phone / tablet / laptop and the
+ * phone model when the browser shows it. A click is not a finished download, because browsers do
+ * not report that.
  *
  * Set-up (all in the Google account that should send the mail, e.g. the Sahkarmi sender account):
  *   1. script.google.com → New project → paste this file.
@@ -59,17 +62,23 @@ function doPost(e) {
     return out({ ok: false, error: "unexpected payload" });
   }
   var file = clean(data.file, 120);
-  if (!/^Sahkarmi-[0-9][0-9A-Za-z.\-]*\.(exe|dmg|AppImage|zip)$/.test(file)) {
+  var isAira = /^Aira(-[0-9][0-9A-Za-z.\-]*)?\.apk$/.test(file);
+  if (!isAira && !/^Sahkarmi-[0-9][0-9A-Za-z.\-]*\.(exe|dmg|AppImage|zip)$/.test(file)) {
     return out({ ok: false, error: "unexpected file" });
   }
 
   var click = {
     time: new Date(),
+    app: isAira ? "Aira" : "Sahkarmi",
     file: file,
     version: clean(data.version, 40),
     os: clean(data.os, 80),
     browser: clean(data.browser, 80),
     device: clean(data.device, 40),
+    model: clean(data.model, 60),
+    city: clean(data.city, 80),
+    region: clean(data.region, 80),
+    ipCountry: clean(data.country, 80),
     pageLanguage: clean(data.pageLang, 20),
     browserLanguages: clean(data.languages, 120),
     timeZone: clean(data.timeZone, 60),
@@ -81,6 +90,7 @@ function doPost(e) {
     button: clean(data.button, 60),
     userAgent: clean(data.userAgent, MAX_FIELD),
   };
+  click.location = locationText(click);
 
   // The same browser clicking twice within two minutes is one download attempt.
   var cache = CacheService.getScriptCache();
@@ -111,15 +121,16 @@ function doPost(e) {
     MailApp.sendEmail({
       to: recipient,
       subject:
-        "Sahkarmi download: " +
+        click.app +
+        " download: " +
         (click.version || click.file) +
         " · " +
-        (click.os || "unknown OS") +
+        (click.app === "Aira" ? click.device || click.os || "unknown device" : click.os || "unknown OS") +
         " · " +
-        (click.country || click.timeZone || "unknown place"),
+        (click.location || click.timeZone || "unknown place"),
       body: renderText(click, total),
       htmlBody: renderHtml(click, total),
-      name: "Sahkarmi Downloads",
+      name: click.app + " Downloads",
     });
     return out({ ok: true });
   } finally {
@@ -369,10 +380,10 @@ function appendDigestLine(props, day, click) {
   var line =
     [
       Utilities.formatDate(click.time, Session.getScriptTimeZone(), "HH:mm"),
-      click.version,
-      click.os,
+      (click.app === "Aira" ? "Aira " : "") + click.version,
+      click.app === "Aira" ? click.device : click.os,
       click.browser,
-      click.country || click.timeZone,
+      click.location || click.timeZone,
       shortSource(click),
     ].join(" | ") + "\n";
   lines = (lines + line).slice(-8000);
@@ -385,17 +396,40 @@ function shortSource(click) {
   return click.referrer.replace(/^https?:\/\//, "").split("/")[0];
 }
 
+/** "City, State, Country" from the IP estimate; falls back to the time-zone country. */
+function locationText(click) {
+  var parts = [click.city, click.region, click.ipCountry || click.country].filter(function (part) {
+    return part;
+  });
+  var seen = {};
+  return parts
+    .filter(function (part) {
+      if (seen[part]) return false;
+      seen[part] = true;
+      return true;
+    })
+    .join(", ");
+}
+
+function headline(click) {
+  return click.app === "Aira"
+    ? "Someone clicked Download for Aira (Android) on sahkarmi.site."
+    : "Someone clicked Download on sahkarmi.site.";
+}
+
 function renderText(click, total) {
   return [
-    "Someone clicked Download on sahkarmi.site.",
+    headline(click),
     "",
     "Time: " + click.time.toISOString() + " (" + Session.getScriptTimeZone() + " " +
       Utilities.formatDate(click.time, Session.getScriptTimeZone(), "dd MMM yyyy HH:mm:ss") + ")",
+    "Location (city, state, country; estimate from IP): " + (click.location || "unknown"),
     "Installer: " + click.file,
     "App version: " + click.version,
     "Operating system (estimate): " + click.os,
     "Browser (estimate): " + click.browser,
     "Device: " + click.device,
+    "Phone model: " + (click.model || "not shown by the browser"),
     "Country (estimate from time zone): " + (click.country || "unknown"),
     "Time zone: " + click.timeZone,
     "Page language: " + click.pageLanguage,
@@ -409,7 +443,7 @@ function renderText(click, total) {
     "Clicks today: " + total,
     "Status: download started from the website. Browsers do not report whether a download " +
       "finished; GitHub's per-file counts on the Releases page are the reference total.",
-    "No IP address, cookie or visitor ID is collected.",
+    "No IP address, cookie or visitor ID is stored; the city is an estimate.",
   ].join("\n");
 }
 
@@ -417,11 +451,13 @@ function renderHtml(click, total) {
   var rows = [
     ["Time", Utilities.formatDate(click.time, Session.getScriptTimeZone(), "dd MMM yyyy HH:mm:ss") +
       " (" + Session.getScriptTimeZone() + ")"],
+    ["Location", (click.location || "unknown") + " (city, state, country; estimate from IP)"],
     ["Installer", click.file],
     ["App version", click.version],
     ["Operating system", click.os + " (estimate)"],
     ["Browser", click.browser + " (estimate)"],
     ["Device", click.device],
+    ["Phone model", click.model || "not shown by the browser"],
     ["Country", (click.country || "unknown") + " (estimate from time zone)"],
     ["Time zone", click.timeZone],
     ["Page language", click.pageLanguage],
@@ -434,7 +470,7 @@ function renderHtml(click, total) {
     ["Clicks today", String(total)],
   ];
   var html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#1d1d1f">' +
-    "<p><b>Someone clicked Download on sahkarmi.site.</b></p>" +
+    "<p><b>" + escapeHtml(headline(click)) + "</b></p>" +
     '<table cellpadding="6" style="border-collapse:collapse">';
   for (var i = 0; i < rows.length; i += 1) {
     html += '<tr><td style="color:#666;vertical-align:top">' + escapeHtml(rows[i][0]) +
@@ -443,7 +479,8 @@ function renderHtml(click, total) {
   return html + "</table>" +
     '<p style="color:#666;font-size:12px">Status: download started from the website. Browsers ' +
     "do not report whether a download finished; GitHub's per-file counts on the Releases page are " +
-    "the reference total. No IP address, cookie or visitor ID is collected.</p></div>";
+    "the reference total. No IP address, cookie or visitor ID is stored; the city is an " +
+    "estimate.</p></div>";
 }
 
 function clean(value, max) {
