@@ -185,6 +185,11 @@ interface PageInput {
   extraGraph?: object[];
   /** Site path of the page's own share picture, 1200 x 800. */
   picture?: string;
+  /**
+   * false = "noindex, follow": the page stays live and its links are followed, but search
+   * engines are asked not to list it, so Google spends its crawl on the stronger pages.
+   */
+  indexable?: boolean;
 }
 
 function page({
@@ -196,6 +201,7 @@ function page({
   faqs,
   extraGraph = [],
   picture,
+  indexable = true,
 }: PageInput) {
   const url = `${ORIGIN}${path}`;
   const graph = [
@@ -250,7 +256,7 @@ function page({
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}" />
   <link rel="canonical" href="${url}" />
-  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="robots" content="${indexable ? "index, follow, max-image-preview:large" : "noindex, follow"}" />
   <meta name="theme-color" content="#FBF7F0" />
   <meta name="sahkarmi-download-notify" content="" />
   <script src="/assets/download-notify.js" defer></script>
@@ -476,6 +482,7 @@ ${sections.join("\n\n")}`;
     body,
     faqs,
     picture: COWORKER_EXTRAS[agent.id] ? `/assets/coworkers/${agent.id}-1200.webp` : undefined,
+    indexable: isIndexedCoworker(agent),
   });
 }
 
@@ -635,11 +642,26 @@ export function coworkerUrls() {
   ];
 }
 
+/**
+ * Coworker pages offered to search engines: the hub, the category pages and the coworkers with
+ * hand-written extras (scripts/coworker-page-extras.ts). The other coworker pages stay live but
+ * carry "noindex, follow" and stay out of the sitemap; adding an extra brings a page back.
+ */
+export const isIndexedCoworker = (agent: AgentTemplate) => Boolean(COWORKER_EXTRAS[agent.id]);
+
+export function sitemapCoworkerUrls() {
+  return [
+    `${ORIGIN}${HUB_PATH}`,
+    ...AGENT_CATEGORIES.map((category) => `${ORIGIN}${categoryPath(category)}`),
+    ...AGENT_CATALOG.filter(isIndexedCoworker).map((agent) => `${ORIGIN}${pagePath(agent)}`),
+  ];
+}
+
 /** The sitemap with its generated coworker block replaced (or added before </urlset>). */
 export function withCoworkerSitemap(sitemap: string) {
   const block = [
     SITEMAP_START,
-    ...coworkerUrls().map(
+    ...sitemapCoworkerUrls().map(
       (loc) =>
         `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${
           COWORKER_EXTRAS[loc.replace(/^.*\/|\.html$/g, "")]
