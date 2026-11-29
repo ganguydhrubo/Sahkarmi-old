@@ -3,7 +3,13 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { AGENT_CATALOG } from "../src/shared/agent-catalog";
-import { coworkerUrls, renderCoworkerPages, withCoworkerSitemap } from "./coworker-pages-lib";
+import {
+  coworkerUrls,
+  isIndexedCoworker,
+  renderCoworkerPages,
+  sitemapCoworkerUrls,
+  withCoworkerSitemap,
+} from "./coworker-pages-lib";
 
 const site = join(__dirname, "..", "website");
 const pages = renderCoworkerPages();
@@ -22,6 +28,25 @@ describe("website coworker pages", () => {
     expect(readdirSync(join(site, "coworkers")).length).toBe(pages.size);
     const sitemap = readFileSync(join(site, "sitemap.xml"), "utf8");
     expect(withCoworkerSitemap(sitemap)).toBe(sitemap);
+  });
+
+  it("offers only the hub, categories and coworkers with extras to search engines", () => {
+    const sitemap = readFileSync(join(site, "sitemap.xml"), "utf8");
+    for (const agent of AGENT_CATALOG) {
+      const html = pages.get(`coworkers/${agent.id}.html`) ?? "";
+      const url = `<loc>https://sahkarmi.site/coworkers/${agent.id}.html</loc>`;
+      if (isIndexedCoworker(agent)) {
+        expect(html, agent.id).toContain('<meta name="robots" content="index, follow');
+        expect(sitemap.includes(url), agent.id).toBe(true);
+      } else {
+        expect(html, agent.id).toContain('<meta name="robots" content="noindex, follow" />');
+        expect(sitemap.includes(url), agent.id).toBe(false);
+      }
+    }
+    expect(pages.get("coworkers/index.html")).toContain(
+      '<meta name="robots" content="index, follow',
+    );
+    expect(sitemapCoworkerUrls().length).toBe(16 + AGENT_CATALOG.filter(isIndexedCoworker).length);
   });
 
   it("meet the site's title, description, h1 and structured-data rules", () => {
