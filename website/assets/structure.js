@@ -116,6 +116,14 @@
       });
       frame.src = address();
     };
+    // The page language menu also sets the preview language.
+    document.addEventListener("sahkarmi:language", (event) => {
+      previewLang = event.detail;
+      for (const other of document.querySelectorAll("[data-try-lang]")) {
+        other.setAttribute("aria-pressed", String(other.dataset.tryLang === previewLang));
+      }
+      if (frame.src) frame.src = address();
+    });
     // Language chips: the preview opens again in the chosen language.
     const langButtons = [...document.querySelectorAll("[data-try-lang]")];
     for (const button of langButtons) {

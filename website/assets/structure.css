@@ -263,3 +263,41 @@ html.is-mac .hero-cta .os-there { display: block; }
 .dl-card.store { padding-top: 46px; }
 .dl-card.store .ribbon { top: 12px; right: auto; left: 20px; }
 .mac-tile svg { width: 54%; height: 54%; }
+
+/* ---------- Teams: header link and home band ---------- */
+.nav .nav-teams { margin-left: 6px; padding: 7px 14px; border-radius: 999px; color: var(--saffron-deep); border: 1.5px solid var(--saffron); font-weight: 700; }
+.nav .nav-teams:hover { background: var(--saffron); color: #fff; }
+.teams-band { padding-block: clamp(36px, 5vw, 64px); }
+.teams-band-in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: clamp(20px, 4vw, 56px); align-items: center; padding: clamp(24px, 4vw, 48px); border-radius: 28px; background: var(--indigo); color: #fff; }
+.teams-band-eyebrow { margin: 0 0 8px; color: var(--turmeric); font-weight: 700; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+.teams-band h2 { margin: 0 0 12px; color: #fff; }
+.teams-band h2::after { display: none; }
+.teams-band-lead { margin: 0 0 20px; color: rgba(255, 255, 255, 0.86); font-size: clamp(16px, 1.6vw, 18px); }
+.teams-band-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.teams-band-mail { color: #fff; font-weight: 700; text-underline-offset: 4px; }
+.teams-band-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.teams-band-list li { display: grid; gap: 2px; padding: 13px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.16); }
+.teams-band-list b { font-size: 16.5px; }
+.teams-band-list span { font-size: 14.5px; color: rgba(255, 255, 255, 0.8); }
+@media (max-width: 900px) { .teams-band-in { grid-template-columns: 1fr; } .nav .nav-teams { margin: 10px 0 0; text-align: center; } }
+
+/* ---------- Header language menu ---------- */
+.site-lang { position: relative; }
+.site-lang-btn { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 12px; border-radius: 999px; cursor: pointer; font: inherit; color: var(--text); background: var(--card-solid); border: 1px solid var(--line-2); }
+.site-lang-btn b { font-size: 14px; font-weight: 800; }
+.site-lang-btn:hover { border-color: var(--saffron); }
+.site-lang-list { position: absolute; top: calc(100% + 8px); right: 0; z-index: 70; list-style: none; margin: 0; padding: 8px; width: 300px; max-height: min(70vh, 460px); overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; border-radius: 16px; background: var(--card-solid); border: 1px solid var(--line-2); box-shadow: var(--shadow); }
+.site-lang-list[hidden] { display: none; }
+.site-lang-list button { width: 100%; text-align: start; font: inherit; font-size: 15px; font-weight: 600; padding: 9px 12px; border-radius: 10px; cursor: pointer; color: var(--text); background: transparent; border: 0; }
+.site-lang-list button:hover { background: var(--card); }
+.site-lang-list button[aria-current="true"] { background: var(--saffron); color: #fff; }
+.site-lang.busy .site-lang-btn { opacity: 0.6; }
+@media (max-width: 520px) { .site-lang-list { position: fixed; top: 74px; right: 10px; left: 10px; width: auto; } .site-lang-btn { padding: 0 10px; } }
+
+/* ---------- Download cards: two wide cards in a row, so nothing is squeezed ---------- */
+@media (min-width: 900px) { #download .dl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 1040px; } }
+.try-dl { text-align: center; margin: 22px 0 0; }
+
+/* The old two-language switch gives way to the 17-language menu. */
+.lang[hidden] { display: none !important; }
+.try-langs p span { color: inherit; }
