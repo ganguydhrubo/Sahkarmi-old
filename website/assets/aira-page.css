@@ -89,3 +89,9 @@
   .also a:last-child { padding-left: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .aira-bar, .dl-main, .try-chips button { transition: none; } }
+
+/* The stores' own logos */
+.dl-logo { background: none; border-radius: 12px; overflow: hidden; }
+.dl-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.also img.store-ic { background: none; border-radius: 5px; padding: 0; }
+@media (min-width: 900px) { .download-links { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
