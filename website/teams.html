@@ -49,7 +49,7 @@
         <svg viewBox="0 0 120 120" aria-hidden="true"><defs><clipPath id="l"><rect x="14" y="30" width="58" height="74" rx="29"/></clipPath></defs><rect x="14" y="30" width="58" height="74" rx="29" fill="#3b4a8c"/><rect x="48" y="16" width="58" height="74" rx="29" fill="#E8772E"/><rect x="48" y="16" width="58" height="74" rx="29" fill="#8E3F1E" clip-path="url(#l)"/></svg>
         Sahkarmi
       </a>
-      <nav aria-label="Site"><a class="nav-wide" href="/#try">Try the app</a><a class="nav-wide" href="/use-cases.html">Use cases</a><a href="/#download">Download</a><a href="#brief">Write to us</a></nav>
+      <nav aria-label="Site"><a class="nav-wide" href="/#try">Try the app</a><a class="nav-wide" href="/use-cases.html">Use cases</a><a href="/#download">Download</a><a href="#brief">Contact</a></nav>
     </div>
   </header>
 
@@ -156,8 +156,8 @@
         <p class="tm-eyebrow">How it goes</p>
         <h2>One desk first. Then the whole team.</h2>
         <ol class="tm-steps">
-          <li><span>1</span><h3>You write to us</h3><p>Tell us your team size, your trade and three jobs that eat your time. The form below writes the email for you.</p></li>
-          <li><span>2</span><h3>We choose three jobs</h3><p>We reply by email with the coworkers that fit those jobs and what each one needs from you.</p></li>
+          <li><span>1</span><h3>You write to us</h3><p>Tell us your team size, your trade and three jobs that eat your time, by email or on Telegram.</p></li>
+          <li><span>2</span><h3>We choose three jobs</h3><p>We reply with the coworkers that fit those jobs and what each one needs from you.</p></li>
           <li><span>3</span><h3>One desk first</h3><p>We set it up on one computer. You see real work on your own files, with your approval at every risky step.</p></li>
           <li><span>4</span><h3>Then every desk</h3><p>The same setup goes to the other computers, the workflows are shared as files, and your people get a short training.</p></li>
         </ol>
@@ -190,70 +190,30 @@
         <ul>
           <li><b>The app is free.</b> Sahkarmi is open source under the Apache 2.0 licence. Nothing on this page changes that.</li>
           <li><b>It runs on your computers.</b> We do not run a cloud server for you, and your files do not come to us.</li>
-          <li><b>Help is agreed first.</b> Set-up, custom coworkers and training are agreed with you by email before any work starts.</li>
+          <li><b>Help is agreed first.</b> Set-up, custom coworkers and training are agreed with you in writing before any work starts.</li>
           <li><b>A person stays in charge.</b> Coworkers make mistakes like any new staff. Check their work, most of all numbers and anything sent to a customer.</li>
           <li><b>On Mac, one extra step.</b> The Mac app is not yet signed by Apple, so the first open needs "Open Anyway" in System Settings.</li>
         </ul>
       </div>
     </section>
 
-    <!-- The brief: writes the email -->
+    <!-- Contact: email and Telegram -->
     <section class="tm-band" id="brief">
-      <div class="tm-wrap tm-brief">
-        <div class="tm-brief-copy">
-          <p class="tm-eyebrow">Write to us</p>
-          <h2>Tell us about your team in one minute</h2>
-          <p class="tm-sub">Fill what you can. The button opens your own email app with the message already written, addressed to us. Nothing is sent from this page.</p>
-          <p class="tm-mail">Or write straight to <a href="mailto:sahkarmi.site@gmail.com?subject=Sahkarmi%20for%20Teams">sahkarmi.site@gmail.com</a> <button type="button" id="tm-copy" class="tm-copy">Copy address</button></p>
+      <div class="tm-wrap tm-contact">
+        <p class="tm-eyebrow">Write to us</p>
+        <h2>Tell us about your team</h2>
+        <p class="tm-sub">Say how many people you are, what your business does and which work takes most of your time. We reply to you directly.</p>
+        <div class="tm-ways">
+          <a class="tm-way" href="mailto:sahkarmi.site@gmail.com?subject=Sahkarmi%20for%20Teams">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+            <span><small>Email</small><b>sahkarmi.site@gmail.com</b></span>
+          </a>
+          <a class="tm-way" href="https://t.me/druboG" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4 3 11l6 2.2L11 20l3.2-4.4L19 19l2-15Z"/><path d="m9 13.2 8-6.2"/></svg>
+            <span><small>Telegram</small><b>t.me/druboG</b></span>
+          </a>
         </div>
-        <form class="tm-form" id="tm-form" novalidate>
-          <div class="tm-field">
-            <label for="tm-name">Your name</label>
-            <input id="tm-name" name="name" type="text" autocomplete="name" maxlength="80" />
-          </div>
-          <div class="tm-field">
-            <label for="tm-company">Business name</label>
-            <input id="tm-company" name="company" type="text" autocomplete="organization" maxlength="100" />
-          </div>
-          <div class="tm-field">
-            <label for="tm-trade">What does your business do?</label>
-            <input id="tm-trade" name="trade" type="text" maxlength="120" placeholder="For example: wholesale trading, CA firm, clinic" />
-          </div>
-          <fieldset class="tm-field">
-            <legend>How many people will use it?</legend>
-            <div class="tm-chips">
-              <label><input type="radio" name="size" value="1 to 5" /><span>1 to 5</span></label>
-              <label><input type="radio" name="size" value="6 to 20" checked /><span>6 to 20</span></label>
-              <label><input type="radio" name="size" value="21 to 50" /><span>21 to 50</span></label>
-              <label><input type="radio" name="size" value="More than 50" /><span>More than 50</span></label>
-            </div>
-          </fieldset>
-          <fieldset class="tm-field">
-            <legend>Which computers?</legend>
-            <div class="tm-chips">
-              <label><input type="checkbox" name="os" value="Windows" checked /><span>Windows</span></label>
-              <label><input type="checkbox" name="os" value="Mac" /><span>Mac</span></label>
-            </div>
-          </fieldset>
-          <fieldset class="tm-field">
-            <legend>Which work should the AI team take first?</legend>
-            <div class="tm-chips">
-              <label><input type="checkbox" name="jobs" value="Accounts and GST" /><span>Accounts and GST</span></label>
-              <label><input type="checkbox" name="jobs" value="Sales follow-up" /><span>Sales follow-up</span></label>
-              <label><input type="checkbox" name="jobs" value="Customer replies" /><span>Customer replies</span></label>
-              <label><input type="checkbox" name="jobs" value="Reports" /><span>Reports</span></label>
-              <label><input type="checkbox" name="jobs" value="Social media posts" /><span>Social media posts</span></label>
-              <label><input type="checkbox" name="jobs" value="Research" /><span>Research</span></label>
-              <label><input type="checkbox" name="jobs" value="HR and admin" /><span>HR and admin</span></label>
-            </div>
-          </fieldset>
-          <div class="tm-field">
-            <label for="tm-more">Anything else we should know? <span>(optional)</span></label>
-            <textarea id="tm-more" name="more" rows="3" maxlength="800"></textarea>
-          </div>
-          <button type="submit" class="tm-btn tm-btn-main tm-send">Write the email for me</button>
-          <p class="tm-form-note" id="tm-form-note" role="status">Your email app opens with the message. You can read and change it before you send.</p>
-        </form>
+        <p class="tm-mail"><button type="button" id="tm-copy" class="tm-copy">Copy email address</button></p>
       </div>
     </section>
 

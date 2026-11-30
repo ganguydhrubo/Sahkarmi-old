@@ -132,3 +132,20 @@
   .tm-bot img { width: 36px; height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) { .tm-link::after { animation: none; left: calc(50% - 4px); } .tm-btn { transition: none; } }
+
+/* ---------- Contact: email and Telegram ---------- */
+.tm-contact { text-align: left; }
+.tm-contact .tm-sub { margin-inline: 0; }
+.tm-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 760px; margin: 8px 0 0; }
+.tm-way {
+  display: flex; align-items: center; gap: 16px; padding: 22px 24px; border-radius: 20px; text-decoration: none; text-align: left;
+  color: #fff; background: var(--saffron); border: 1px solid var(--saffron); transition: transform 0.18s;
+}
+.tm-way + .tm-way { background: var(--tm-indigo); border-color: var(--tm-indigo); }
+.tm-way:hover { transform: translateY(-3px); }
+.tm-way span { display: grid; min-width: 0; line-height: 1.25; }
+.tm-way small { font-size: 13px; font-weight: 600; opacity: 0.9; }
+.tm-way b { font-family: "Baloo 2", "Mukta", system-ui, sans-serif; font-size: clamp(17px, 2.2vw, 22px); overflow-wrap: anywhere; }
+.tm-contact .tm-mail { margin: 16px 0 0; }
+.tm-contact .tm-copy { margin: 0; padding: 7px 14px; font-size: 14px; }
+@media (max-width: 620px) { .tm-ways { grid-template-columns: 1fr; } }

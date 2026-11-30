@@ -1,5 +1,4 @@
-// Sahkarmi for Teams page: the "kind of business" tabs and the form that writes the email.
-// Nothing typed here leaves the page: the button only opens the visitor's own email app.
+// Sahkarmi for Teams page: the "kind of business" tabs and the copy-address button.
 (() => {
   const ADDRESS = "sahkarmi.site@gmail.com";
 
@@ -30,40 +29,11 @@
       await navigator.clipboard.writeText(ADDRESS);
       copy.textContent = "Copied";
       setTimeout(() => {
-        copy.textContent = "Copy address";
+        copy.textContent = "Copy email address";
       }, 1800);
     } catch (_) {
       copy.textContent = ADDRESS;
     }
   });
 
-  // The form writes the email
-  const form = document.getElementById("tm-form");
-  const note = document.getElementById("tm-form-note");
-  form?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const text = (name) => String(data.get(name) ?? "").trim();
-    const list = (name) => data.getAll(name).join(", ");
-    const company = text("company");
-    const lines = [
-      "Hello Sahkarmi team,",
-      "",
-      "We would like to use Sahkarmi across our team.",
-      "",
-      `Business: ${company || "-"}`,
-      `What we do: ${text("trade") || "-"}`,
-      `People who will use it: ${text("size") || "-"}`,
-      `Computers: ${list("os") || "-"}`,
-      `Work to start with: ${list("jobs") || "-"}`,
-    ];
-    if (text("more")) lines.push("", `More: ${text("more")}`);
-    lines.push("", "Please tell us how to start.", "", text("name") || "");
-    const subject = `Sahkarmi for Teams${company ? `: ${company}` : ""}`;
-    const link = `mailto:${ADDRESS}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
-    window.location.href = link;
-    if (note) {
-      note.textContent = `Your email app should open now. If it does not, write to ${ADDRESS} and paste these answers.`;
-    }
-  });
 })();
