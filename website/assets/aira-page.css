@@ -100,3 +100,7 @@
 .idea { max-width: 860px; margin: clamp(26px, 4vw, 44px) 0 0; padding: clamp(18px, 3vw, 28px); border-radius: 22px; background: var(--bg-2); border: 1px solid var(--line); border-left: 4px solid var(--orange); }
 .idea h3 { margin: 0 0 8px; font: 800 clamp(20px, 2.4vw, 26px)/1.2 var(--display); color: var(--cream); }
 .idea p { margin: 0; color: var(--dim); font-size: clamp(16px, 1.5vw, 18px); line-height: 1.6; }
+
+/* The floating 3D logo beside the phone is gone: the phone stands on its own. */
+.stage.live .logo { display: none; }
+.stage.live { padding-top: 0; }
