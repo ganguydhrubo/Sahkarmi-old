@@ -1007,6 +1007,7 @@
   <link rel="preload" as="image" href="/assets/cinema/dawn-poster.webp" />
   <link rel="stylesheet" href="/assets/cinema.css" />
   <script>try{if(sessionStorage.getItem("cine"))document.documentElement.classList.add("cine-seen");else sessionStorage.setItem("cine","1")}catch(e){}</script>
+  <link rel="stylesheet" href="/assets/structure.css" />
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
@@ -1027,25 +1028,89 @@
         </svg>
         <span><b>Sahkarmi</b><small lang="hi">सहकर्मी</small></span>
       </a>
-      <nav class="nav" id="nav" aria-label="Main navigation">
-        <a class="nav-mid" href="#new" data-i18n="navNew">What's new</a>
-        <a href="#phone" data-i18n="navPhone">Phone</a>
-        <a href="/videos/" data-i18n="navVideos">Videos</a>
-        <a class="nav-more" href="#knowledge" data-i18n="navKnowledge">Documents</a>
-        <a href="#see" data-i18n="navSee">See it working</a>
-        <a class="nav-more" href="#how" data-i18n="navHow">How it works</a>
-        <a href="#features" data-i18n="navFeatures">Features</a>
-        <a href="#download" data-i18n="navDownload">Download</a>
-        <a class="nav-more" href="#privacy" data-i18n="navPrivacy">Privacy</a>
-        <a href="#faq" data-i18n="navFaq">FAQ</a>
-        <a class="nav-more" href="#community" data-i18n="navCommunity">Community</a>
+      <nav class="nav nav-groups" id="nav" aria-label="Main navigation">
+        <div class="ng">
+          <button type="button" class="ng-btn" aria-expanded="false" aria-controls="ng-product"><span data-t="nav1">Product</span> <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="ng-panel" id="ng-product">
+            <a href="#try"><b data-t="nav2">Try the app</b><small data-t="nav3">The real app screen, live on this page</small></a>
+            <a href="#new"><b data-i18n="navNew">What's new</b><small data-t="nav4">Everything a real team does, built in</small></a>
+            <a href="#features"><b data-i18n="navFeatures">Features</b><small data-t="nav5">The full list, all free</small></a>
+            <a href="#how"><b data-i18n="navHow">How it works</b><small data-t="nav6">Ask. They work. You approve.</small></a>
+            <a href="#team"><b data-t="nav7">Ready-made team</b><small data-t="nav8">Nine roles on day one</small></a>
+            <a href="#providers"><b data-t="nav9">15 AIs</b><small data-t="nav10">Free ones built in, yours when you want</small></a>
+            <a href="#apps"><b data-t="nav11">Apps it works in</b><small data-t="nav12">Gmail, Sheets, Tally and many more</small></a>
+            <a href="/teams.html"><b data-t="nav13">For teams</b><small data-t="nav14">Sahkarmi on every desk in your office</small></a>
+          </div>
+        </div>
+        <div class="ng">
+          <button type="button" class="ng-btn" aria-expanded="false" aria-controls="ng-tools"><span data-t="nav15">Phone and tools</span> <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="ng-panel" id="ng-tools">
+            <a href="#phone"><b data-i18n="navPhone">Phone</b><small data-t="nav16">Your PC, in your pocket</small></a>
+            <a href="#telegram"><b data-t="nav17">Telegram</b><small data-t="nav18">Give jobs and approve from Telegram</small></a>
+            <a href="#plug"><b data-t="nav19">Plug in any tool</b><small data-t="nav20">Skills, MCP servers and workflow files</small></a>
+            <a href="#knowledge"><b data-i18n="navKnowledge">Documents</b><small data-t="nav21">A team that knows your files</small></a>
+            <a href="#learns"><b data-t="nav22">It learns</b><small data-t="nav23">Remembers how you like the work done</small></a>
+            <a href="/aira"><b data-t="nav24">Aira for Android</b><small data-t="nav25">The AI agent for your phone</small></a>
+          </div>
+        </div>
+        <div class="ng">
+          <button type="button" class="ng-btn" aria-expanded="false" aria-controls="ng-learn"><span data-t="nav26">Learn</span> <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="ng-panel" id="ng-learn">
+            <a href="/videos/"><b data-i18n="navVideos">Videos</b><small data-t="nav27">Short films of real jobs</small></a>
+            <a href="/use-cases.html"><b data-t="nav28">Use cases</b><small data-t="nav29">Jobs people give their AI team</small></a>
+            <a href="/coworkers/"><b data-t="nav30">Coworkers</b><small data-t="nav31">Ready-made coworkers by trade</small></a>
+            <a href="/docs.html"><b data-t="nav32">Docs</b><small data-t="nav33">Set up and use Sahkarmi</small></a>
+            <a href="/install.html"><b data-t="nav34">Install steps</b><small data-t="nav35">Windows and Mac, step by step</small></a>
+            <a href="/savings.html"><b data-t="nav36">Savings calculator</b><small data-t="nav37">What an AI team saves you</small></a>
+            <a href="/alternatives.html"><b data-t="nav38">Alternatives</b><small data-t="nav39">How Sahkarmi compares</small></a>
+            <a href="/changelog.html"><b data-t="nav40">Changelog</b><small data-t="nav41">What changed in each version</small></a>
+          </div>
+        </div>
+        <div class="ng">
+          <button type="button" class="ng-btn" aria-expanded="false" aria-controls="ng-trust"><span data-t="nav42">Trust and help</span> <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="ng-panel" id="ng-trust">
+            <a href="#privacy"><b data-i18n="navPrivacy">Privacy</b><small data-t="nav43">Your PC. Your data. Your rules.</small></a>
+            <a href="#compare"><b data-t="nav44">Why not a chat app</b><small data-t="nav45">What you get here that others do not give</small></a>
+            <a href="#faq"><b data-i18n="navFaq">FAQ</b><small data-t="nav46">Short answers to common questions</small></a>
+            <a href="#community"><b data-i18n="navCommunity">Community</b><small data-t="nav47">Tell us what to build next</small></a>
+            <a href="#support"><b data-t="nav48">Support Sahkarmi</b><small data-t="nav49">It is free. Help it stay strong.</small></a>
+            <a href="#download"><b data-i18n="navDownload">Download</b><small data-t="nav50">Windows and Mac</small></a>
+          </div>
+        </div>
+        <a class="nav-teams" href="/teams.html"><span data-t="nav51">For teams</span></a>
       </nav>
       <div class="header-actions">
-        <a class="btn btn-primary btn-small header-download" data-download href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.35.0/Sahkarmi-0.35.0-x64.exe"><span data-i18n="mini">Download</span></a>
+        <a class="btn btn-primary btn-small header-download" data-download href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.37.0/Sahkarmi-0.37.0-x64.exe"><span data-i18n="mini">Download</span></a>
         <a class="header-support" href="#support"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 21s-8.5-5.3-8.5-11.4A4.9 4.9 0 0 1 12 6.5a4.9 4.9 0 0 1 8.5 3.1C20.5 15.7 12 21 12 21z"/></svg><span data-i18n="supNav">Support</span></a>
-        <div class="lang" role="group" aria-label="Language">
+        <div class="lang" role="group" aria-label="Language" hidden>
           <button type="button" data-lang="en" aria-pressed="true">EN</button>
           <button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिं</button>
+        </div>
+        <div class="site-lang" id="site-lang">
+          <button type="button" class="site-lang-btn" aria-expanded="false" aria-controls="site-lang-list" aria-label="Language">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>
+            <b id="site-lang-code">EN</b>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <ul class="site-lang-list" id="site-lang-list" hidden>
+            <li><button type="button" data-site-lang="en" lang="en">English</button></li>
+            <li><button type="button" data-site-lang="hi" lang="hi">हिन्दी</button></li>
+            <li><button type="button" data-site-lang="bn" lang="bn">বাংলা</button></li>
+            <li><button type="button" data-site-lang="es" lang="es">Español</button></li>
+            <li><button type="button" data-site-lang="fr" lang="fr">Français</button></li>
+            <li><button type="button" data-site-lang="de" lang="de">Deutsch</button></li>
+            <li><button type="button" data-site-lang="pt" lang="pt">Português</button></li>
+            <li><button type="button" data-site-lang="it" lang="it">Italiano</button></li>
+            <li><button type="button" data-site-lang="nl" lang="nl">Nederlands</button></li>
+            <li><button type="button" data-site-lang="pl" lang="pl">Polski</button></li>
+            <li><button type="button" data-site-lang="tr" lang="tr">Türkçe</button></li>
+            <li><button type="button" data-site-lang="ru" lang="ru">Русский</button></li>
+            <li><button type="button" data-site-lang="ar" lang="ar">العربية</button></li>
+            <li><button type="button" data-site-lang="he" lang="he">עברית</button></li>
+            <li><button type="button" data-site-lang="ja" lang="ja">日本語</button></li>
+            <li><button type="button" data-site-lang="ko" lang="ko">한국어</button></li>
+            <li><button type="button" data-site-lang="zh" lang="zh">简体中文</button></li>
+          </ul>
         </div>
         <button type="button" class="menu-toggle" id="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
@@ -1069,32 +1134,33 @@
         <div class="hero-copy">
           <a class="aira-chip" href="/aira" aria-label="Introducing Aira, an AI agent for Android phones"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/aira/aira-logo-still-96.webp" type="image/webp" /><img src="/assets/aira/aira-logo-spin-64.webp" width="30" height="30" alt="The Aira logo" decoding="async" /></picture><span data-i18n="airaChip">New: Meet Aira, your Android AI agent</span><b aria-hidden="true">→</b></a>
           <a class="tg-announce phone-announce" href="/changelog.html"><span class="phone-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16v9H9l-5 4z"/></svg></span><span data-i18n="phoneAnnounce">New in 0.37: your coworker tells you what it learned, and suggests your next message</span><b aria-hidden="true">→</b></a>
-          <p class="hero-kicker" data-i18n="heroKicker">Free desktop app for Windows</p>
+          <p class="hero-kicker" data-i18n="heroKicker">Free desktop app for Windows and Mac</p>
           <h1><span data-i18n="h1a">Hire an AI team.</span> <span class="accent" data-i18n="h1b">Pay ₹0.</span></h1>
           <p class="rotator"><span data-i18n="rotPre">They</span> <span class="rot-words"><span data-i18n="rot1" class="on">chase your invoices.</span><span data-i18n="rot2">answer your customers.</span><span data-i18n="rot3">write your posts.</span><span data-i18n="rot4">research your market.</span><span data-i18n="rot5">fix your code.</span><span data-i18n="rot6">work while you sleep.</span></span></p>
           <div class="cta-row hero-cta">
-            <a class="btn btn-primary btn-glow btn-xl" id="hero-download" data-download href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.35.0/Sahkarmi-0.35.0-x64.exe">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <a class="btn btn-primary btn-glow btn-xl" id="hero-download" data-download href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.37.0/Sahkarmi-0.37.0-x64.exe">
+              <svg class="os-logo os-here" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg><svg class="os-logo os-there" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
               <span id="download-label" data-i18n="download">Download for Windows</span>
             </a>
             <a class="btn btn-secondary btn-xl" id="hero-other" href="#card-mac">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+              <svg class="os-logo os-here" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><svg class="os-logo os-there" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg>
               <span id="other-label" data-i18n="downloadMac">Download for Mac</span>
             </a>
             <a class="ms-badge hero-store" href="https://apps.microsoft.com/detail/9PD6BP3NGVST" target="_blank" rel="noopener noreferrer"><img src="/assets/ms-store-badge.svg" width="190" height="52" alt="Download from the Microsoft Store" /></a>
+            <a class="hero-git" href="https://github.com/ganguydhrubo/Sahkarmi" target="_blank" rel="noopener noreferrer"><img src="/assets/apps/github.svg" width="26" height="26" alt="GitHub" /><span><small data-t="git1">Open source on</small><b data-t="git2">GitHub</b></span></a>
           </div>
           <p class="lead" data-i18n="lead">Sahkarmi is free, open-source AI that uses your Windows PC like a coworker would. It browses websites, opens and works in desktop apps, researches, writes, works inside 1,660 apps and runs on a schedule. Before it pays, sends or posts, it asks you.</p>
           <p class="hero-help"><a href="https://t.me/druboG" target="_blank" rel="noopener noreferrer" data-i18n="heroHelp">Need help installing? Message us on Telegram</a></p>
           <div class="to-pc" id="to-pc" hidden>
-            <p class="to-pc-title" data-i18n="toPcTitle">On your phone? Sahkarmi installs on a Windows PC.</p>
+            <p class="to-pc-title" data-i18n="toPcTitle">On your phone? Sahkarmi installs on a Windows PC or a Mac.</p>
             <div class="to-pc-actions">
               <button type="button" class="btn btn-primary" id="to-pc-share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg><span id="to-pc-share-label" data-i18n="toPcShare">Send the link to my PC</span></button>
               <a class="btn btn-secondary" id="to-pc-mail" href="mailto:?subject=Sahkarmi%20for%20my%20PC&amp;body=Download%20Sahkarmi%20(free)%3A%20https%3A%2F%2Fsahkarmi.site%2Fdownload.html"><span data-i18n="toPcMail">Email it to myself</span></a>
             </div>
             <p class="to-pc-note" data-i18n="toPcNote">Then open sahkarmi.site/download on your PC. Once it is installed, your phone can use it too.</p>
           </div>
-          <p class="hero-facts"><span class="hero-fact"><i class="live-dot" aria-hidden="true"></i><span data-i18n="hfVersion">Version</span>&nbsp;<b data-release-version>0.34.0</b></span><span class="hero-fact" id="hero-size" data-release-size="win">246 MB</span><span class="hero-fact" data-i18n="hfWin">Windows 10 and 11</span><span class="hero-fact" data-i18n="hfMac">Mac: Apple Silicon and Intel</span><span class="hero-fact" data-i18n="hfFree">Free, no account, no card</span></p>
-          <p class="cta-meta"><span id="dl-meta" data-i18n="dlMeta">The Microsoft Store version is signed by Microsoft and updates itself.</span> <a class="watch-link" href="#see"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span data-i18n="watch">Watch the 2-minute film</span></a></p>
+          <p class="hero-facts"><span class="hero-fact"><i class="live-dot" aria-hidden="true"></i><span data-i18n="hfVersion">Version</span>&nbsp;<b data-release-version>0.37.0</b></span><span class="hero-fact" id="hero-size" data-release-size="win">246 MB</span><span class="hero-fact" data-i18n="hfWin">Windows 10 and 11</span><span class="hero-fact" data-i18n="hfMac">Mac: Apple Silicon and Intel</span><span class="hero-fact" data-i18n="hfFree">Free, no account, no card</span></p>
+          <p class="cta-meta"><span id="dl-meta" data-i18n="dlMeta">The Microsoft Store version is signed by Microsoft and updates itself.</span> <a class="watch-link" href="#try"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span data-t="watch1">Try the live app on this page</span></a></p>
           <ul class="proof">
             <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--saffron-ink)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span data-i18n="p1">Runs on your PC</span></li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--turmeric)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span data-i18n="p2">Asks before it pays or sends</span></li>
@@ -1108,14 +1174,27 @@
             <img src="/assets/shots/conversation-1440.webp" srcset="/assets/shots/conversation-480.webp 480w, /assets/shots/conversation-720.webp 720w, /assets/shots/conversation-1440.webp 1440w" sizes="(max-width: 960px) 92vw, 48vw" width="1440" height="876" alt="Sahkarmi 0.7.1 on Windows: the coworker list on the left and Vikram, the sales coworker, answering a request for a WhatsApp follow-up on the free built-in model" fetchpriority="high" />
           </figure>
           <ul class="toasts" aria-hidden="true">
-            <li class="toast t1"><b class="dot leaf"></b><span data-i18n="toast1">Asha: GST invoice ready</span></li>
+            <li class="toast t1"><b class="dot leaf"></b><span data-i18n="toast1">Emma: GST invoice ready</span></li>
             <li class="toast t2"><b class="dot turmeric"></b><span data-i18n="toast2">Approve: send the quote to the customer?</span></li>
-            <li class="toast t3"><b class="dot saffron"></b><span data-i18n="toast3">Kavya: 3 Instagram posts drafted</span></li>
+            <li class="toast t3"><b class="dot saffron"></b><span data-i18n="toast3">Chloe: 3 Instagram posts drafted</span></li>
             <li class="toast t4"><b class="dot indigo"></b><span data-i18n="toast4">Routine: daily sales report, 9:00 AM</span></li>
           </ul>
         </div>
       </div>
     </section>
+
+    <!-- On this page -->
+    <nav class="chapters" aria-label="On this page">
+      <div class="wrap">
+        <span class="chapters-label" data-t="ch1">On this page</span>
+        <a href="#try" data-sections="try teamwork videos"><i>1</i><span data-t="ch2">Try it</span></a>
+        <a href="#apps" data-sections="apps new"><i>2</i><span data-t="ch3">What you get</span></a>
+        <a href="#phone" data-sections="phone telegram plug learns knowledge"><i>3</i><span data-t="ch4">Phone and tools</span></a>
+        <a href="#about" data-sections="about compare how features team crew providers"><i>4</i><span data-t="ch5">How it works</span></a>
+        <a href="#download" data-sections="download privacy support"><i>5</i><span data-t="ch6">Download</span></a>
+        <a href="#faq" data-sections="faq community"><i>6</i><span data-t="ch7">Help</span></a>
+      </div>
+    </nav>
 
     <!-- Numbers -->
     <section class="stats-band" aria-label="Sahkarmi in numbers">
@@ -1123,9 +1202,108 @@
         <li><b data-count="175">175</b><span data-i18n="st1">ready-made coworkers</span></li>
         <li><b data-count="1660">1,660</b><span data-i18n="st2">apps they work in</span></li>
         <li><b data-count="15">15</b><span data-i18n="st3">AIs to choose from</span></li>
-        <li><b data-count="3">3</b><span data-i18n="st4">languages: English, हिन्दी, বাংলা</span></li>
+        <li><b data-count="17">17</b><span data-i18n="st4">languages, from English and हिन्दी to Español and 日本語</span></li>
         <li><b>₹0</b><span data-i18n="st5">to download and use</span></li>
       </ul>
+    </section>
+
+    <!-- Live app preview: the real app screen with sample data -->
+    <section id="try" class="try-band" aria-labelledby="try-h">
+      <span id="see" class="anchor-alias" aria-hidden="true"></span>
+      <div class="wrap">
+        <div class="try-head">
+          <span class="eyebrow" data-t="try1">Live preview</span>
+          <h2 id="try-h" data-t="try2">Try the real app, right here</h2>
+          <p data-t="try3">This is the Sahkarmi app screen itself, not a video. Click a coworker, open Approvals, look inside Settings, type a job.</p>
+        </div>
+        <div class="try-frame">
+          <div class="try-bar">
+            <span class="try-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="try-title" data-t="try4">Sahkarmi</span>
+            <span class="try-note" data-t="try5">Sample data. No AI runs on this page.</span>
+            <a class="try-open" href="/app-preview/" target="_blank" rel="noopener" data-t="try6">Open full screen</a>
+          </div>
+          <div class="try-view">
+            <iframe data-src="/app-preview/" title="Live preview of the Sahkarmi app with sample data" loading="lazy"></iframe>
+            <div class="try-wait" aria-hidden="true"><span data-t="try7">Opening the app preview…</span></div>
+          </div>
+        </div>
+        <div class="try-langs">
+          <p><b data-t="try8">Works in 17 languages.</b> <span data-t="try9">Pick one and the app above changes to it.</span></p>
+          <ul aria-label="Show the preview in a language">
+            <li><button type="button" data-try-lang="en" lang="en" aria-pressed="true">English</button></li>
+            <li><button type="button" data-try-lang="es" lang="es" aria-pressed="false">Español</button></li>
+            <li><button type="button" data-try-lang="fr" lang="fr" aria-pressed="false">Français</button></li>
+            <li><button type="button" data-try-lang="de" lang="de" aria-pressed="false">Deutsch</button></li>
+            <li><button type="button" data-try-lang="pt" lang="pt" aria-pressed="false">Português</button></li>
+            <li><button type="button" data-try-lang="it" lang="it" aria-pressed="false">Italiano</button></li>
+            <li><button type="button" data-try-lang="nl" lang="nl" aria-pressed="false">Nederlands</button></li>
+            <li><button type="button" data-try-lang="pl" lang="pl" aria-pressed="false">Polski</button></li>
+            <li><button type="button" data-try-lang="tr" lang="tr" aria-pressed="false">Türkçe</button></li>
+            <li><button type="button" data-try-lang="ru" lang="ru" aria-pressed="false">Русский</button></li>
+            <li><button type="button" data-try-lang="ar" lang="ar" aria-pressed="false">العربية</button></li>
+            <li><button type="button" data-try-lang="he" lang="he" aria-pressed="false">עברית</button></li>
+            <li><button type="button" data-try-lang="ja" lang="ja" aria-pressed="false">日本語</button></li>
+            <li><button type="button" data-try-lang="ko" lang="ko" aria-pressed="false">한국어</button></li>
+            <li><button type="button" data-try-lang="zh" lang="zh" aria-pressed="false">简体中文</button></li>
+            <li><button type="button" data-try-lang="hi" lang="hi" aria-pressed="false">हिन्दी</button></li>
+            <li><button type="button" data-try-lang="bn" lang="bn" aria-pressed="false">বাংলা</button></li>
+          </ul>
+        </div>
+        <ul class="try-hints" aria-label="Open a screen in the preview">
+          <li><button type="button" data-try="Team" data-t="try10">Team chat</button></li>
+          <li><button type="button" data-try="Approvals" data-t="try11">Approvals</button></li>
+          <li><button type="button" data-try="Schedules" data-t="try12">Schedules</button></li>
+          <li><button type="button" data-try="Marketplace" data-t="try13">Marketplace</button></li>
+          <li><button type="button" data-try="Knowledge" data-t="try14">Knowledge</button></li>
+          <li><button type="button" data-try="Settings" data-t="try15">Settings</button></li>
+        </ul>
+        <p class="try-dl"><a class="btn btn-primary" href="#download"><span data-i18n="navDownload">Download</span></a></p>
+        <p class="try-honest" data-t="try26">The business, names and numbers in the preview are made up. On your computer the same screen works on your real files, with your approval before anything risky.</p>
+      </div>
+    </section>
+
+    <!-- Teamwork: the business as one living network -->
+    <section id="teamwork" class="brain-band" aria-labelledby="mesh-h">
+      <div class="wrap">
+        <div class="brain-head">
+          <p class="brain-eyebrow" data-t="brain1">How it all connects</p>
+          <h2 id="mesh-h" data-t="brain2">One brain for your whole business</h2>
+          <p data-t="brain3">You, your AI coworkers, the apps you already use and your customers, joined by one shared memory. Watch one job travel through it.</p>
+        </div>
+        <div class="brain" data-brain>
+          <canvas aria-hidden="true"></canvas>
+          <div class="bn bn-you" data-node="you"><span class="bn-face"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6"/></svg></span><b data-t="brain4">You</b></div>
+          <div class="bn bn-cust" data-node="cust"><span class="bn-face"><i>R</i><i>S</i><i>M</i></span><b data-t="brain5">Your customers</b></div>
+          <div class="bn bn-core" data-node="core"><span class="bn-face"><img src="/assets/favicon.svg" width="44" height="44" alt="Sahkarmi" /></span><b data-t="brain6">Shared memory</b></div>
+          <div class="bn bn-bot" data-node="bot-startup" style="--halo:#2aa8ff"><span class="bn-face"><img src="/assets/crew/startup-still.webp" data-idle="/assets/crew/startup-idle.webp" width="320" height="320" loading="lazy" decoding="async" alt="Startup, a Sahkarmi 3D coworker robot" /></span><b data-t="brain7">Lead</b></div>
+          <div class="bn bn-bot" data-node="bot-outreach" style="--halo:#7a3cff"><span class="bn-face"><img src="/assets/crew/outreach-still.webp" data-idle="/assets/crew/outreach-idle.webp" width="320" height="320" loading="lazy" decoding="async" alt="Outreach, a Sahkarmi 3D coworker robot" /></span><b data-t="brain8">Sales</b></div>
+          <div class="bn bn-bot" data-node="bot-mailer" style="--halo:#ff8c00"><span class="bn-face"><img src="/assets/crew/mailer-still.webp" data-idle="/assets/crew/mailer-idle.webp" width="320" height="320" loading="lazy" decoding="async" alt="Mailer, a Sahkarmi 3D coworker robot" /></span><b data-t="brain9">Email</b></div>
+          <div class="bn bn-bot" data-node="bot-whatsapp" style="--halo:#22e06a"><span class="bn-face"><img src="/assets/crew/whatsapp-still.webp" data-idle="/assets/crew/whatsapp-idle.webp" width="320" height="320" loading="lazy" decoding="async" alt="WhatsApp, a Sahkarmi 3D coworker robot" /></span><b data-t="brain10">Support</b></div>
+          <div class="bn bn-bot" data-node="bot-publisher" style="--halo:#ff3fa8"><span class="bn-face"><img src="/assets/crew/publisher-still.webp" data-idle="/assets/crew/publisher-idle.webp" width="320" height="320" loading="lazy" decoding="async" alt="Publisher, a Sahkarmi 3D coworker robot" /></span><b data-t="brain11">Content</b></div>
+          <div class="bn bn-app" data-node="app"><img src="/assets/apps/gmail.svg" width="40" height="40" loading="lazy" alt="Gmail" /></div>
+          <div class="bn bn-app" data-node="app"><img src="/assets/apps/googlesheets.svg" width="40" height="40" loading="lazy" alt="Google Sheets" /></div>
+          <div class="bn bn-app" data-node="app"><img src="/assets/apps/whatsapp.svg" width="40" height="40" loading="lazy" alt="WhatsApp" /></div>
+          <div class="bn bn-app" data-node="app"><img src="/assets/apps/excel.svg" width="40" height="40" loading="lazy" alt="Excel" /></div>
+          <div class="bn bn-app" data-node="app"><img src="/assets/apps/instagram.svg" width="40" height="40" loading="lazy" alt="Instagram" /></div>
+          <div class="bn bn-app" data-node="app"><img src="/assets/apps/googledrive.svg" width="40" height="40" loading="lazy" alt="Google Drive" /></div>
+          <div class="bn bn-app" data-node="app"><img src="/assets/apps/slack.svg" width="40" height="40" loading="lazy" alt="Slack" /></div>
+          <div class="bn bn-app" data-node="app"><img src="/assets/apps/shopify.svg" width="40" height="40" loading="lazy" alt="Shopify" /></div>
+          <div class="bn bn-app" data-node="app"><img src="/assets/apps/notion.svg" width="40" height="40" loading="lazy" alt="Notion" /></div>
+          <div class="bn bn-app" data-node="app"><img src="/assets/apps/googlecalendar.svg" width="40" height="40" loading="lazy" alt="Google Calendar" /></div>
+          <span class="bn-fact" data-fact data-t="brain12">Follow up after 3 days</span>
+          <span class="bn-fact" data-fact data-t="brain13">GST is filed by the 20th</span>
+          <span class="bn-fact" data-fact data-t="brain14">Keep reports short</span>
+        </div>
+        <ol class="brain-steps">
+          <li><b data-t="brain15">You give one job</b><span data-t="brain16">In plain words, typed or spoken.</span></li>
+          <li><b data-t="brain17">The team splits it</b><span data-t="brain18">The lead hands each coworker its part.</span></li>
+          <li><b data-t="brain19">They work in your apps</b><span data-t="brain20">Mail, sheets, chats and files you already use.</span></li>
+          <li><b data-t="brain21">They remember</b><span data-t="brain22">What they learn goes into one shared memory.</span></li>
+          <li><b data-t="brain23">Everyone starts smarter</b><span data-t="brain24">Every coworker reads that memory next time.</span></li>
+          <li><b data-t="brain25">You approve</b><span data-t="brain26">Only then does it reach your customer.</span></li>
+        </ol>
+      </div>
     </section>
 
     <!-- Video library teaser -->
@@ -1198,7 +1376,7 @@
           <li class="tile"><span class="tile-icon" aria-hidden="true">✓</span><h3 data-i18n="b7T">You approve the big moves</h3><p data-i18n="b7P">Payments, customer messages, posts and forms wait in your Approvals inbox.</p></li>
           <li class="tile tile-wide"><span class="tile-icon" aria-hidden="true">▤</span><h3 data-i18n="b9T">Reads your own documents</h3><p data-i18n="b9P">Add PDFs, Word, Excel or a whole folder. Coworkers answer from them and cite the page as [S1]. Nothing is uploaded.</p></li>
           <li class="tile tile-wide"><span class="tile-icon" aria-hidden="true">⇶</span><h3 data-i18n="b10T">One job, the whole team</h3><p data-i18n="b10P">Give one goal; it is split between coworkers, pauses for your approvals and resumes after a restart.</p></li>
-          <li class="tile tile-wide tile-lang"><span class="tile-big" aria-hidden="true">अ · A · অ</span><h3 data-i18n="b8T">Speaks your language</h3><p data-i18n="b8P">English, हिन्दी and বাংলা. INR with lakh and crore, GST and IST built in.</p></li>
+          <li class="tile tile-wide tile-lang"><span class="tile-big" aria-hidden="true">A · अ · 文 · ع · あ</span><h3 data-i18n="b8T">Speaks your language</h3><p data-i18n="b8P">17 languages: English, हिन्दी, বাংলা, Español, Français, Deutsch, العربية, 日本語, 中文 and more. Coworker names, dates and money follow your language.</p></li>
         </ul>
       </div>
     </section>
@@ -1407,84 +1585,6 @@
       </div>
     </section>
 
-    <!-- See it working -->
-    <section id="see" aria-labelledby="see-h">
-      <div class="wrap">
-        <div class="section-head reveal">
-          <p class="eyebrow" data-i18n="seeEyebrow">See it working</p>
-          <h2 id="see-h" data-i18n="seeH2">See your AI team at work</h2>
-          <p class="lead" data-i18n="seeLead">The real app on a Windows PC, start to finish.</p>
-        </div>
-        <div class="stage reveal">
-          <div>
-            <div class="frame" id="frame">
-              <video id="video" playsinline preload="none" poster="/assets/poster.webp" controls>
-                <source src="/assets/sahkarmi-explainer.mp4" type="video/mp4" />
-                <track kind="subtitles" src="/assets/sahkarmi-explainer-hi.vtt" srclang="hi" label="हिन्दी" default />
-              </video>
-              <button class="play" id="play" type="button" aria-label="Play the explainer video">
-                <span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.5v15l13-7.5z"/></svg></span>
-                <small data-i18n="playLabel">Play: Sahkarmi in about 3 minutes</small>
-              </button>
-            </div>
-            <div class="video-lang" role="group" aria-label="Video language">
-              <span data-i18n="videoLangLabel">Narration:</span>
-              <button type="button" data-video="hi" aria-pressed="true" lang="hi">हिन्दी</button>
-              <button type="button" data-video="en" aria-pressed="false">English</button>
-            </div>
-            <div class="video-chapters" role="group" aria-label="Chapters" id="chapters">
-              <button type="button" data-seek="0.0"><b>01</b><span data-i18n="vc1">Start</span></button>
-              <button type="button" data-seek="11.98"><b>02</b><span data-i18n="vc2">Setup</span></button>
-              <button type="button" data-seek="24.61"><b>03</b><span data-i18n="vc3">Your team</span></button>
-              <button type="button" data-seek="43.12"><b>04</b><span data-i18n="vc4">Give a task</span></button>
-              <button type="button" data-seek="56.25"><b>05</b><span data-i18n="vc5">Approvals</span></button>
-              <button type="button" data-seek="75.7"><b>06</b><span data-i18n="vc6">Documents</span></button>
-              <button type="button" data-seek="108.16"><b>07</b><span data-i18n="vc7">Permissions</span></button>
-              <button type="button" data-seek="118.48"><b>08</b><span data-i18n="vc8">Telegram</span></button>
-              <button type="button" data-seek="137.49"><b>09</b><span data-i18n="vc9">More coworkers</span></button>
-              <button type="button" data-seek="148.1"><b>10</b><span data-i18n="vc10">Team runs</span></button>
-              <button type="button" data-seek="160.2"><b>11</b><span data-i18n="vc11">Download</span></button>
-            </div>
-            <p class="video-note" data-i18n="videoNote">Recorded from Sahkarmi 0.21.1 on a clean Windows PC with the free built-in model. Simple Hindi or simple English narration, captions in both. Tap a chapter to jump.</p>
-          </div>
-          <div class="gallery" id="gallery">
-            <div class="gallery-tabs" role="tablist" aria-label="Screenshots">
-              <button type="button" role="tab" aria-selected="true" aria-controls="g-setup" id="t-setup" data-i18n="gSetup">First launch</button>
-              <button type="button" role="tab" aria-selected="false" aria-controls="g-browser" id="t-browser" data-i18n="gBrowser">Built-in browser</button>
-              <button type="button" role="tab" aria-selected="false" aria-controls="g-search" id="t-search" data-i18n="gSearch">Search</button>
-              <button type="button" role="tab" aria-selected="false" aria-controls="g-providers" id="t-providers" data-i18n="gProviders">AI providers</button>
-              <button type="button" role="tab" aria-selected="false" aria-controls="g-hindi" id="t-hindi" data-i18n="gHindi">Hindi</button>
-              <button type="button" role="tab" aria-selected="false" aria-controls="g-dark" id="t-dark" data-i18n="gDark">Dark</button>
-            </div>
-            <figure class="gallery-panel" id="g-setup" role="tabpanel" aria-labelledby="t-setup" style="margin:0">
-              <img src="/assets/shots/setup-720.webp" srcset="/assets/shots/setup-480.webp 480w, /assets/shots/setup-720.webp 720w, /assets/shots/setup-1440.webp 1440w" sizes="(max-width: 960px) 92vw, 38vw" width="1440" height="920" alt="First launch: choose the default AI provider. OpenCode (free, built in) is available; Claude and ChatGPT show Sign in required; Google Antigravity shows Not installed" loading="lazy" />
-              <figcaption data-i18n="cSetup">First launch on a clean Windows PC: the free model is ready without any sign-in.</figcaption>
-            </figure>
-            <figure class="gallery-panel" id="g-browser" role="tabpanel" aria-labelledby="t-browser" style="margin:0" hidden>
-              <img src="/assets/shots/browser-720.webp" srcset="/assets/shots/browser-480.webp 480w, /assets/shots/browser-720.webp 720w, /assets/shots/browser-1440.webp 1440w" sizes="(max-width: 960px) 92vw, 38vw" width="1440" height="932" alt="The coworker's built-in browser pane open on the right with a Take over button" loading="lazy" />
-              <figcaption data-i18n="cBrowser">Each coworker has its own browser tab. Take over for logins and OTPs; the coworker waits.</figcaption>
-            </figure>
-            <figure class="gallery-panel" id="g-search" role="tabpanel" aria-labelledby="t-search" style="margin:0" hidden>
-              <img src="/assets/shots/search-720.webp" srcset="/assets/shots/search-480.webp 480w, /assets/shots/search-720.webp 720w, /assets/shots/search-1440.webp 1440w" sizes="(max-width: 960px) 92vw, 38vw" width="1440" height="876" alt="Search everything dialog opened with Ctrl+K showing a coworker and a matching message" loading="lazy" />
-              <figcaption data-i18n="cSearch">Ctrl+K finds coworkers and any message, then jumps to it.</figcaption>
-            </figure>
-            <figure class="gallery-panel" id="g-providers" role="tabpanel" aria-labelledby="t-providers" style="margin:0" hidden>
-              <img src="/assets/shots/providers-720.webp" srcset="/assets/shots/providers-480.webp 480w, /assets/shots/providers-720.webp 720w, /assets/shots/providers-1440.webp 1440w" sizes="(max-width: 960px) 92vw, 38vw" width="1440" height="876" alt="Settings, AI and models: ChatGPT (Codex), Claude and Google Antigravity with Connect buttons, and OpenCode (free) connected" loading="lazy" />
-              <figcaption data-i18n="cProviders">Connect the AI accounts you already have; the free runtime is built in.</figcaption>
-            </figure>
-            <figure class="gallery-panel" id="g-hindi" role="tabpanel" aria-labelledby="t-hindi" style="margin:0" hidden>
-              <img src="/assets/shots/hindi-720.webp" srcset="/assets/shots/hindi-480.webp 480w, /assets/shots/hindi-720.webp 720w, /assets/shots/hindi-1440.webp 1440w" sizes="(max-width: 960px) 92vw, 38vw" width="1440" height="876" alt="The interface switched to Hindi: menu labels in Devanagari with the same conversation" loading="lazy" />
-              <figcaption data-i18n="cHindi">The interface in Hindi. All 17 languages are in Settings.</figcaption>
-            </figure>
-            <figure class="gallery-panel" id="g-dark" role="tabpanel" aria-labelledby="t-dark" style="margin:0" hidden>
-              <img src="/assets/shots/dark-720.webp" srcset="/assets/shots/dark-480.webp 480w, /assets/shots/dark-720.webp 720w, /assets/shots/dark-1440.webp 1440w" sizes="(max-width: 960px) 92vw, 38vw" width="1440" height="876" alt="The same conversation in the Night (dark) theme" loading="lazy" />
-              <figcaption data-i18n="cDark">Paper (light) and Night (dark) themes, or follow the system.</figcaption>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- What it is -->
     <section id="about" aria-labelledby="about-h">
       <div class="wrap">
@@ -1585,16 +1685,16 @@
           <h2 id="team-h" data-i18n="teamH2">Nine roles on day one. Make them yours.</h2>
           <p class="lead" data-i18n="teamLead">Each coworker starts with standing instructions for Indian business context: INR with lakh and crore, IST, GST, DD/MM/YYYY dates, and replies in the language you write in.</p>
         </div>
-        <ul class="grid reveal">
-          <li class="card team-card"><span class="avatar" style="background:#e8772e">M</span><div><h3>Mitra</h3><p data-i18n="mitraP">Orchestrator: splits big jobs across the team and reports back.</p></div></li>
-          <li class="card team-card"><span class="avatar" style="background:#e8772e">A</span><div><h3>Asha</h3><p data-i18n="ashaP">Accounts: invoices, payables, reconciliation and GST paperwork.</p></div></li>
-          <li class="card team-card"><span class="avatar" style="background:#3b4a8c">V</span><div><h3>Vikram</h3><p data-i18n="vikramP">Sales: leads, follow-ups, quotes and price lists.</p></div></li>
-          <li class="card team-card"><span class="avatar" style="background:#2e8b57">M</span><div><h3>Meera</h3><p data-i18n="meeraP">Support: draft replies to customer questions and complaints.</p></div></li>
-          <li class="card team-card"><span class="avatar" style="background:#7c3aed">A</span><div><h3>Arjun</h3><p data-i18n="arjunP">Research: suppliers, competitors, prices and rules, with sources.</p></div></li>
-          <li class="card team-card"><span class="avatar" style="background:#c99a06">K</span><div><h3>Kavya</h3><p data-i18n="kavyaP">Content: posts, product descriptions and catalogues.</p></div></li>
-          <li class="card team-card"><span class="avatar" style="background:#16a34a">D</span><div><h3>Dev</h3><p data-i18n="devP">Code: scripts, spreadsheets, small tools and fixes.</p></div></li>
-          <li class="card team-card"><span class="avatar" style="background:#0891b2">T</span><div><h3>Tara</h3><p data-i18n="taraP">Ops: checklists, scheduling and day-to-day coordination.</p></div></li>
-          <li class="card team-card"><span class="avatar" style="background:#1e2a5a">K</span><div><h3>Kabir</h3><p data-i18n="kabirP">Security: reviews risky requests and keeps an eye on permissions.</p></div></li>
+        <ul class="grid team-grid reveal">
+          <li class="card team-card"><span class="avatar avatar-face"><img src="/assets/crew/startup-still.webp" width="320" height="320" loading="lazy" decoding="async" alt="A Sahkarmi 3D coworker robot" /></span><div><h3>Maya</h3><p data-i18n="mitraP">Orchestrator: splits big jobs across the team and reports back.</p></div></li>
+          <li class="card team-card"><span class="avatar avatar-face"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="tf-accounts" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff" stop-opacity="0.8"/><stop offset="30%" stop-color="#ffbe76"/><stop offset="70%" stop-color="#f97316"/><stop offset="100%" stop-color="#c2410c"/></radialGradient></defs><path d="M50 14V4" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="4" r="3.2" fill="#f59e0b"/><rect x="14" y="44" width="5.5" height="15" rx="2.5" fill="#334155"/><rect x="80.5" y="44" width="5.5" height="15" rx="2.5" fill="#334155"/><path d="M26 5H74L96 27V73L74 95H26L4 73V27L26 5Z" fill="url(#tf-accounts)" stroke="#c2410c" stroke-width="1.2"/><ellipse cx="38" cy="26" rx="13" ry="6.5" transform="rotate(-20 38 26)" fill="#fff" opacity="0.45"/><rect x="28" y="38" width="44" height="24" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/><ellipse cx="40.5" cy="49" rx="4.5" ry="6" fill="#38bdf8"/><circle cx="38.5" cy="47" r="1.8" fill="#fff"/><ellipse cx="59.5" cy="49" rx="4.5" ry="6" fill="#38bdf8"/><circle cx="57.5" cy="47" r="1.8" fill="#fff"/><path d="M46 56Q50 60 54 56" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></span><div><h3>Emma</h3><p data-i18n="ashaP">Accounts: invoices, payables, reconciliation and GST paperwork.</p></div></li>
+          <li class="card team-card"><span class="avatar avatar-face"><img src="/assets/crew/outreach-still.webp" width="320" height="320" loading="lazy" decoding="async" alt="A Sahkarmi 3D coworker robot" /></span><div><h3>Omar</h3><p data-i18n="vikramP">Sales: leads, follow-ups, quotes and price lists.</p></div></li>
+          <li class="card team-card"><span class="avatar avatar-face"><img src="/assets/crew/whatsapp-still.webp" width="320" height="320" loading="lazy" decoding="async" alt="A Sahkarmi 3D coworker robot" /></span><div><h3>Sofia</h3><p data-i18n="meeraP">Support: draft replies to customer questions and complaints.</p></div></li>
+          <li class="card team-card"><span class="avatar avatar-face"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="tf-research" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff" stop-opacity="0.8"/><stop offset="30%" stop-color="#d8b4fe"/><stop offset="70%" stop-color="#9333ea"/><stop offset="100%" stop-color="#7e22ce"/></radialGradient></defs><path d="M50 14V4" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="4" r="3.2" fill="#a855f7"/><rect x="14" y="44" width="5.5" height="15" rx="2.5" fill="#334155"/><rect x="80.5" y="44" width="5.5" height="15" rx="2.5" fill="#334155"/><path d="M25 6H75C87 6 94 13 94 25V75C94 87 87 94 75 94H25C13 94 6 87 6 75V25C6 13 13 6 25 6Z" fill="url(#tf-research)" stroke="#7e22ce" stroke-width="1.2"/><ellipse cx="38" cy="26" rx="13" ry="6.5" transform="rotate(-20 38 26)" fill="#fff" opacity="0.45"/><rect x="28" y="38" width="44" height="24" rx="12" fill="#0f172a" stroke="#e879f9" stroke-width="1.4"/><ellipse cx="40.5" cy="49" rx="4.5" ry="6" fill="#e879f9"/><circle cx="38.5" cy="47" r="1.8" fill="#fff"/><ellipse cx="59.5" cy="49" rx="4.5" ry="6" fill="#e879f9"/><circle cx="57.5" cy="47" r="1.8" fill="#fff"/><path d="M46 56Q50 60 54 56" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></span><div><h3>Kenji</h3><p data-i18n="arjunP">Research: suppliers, competitors, prices and rules, with sources.</p></div></li>
+          <li class="card team-card"><span class="avatar avatar-face"><img src="/assets/crew/publisher-still.webp" width="320" height="320" loading="lazy" decoding="async" alt="A Sahkarmi 3D coworker robot" /></span><div><h3>Chloe</h3><p data-i18n="kavyaP">Content: posts, product descriptions and catalogues.</p></div></li>
+          <li class="card team-card"><span class="avatar avatar-face"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="tf-code" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff" stop-opacity="0.8"/><stop offset="30%" stop-color="#86efac"/><stop offset="70%" stop-color="#16a34a"/><stop offset="100%" stop-color="#15803d"/></radialGradient></defs><path d="M50 14V4" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="4" r="3.2" fill="#22c55e"/><rect x="14" y="44" width="5.5" height="15" rx="2.5" fill="#334155"/><rect x="80.5" y="44" width="5.5" height="15" rx="2.5" fill="#334155"/><path d="M31 4H69C84 4 92 13 92 28V72C92 87 84 96 69 96H31C16 96 8 87 8 72V28C8 13 16 4 31 4Z" fill="url(#tf-code)" stroke="#15803d" stroke-width="1.2"/><ellipse cx="38" cy="26" rx="13" ry="6.5" transform="rotate(-20 38 26)" fill="#fff" opacity="0.45"/><rect x="28" y="38" width="44" height="24" rx="12" fill="#0f172a" stroke="#2dd4bf" stroke-width="1.4"/><ellipse cx="40.5" cy="49" rx="4.5" ry="6" fill="#2dd4bf"/><circle cx="38.5" cy="47" r="1.8" fill="#fff"/><ellipse cx="59.5" cy="49" rx="4.5" ry="6" fill="#2dd4bf"/><circle cx="57.5" cy="47" r="1.8" fill="#fff"/><path d="M46 56Q50 60 54 56" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></span><div><h3>Wei</h3><p data-i18n="devP">Code: scripts, spreadsheets, small tools and fixes.</p></div></li>
+          <li class="card team-card"><span class="avatar avatar-face"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="tf-ops" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff" stop-opacity="0.8"/><stop offset="30%" stop-color="#a5f3fc"/><stop offset="70%" stop-color="#06b6d4"/><stop offset="100%" stop-color="#0e7490"/></radialGradient></defs><path d="M50 14V4" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="4" r="3.2" fill="#0891b2"/><rect x="14" y="44" width="5.5" height="15" rx="2.5" fill="#334155"/><rect x="80.5" y="44" width="5.5" height="15" rx="2.5" fill="#334155"/><path d="M50 3C58 18 82 35 91 56C101 80 84 96 50 96S-1 80 9 56C18 35 42 18 50 3Z" fill="url(#tf-ops)" stroke="#0e7490" stroke-width="1.2"/><ellipse cx="38" cy="26" rx="13" ry="6.5" transform="rotate(-20 38 26)" fill="#fff" opacity="0.45"/><rect x="28" y="38" width="44" height="24" rx="12" fill="#0f172a" stroke="#67e8f9" stroke-width="1.4"/><ellipse cx="40.5" cy="49" rx="4.5" ry="6" fill="#67e8f9"/><circle cx="38.5" cy="47" r="1.8" fill="#fff"/><ellipse cx="59.5" cy="49" rx="4.5" ry="6" fill="#67e8f9"/><circle cx="57.5" cy="47" r="1.8" fill="#fff"/><path d="M46 56Q50 60 54 56" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></span><div><h3>Anna</h3><p data-i18n="taraP">Ops: checklists, scheduling and day-to-day coordination.</p></div></li>
+          <li class="card team-card"><span class="avatar avatar-face"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="tf-security" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff" stop-opacity="0.8"/><stop offset="30%" stop-color="#93c5fd"/><stop offset="70%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1d4ed8"/></radialGradient></defs><path d="M50 14V4" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="4" r="3.2" fill="#3b82f6"/><rect x="14" y="44" width="5.5" height="15" rx="2.5" fill="#334155"/><rect x="80.5" y="44" width="5.5" height="15" rx="2.5" fill="#334155"/><path d="M25 6H75C87 6 94 13 94 25V75C94 87 87 94 75 94H25C13 94 6 87 6 75V25C6 13 13 6 25 6Z" fill="url(#tf-security)" stroke="#1d4ed8" stroke-width="1.2"/><ellipse cx="38" cy="26" rx="13" ry="6.5" transform="rotate(-20 38 26)" fill="#fff" opacity="0.45"/><rect x="28" y="38" width="44" height="24" rx="12" fill="#0f172a" stroke="#67e8f9" stroke-width="1.4"/><ellipse cx="40.5" cy="49" rx="4.5" ry="6" fill="#67e8f9"/><circle cx="38.5" cy="47" r="1.8" fill="#fff"/><ellipse cx="59.5" cy="49" rx="4.5" ry="6" fill="#67e8f9"/><circle cx="57.5" cy="47" r="1.8" fill="#fff"/><path d="M46 56Q50 60 54 56" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></span><div><h3>Ji-woo</h3><p data-i18n="kabirP">Security: reviews risky requests and keeps an eye on permissions.</p></div></li>
         </ul>
       </div>
     </section>
@@ -1648,13 +1748,34 @@
       </div>
     </section>
 
+    <!-- For teams -->
+    <section id="for-teams" class="teams-band" aria-labelledby="teams-h">
+      <div class="wrap teams-band-in">
+        <div class="teams-band-copy">
+          <p class="teams-band-eyebrow" data-t="teams1">For businesses</p>
+          <h2 id="teams-h" data-t="teams2">Running a business? Put an AI team on every desk.</h2>
+          <p class="teams-band-lead" data-t="teams3">We help you choose the first jobs, set Sahkarmi up on your office computers and show your people how to use it. The app stays free.</p>
+          <div class="teams-band-cta">
+            <a class="btn btn-primary" href="/teams.html"><span data-t="teams4">See Sahkarmi for Teams</span></a>
+            <a class="teams-band-mail" href="mailto:sahkarmi.site@gmail.com?subject=Sahkarmi%20for%20Teams" data-t="teams5">sahkarmi.site@gmail.com</a>
+          </div>
+        </div>
+        <ul class="teams-band-list">
+          <li><b data-t="teams6">Accounts and CA firms</b><span data-t="teams7">Bills matched, reminders drafted</span></li>
+          <li><b data-t="teams8">Sales and support teams</b><span data-t="teams9">Follow-ups and replies, ready for your yes</span></li>
+          <li><b data-t="teams10">Agencies and studios</b><span data-t="teams11">Weekly client reports and posts</span></li>
+          <li><b data-t="teams12">Clinics, schools and hotels</b><span data-t="teams13">Bookings and fee reminders on time</span></li>
+        </ul>
+      </div>
+    </section>
+
     <!-- Download -->
     <section id="download" aria-labelledby="dl-h">
       <div class="wrap">
         <div class="section-head reveal">
           <p class="eyebrow" data-i18n="dlEyebrow">Download</p>
           <h2 id="dl-h" data-i18n="dlH2">Download for Windows</h2>
-          <p class="lead"><span data-i18n="dlLead">Every file is built by GitHub Actions from the public source, with SHA-256 checksums and a provenance attestation on the release page. Current version:</span> <strong data-release-version>0.34.0</strong></p>
+          <p class="lead"><span data-i18n="dlLead">Every file is built by GitHub Actions from the public source, with SHA-256 checksums and a provenance attestation on the release page. Current version:</span> <strong data-release-version>0.37.0</strong></p>
         </div>
         <div class="dl-grid reveal">
           <div class="dl-card store" id="card-store">
@@ -1682,13 +1803,13 @@
             </div>
             <span class="status tested" data-i18n="stWin">Built and tested by the project</span>
             <p><span data-i18n="winP">Windows 10 or 11, 64-bit. SmartScreen will warn because the installer is not code-signed yet: choose More info, then Run anyway.</span> <span class="size">(<span data-release-size="win">246 MB</span>)</span></p>
-            <a class="btn btn-primary" data-platform-tile="win" href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.35.0/Sahkarmi-0.35.0-x64.exe"><span data-i18n="winBtn">Download .exe</span></a>
+            <a class="btn btn-primary" data-platform-tile="win" href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.37.0/Sahkarmi-0.37.0-x64.exe"><span data-i18n="winBtn">Download .exe</span></a>
             <small><a href="/install.html#windows" data-i18n="winHelp">Windows install and first-launch steps</a></small>
           </div>
           <div class="dl-card" id="card-mac">
             <div class="os os-win">
               <span class="win-tile mac-tile" aria-hidden="true">
-                <svg viewBox="0 0 88 88" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="19" width="54" height="37" rx="5"/><path d="M7 67h74"/><path d="M38 67h12" stroke-width="9"/></svg>
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
               </span>
               <div><h3 id="download-mac" data-i18n="macH3">Download for Mac</h3><span class="os-sub" data-i18n="macSub">macOS 12 or later · Apple Silicon and Intel</span></div>
             </div>
@@ -1721,7 +1842,7 @@
         </ol>
         <p class="note" data-i18n="dsMac">On a Mac: open the DMG file and drag Sahkarmi into Applications. On the first open click Done, not Move to Trash, then click Open Anyway in System Settings &gt; Privacy &amp; Security and open Sahkarmi again.</p>
         <dl class="dl-facts reveal" aria-label="Release details">
-          <div><dt data-i18n="dfVersion">Version</dt><dd data-release-version>0.34.0</dd></div>
+          <div><dt data-i18n="dfVersion">Version</dt><dd data-release-version>0.37.0</dd></div>
           <div><dt data-i18n="dfDate">Released</dt><dd><time data-release-date datetime="2026-11-18">2026-11-18</time></dd></div>
           <div><dt data-i18n="dfSize">Download size</dt><dd data-release-size="win">246 MB</dd></div>
           <div><dt data-i18n="dfSystem">System</dt><dd data-i18n="dfSystemV">Windows 10 or 11, 64-bit (x64)</dd></div>
@@ -1742,7 +1863,7 @@
           <a class="btn btn-ghost" href="https://t.me/druboG" target="_blank" rel="noopener noreferrer" data-i18n="ihBtn">Get help on Telegram</a>
         </div>
         <p class="platforms sr-only">
-          <a data-platform="win" href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.35.0/Sahkarmi-0.35.0-x64.exe">Windows installer</a>
+          <a data-platform="win" href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.37.0/Sahkarmi-0.37.0-x64.exe">Windows installer</a>
           <a data-platform="mac-arm64" href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.37.0/Sahkarmi-0.37.0-arm64.dmg">Mac installer for Apple Silicon</a>
           <a data-platform="mac-x64" href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.37.0/Sahkarmi-0.37.0-x64.dmg">Mac installer for Intel</a>
         </p>
@@ -1799,7 +1920,7 @@
             <h3 data-i18n="spFreeH">Other ways to help</h3>
             <a href="https://github.com/ganguydhrubo/sahakarmi" target="_blank" rel="noopener noreferrer"><span class="sf-ico sf-star"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.500L2.5 9.500l6.6-.900z"/></svg></span><span class="sf-text" data-i18n="spStar">Give a star on GitHub</span><svg class="sf-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
             <a href="https://apps.microsoft.com/detail/9PD6BP3NGVST" target="_blank" rel="noopener noreferrer"><span class="sf-ico sf-store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.5 11 3.400v7.900H3zM12.2 3.2 21 2v9.300h-8.800zM3 12.5h8v7.900l-8-1.100zM12.2 12.5H21V22l-8.8-1.200z"/></svg></span><span class="sf-text" data-i18n="spReview">Write a review on Microsoft Store</span><svg class="sf-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
-            <a href="https://wa.me/?text=Sahkarmi%20is%20a%20free%20AI%20team%20for%20Windows.%20https%3A%2F%2Fsahkarmi.site" target="_blank" rel="noopener noreferrer"><span class="sf-ico sf-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.200l-6.7-3.700a3 3 0 0 0 0-1.800l6.7-3.700A3 3 0 1 0 15 6a3 3 0 0 0 .1.800L8.4 10.500a3 3 0 1 0 0 3.800l6.7 3.700A3 3 0 1 0 18 16z"/></svg></span><span class="sf-text" data-i18n="spShare">Tell a friend on WhatsApp</span><svg class="sf-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+            <a href="https://wa.me/?text=Sahkarmi%20is%20a%20free%20AI%20team%20for%20Windows%20and%20Mac.%20https%3A%2F%2Fsahkarmi.site" target="_blank" rel="noopener noreferrer"><span class="sf-ico sf-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.200l-6.7-3.700a3 3 0 0 0 0-1.800l6.7-3.700A3 3 0 1 0 15 6a3 3 0 0 0 .1.800L8.4 10.500a3 3 0 1 0 0 3.800l6.7 3.700A3 3 0 1 0 18 16z"/></svg></span><span class="sf-text" data-i18n="spShare">Tell a friend on WhatsApp</span><svg class="sf-go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
           </div>
         </div>
       </div>
@@ -1816,7 +1937,7 @@
         <p class="eyebrow" data-i18n="goEyebrow">Ready when you are</p>
         <h2 id="go-h" data-i18n="goH2">Your AI team is ready to start.</h2>
         <p class="lead" data-i18n="goLead">Download free. Up and running in minutes. No account, no card.</p>
-        <a class="btn btn-primary btn-glow btn-xl" data-download href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.35.0/Sahkarmi-0.35.0-x64.exe">
+        <a class="btn btn-primary btn-glow btn-xl" data-download href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.37.0/Sahkarmi-0.37.0-x64.exe">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
           <span data-i18n="goBtn">Download free for Windows</span>
         </a>
@@ -1955,12 +2076,13 @@
       <li><b data-i18n="dlsM2">Open Sahkarmi from Applications. macOS stops it once: click Done, not Move to Trash</b><span data-i18n="dlsM2P">Then open System Settings &gt; Privacy &amp; Security, scroll down to Security and click Open Anyway. Give your Mac password or Touch ID, open Sahkarmi again and choose Open. It shows because the app is not notarised by Apple yet.</span></li>
       <li><b data-i18n="dls3">Pick a coworker and say what to do</b><span data-i18n="dls3P">The free AI is built in. No key, no account, no card.</span></li>
     </ol>
-    <p class="dls-alt"><a id="dls-retry" data-download href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.35.0/Sahkarmi-0.35.0-x64.exe" data-i18n="dlsRetry">Download did not start? Try again</a><span id="dls-store"> · <a href="https://apps.microsoft.com/detail/9PD6BP3NGVST" target="_blank" rel="noopener noreferrer" data-i18n="dlsStore">No warning: get it from the Microsoft Store</a></span></p>
+    <p class="dls-alt"><a id="dls-retry" data-download href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.37.0/Sahkarmi-0.37.0-x64.exe" data-i18n="dlsRetry">Download did not start? Try again</a><span id="dls-store"> · <a href="https://apps.microsoft.com/detail/9PD6BP3NGVST" target="_blank" rel="noopener noreferrer" data-i18n="dlsStore">No warning: get it from the Microsoft Store</a></span></p>
     <p class="dls-support"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 21s-8.5-5.3-8.5-11.4A4.9 4.9 0 0 1 12 6.5a4.9 4.9 0 0 1 8.5 3.1C20.5 15.7 12 21 12 21z"/></svg><a href="https://github.com/sponsors/ganguydhrubo" target="_blank" rel="noopener noreferrer" data-i18n="dlsSup">Sahkarmi is free. Support it if you like</a> · <a href="https://github.com/ganguydhrubo/sahakarmi" target="_blank" rel="noopener noreferrer" data-i18n="dlsStar">Give it a star</a></p>
   </div>
   <div class="dl-bar" id="dl-bar" aria-hidden="true">
-    <span class="dl-bar-text" data-i18n="barText">Your free AI team for Windows</span>
-    <a class="btn btn-primary btn-small" data-download href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.35.0/Sahkarmi-0.35.0-x64.exe" tabindex="-1"><span data-i18n="mini">Download</span></a>
+    <span class="dl-bar-os" aria-hidden="true"><svg class="os-logo" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg><svg class="os-logo" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></span>
+    <span class="dl-bar-text" data-i18n="barText">Your free AI team for Windows and Mac</span>
+    <a class="btn btn-primary btn-small" data-download href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.37.0/Sahkarmi-0.37.0-x64.exe" tabindex="-1"><span data-i18n="mini">Download</span></a>
   </div>
 
   <footer>
@@ -2168,8 +2290,8 @@
         downloadMac: "Download for Mac",
         goBtnMac: "Download free for Mac",
         hfMac: "Mac: Apple Silicon and Intel",
-        heroKickerMac: "Free desktop app for Mac",
-        barTextMac: "Your free AI team for Mac",
+        heroKickerMac: "Free desktop app for Mac and Windows",
+        barTextMac: "Your free AI team for Mac and Windows",
         dlMetaMac: "Choose Apple Silicon or Intel in the Mac card. Needs macOS 12 or later.",
         dlMetaMacArm: "For your Mac with Apple Silicon. Needs macOS 12 or later.",
         dlMetaMacIntel: "For your Intel Mac. Needs macOS 12 or later.",
@@ -2183,7 +2305,7 @@
         p2: "Asks before it pays or sends",
         p3: "Open source, Apache 2.0",
         p4: "Works with ChatGPT, Claude, Gemini or the free built-in AI",
-        heroKicker: "Free desktop app for Windows",
+        heroKicker: "Free desktop app for Windows and Mac",
         heroCap: "Real screenshot from the released app on Windows 11, free built-in model, nothing staged.",
         seeEyebrow: "See it working",
         seeH2: "See your AI team at work",
@@ -2453,14 +2575,14 @@
         rot4: "research your market.",
         rot5: "fix your code.",
         rot6: "work while you sleep.",
-        toast1: "Asha: GST invoice ready",
+        toast1: "Emma: GST invoice ready",
         toast2: "Approve: send the quote to the customer?",
-        toast3: "Kavya: 3 Instagram posts drafted",
+        toast3: "Chloe: 3 Instagram posts drafted",
         toast4: "Routine: daily sales report, 9:00 AM",
         st1: "ready-made coworkers",
         st2: "apps they work in",
         st3: "AIs to choose from",
-        st4: "languages: English, हिन्दी, বাংলা",
+        st4: "languages, from English and हिन्दी to Español and 日本語",
         st5: "to download and use",
         mqEyebrow: "1,660 apps",
         mqH2: "Plugs into the apps you already use",
@@ -2483,18 +2605,18 @@
         b7T: "You approve the big moves",
         b7P: "Payments, customer messages, posts and forms wait in your Approvals inbox.",
         b8T: "Speaks your language",
-        b8P: "English, हिन्दी and বাংলা. INR with lakh and crore, GST and IST built in.",
+        b8P: "17 languages: English, हिन्दी, বাংলা, Español, Français, Deutsch, العربية, 日本語, 中文 and more. Coworker names, dates and money follow your language.",
         goEyebrow: "Ready when you are",
         goH2: "Your AI team is ready to start.",
         goLead: "Download free. Up and running in minutes. No account, no card.",
         goBtn: "Download free for Windows",
-        barText: "Your free AI team for Windows",
+        barText: "Your free AI team for Windows and Mac",
         pMore: "GitHub Copilot, Cursor, Qwen Code, Kimi Code, Cline, Grok, Mistral Vibe, Kiro, Goose, Factory Droid and Qoder. Sahkarmi installs each one for you when you press Connect.",
         pMoreT: "11 more AI agents",
         pMoreC: "Your plan; Copilot and Kiro have free tiers",
         airaChip: "New: Meet Aira, your Android AI agent",
         phoneAnnounce: "New in 0.37: your coworker tells you what it learned, and suggests your next message",
-        toPcTitle: "On your phone? Sahkarmi installs on a Windows PC.",
+        toPcTitle: "On your phone? Sahkarmi installs on a Windows PC or a Mac.",
         toPcShare: "Send the link to my PC",
         toPcMail: "Email it to myself",
         toPcNote: "Then open sahkarmi.site/download on your PC. Once it is installed, your phone can use it too.",
@@ -2733,8 +2855,8 @@
         downloadMac: "Mac के लिए डाउनलोड करें",
         goBtnMac: "Mac के लिए मुफ़्त डाउनलोड",
         hfMac: "Mac: Apple Silicon और Intel",
-        heroKickerMac: "Mac के लिए मुफ़्त डेस्कटॉप ऐप",
-        barTextMac: "Mac के लिए आपकी मुफ़्त AI टीम",
+        heroKickerMac: "Mac और Windows के लिए मुफ़्त डेस्कटॉप ऐप",
+        barTextMac: "Mac और Windows के लिए आपकी मुफ़्त AI टीम",
         dlMetaMac: "Mac कार्ड में Apple Silicon या Intel चुनें. macOS 12 या उससे नया चाहिए.",
         dlMetaMacArm: "Apple Silicon वाले आपके Mac के लिए. macOS 12 या उससे नया चाहिए.",
         dlMetaMacIntel: "आपके Intel Mac के लिए. macOS 12 या उससे नया चाहिए.",
@@ -2748,7 +2870,7 @@
         p2: "पेमेंट या मैसेज से पहले पूछता है",
         p3: "ओपन सोर्स, Apache 2.0",
         p4: "ChatGPT, Claude, Gemini या मुफ़्त बिल्ट-इन AI के साथ चलता है",
-        heroKicker: "Windows के लिए मुफ़्त डेस्कटॉप ऐप",
+        heroKicker: "Windows और Mac के लिए मुफ़्त डेस्कटॉप ऐप",
         heroCap: "असली स्क्रीनशॉट: Windows 11 पर रिलीज़ हुआ ऐप, मुफ़्त बिल्ट-इन मॉडल, कुछ भी सजाया नहीं गया.",
         seeEyebrow: "इसे काम करते देखें",
         seeH2: "अपनी AI टीम को काम करते देखिए",
@@ -3025,7 +3147,7 @@
         st1: "तैयार सहकर्मी",
         st2: "ऐप्स जिनमें वे काम करते हैं",
         st3: "AI, जिनमें से चुनें",
-        st4: "भाषाएँ: English, हिन्दी, বাংলা",
+        st4: "भाषाएँ: English और हिन्दी से Español और 日本語 तक",
         st5: "डाउनलोड और इस्तेमाल का खर्च",
         mqEyebrow: "1,660 ऐप्स",
         mqH2: "उन ऐप्स से जुड़ता है जो आप पहले से चलाते हैं",
@@ -3048,18 +3170,18 @@
         b7T: "बड़े फ़ैसले आपके हाथ में",
         b7P: "पेमेंट, ग्राहक को मैसेज, पोस्ट और फ़ॉर्म आपके Approvals इनबॉक्स में रुकते हैं.",
         b8T: "आपकी भाषा बोलता है",
-        b8P: "English, हिन्दी और বাংলা. लाख-करोड़ वाला INR, GST और IST पहले से.",
+        b8P: "17 भाषाएँ: English, हिन्दी, বাংলা, Español, Français, Deutsch, العربية, 日本語, 中文 और भी. सहकर्मियों के नाम, तारीख़ और रक़म आपकी भाषा के हिसाब से.",
         goEyebrow: "जब आप तैयार, तब शुरू",
         goH2: "आपकी AI टीम काम शुरू करने को तैयार है.",
         goLead: "मुफ़्त डाउनलोड. कुछ ही मिनट में शुरू. न अकाउंट, न कार्ड.",
         goBtn: "Windows के लिए मुफ़्त डाउनलोड",
-        barText: "Windows के लिए आपकी मुफ़्त AI टीम",
+        barText: "Windows और Mac के लिए आपकी मुफ़्त AI टीम",
         pMore: "GitHub Copilot, Cursor, Qwen Code, Kimi Code, Cline, Grok, Mistral Vibe, Kiro, Goose, Factory Droid और Qoder. Connect दबाते ही सहकर्मी इन्हें आपके लिए इंस्टॉल करता है.",
         pMoreT: "11 और AI एजेंट",
         pMoreC: "आपका प्लान; Copilot और Kiro के फ्री प्लान हैं",
         airaChip: "नया: मिलिए Aira से, आपके Android फ़ोन का AI एजेंट",
         phoneAnnounce: "नया 0.37 में: सहकर्मी बताता है कि उसने क्या सीखा, और आपका अगला संदेश सुझाता है",
-        toPcTitle: "फ़ोन पर हैं? सहकर्मी Windows PC पर इंस्टॉल होता है.",
+        toPcTitle: "फ़ोन पर हैं? सहकर्मी Windows PC या Mac पर इंस्टॉल होता है.",
         toPcShare: "लिंक अपने PC पर भेजें",
         toPcMail: "खुद को ईमेल करें",
         toPcNote: "फिर अपने PC पर sahkarmi.site/download खोलें. इंस्टॉल होने के बाद आपका फ़ोन भी इसे चला सकता है.",
@@ -3314,51 +3436,6 @@
       if (event.target.tagName === "A") { nav.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); }
     });
 
-    // Video: the overlay starts playback; native controls take over after that.
-    const video = document.getElementById("video");
-    const play = document.getElementById("play");
-    play.addEventListener("click", () => {
-      play.hidden = true;
-      video.play().catch(() => { play.hidden = false; });
-    });
-    video.addEventListener("play", () => { play.hidden = true; });
-    const VIDEOS = {
-      hi: { src: "/assets/sahkarmi-explainer.mp4", track: "/assets/sahkarmi-explainer-hi.vtt", label: "हिन्दी", lang: "hi" },
-      en: { src: "/assets/sahkarmi-explainer-en.mp4", track: "/assets/sahkarmi-explainer-en.vtt", label: "English", lang: "en" },
-    };
-    for (const button of document.querySelectorAll(".video-lang button")) {
-      button.addEventListener("click", () => {
-        const choice = VIDEOS[button.dataset.video];
-        for (const other of document.querySelectorAll(".video-lang button")) {
-          other.setAttribute("aria-pressed", String(other === button));
-        }
-        const wasPlaying = !video.paused;
-        const at = video.currentTime;
-        video.pause();
-        video.querySelector("source").src = choice.src;
-        const track = video.querySelector("track");
-        track.src = choice.track; track.srclang = choice.lang; track.label = choice.label;
-        video.load();
-        if (at > 0) video.addEventListener("loadedmetadata", () => { video.currentTime = at; }, { once: true });
-        if (wasPlaying) video.play().catch(() => undefined);
-      });
-    }
-    // Chapters: a chip jumps to that part of the video; the current chapter is highlighted while it plays.
-    const chapters = [...document.querySelectorAll("#chapters button")];
-    for (const chip of chapters) {
-      chip.addEventListener("click", () => {
-        const seek = () => { video.currentTime = Number(chip.dataset.seek); };
-        if (video.readyState >= 1) seek(); else video.addEventListener("loadedmetadata", seek, { once: true });
-        play.hidden = true;
-        video.play().catch(() => { play.hidden = false; });
-      });
-    }
-    video.addEventListener("timeupdate", () => {
-      let current = null;
-      for (const chip of chapters) if (video.currentTime >= Number(chip.dataset.seek) - 0.25) current = chip;
-      for (const chip of chapters) chip.setAttribute("aria-current", String(chip === current));
-    });
-
     // Screenshot gallery tabs
     const tabs = [...document.querySelectorAll('#gallery [role="tab"]')];
     function selectTab(tab) {
@@ -3468,5 +3545,7 @@
       watch.observe(crew);
     })();
   </script>
+  <script src="/assets/structure.js" defer></script>
+  <script src="/assets/site-lang.js" defer></script>
 </body>
 </html>

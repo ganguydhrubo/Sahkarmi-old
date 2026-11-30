@@ -55,9 +55,9 @@ async function start() {
     const h = stage.clientHeight;
     renderer.setSize(w, h, false);
     // The brand faces stand in one straight row, seen from the front.
-    crew.forEach((c, i) => c.root.position.set((i - 2) * 1.05, 0, 0));
+    crew.forEach((c, i) => c.root.position.set((i - 2) * 1.32, 0, 0));
     const aspect = w / h;
-    const halfH = Math.max(5.5 / 2 / aspect, 0.62);
+    const halfH = Math.max(6.9 / 2 / aspect, 0.62);
     camera.left = -halfH * aspect;
     camera.right = halfH * aspect;
     camera.top = halfH;
