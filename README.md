@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>A free AI team for every business, whatever your work.</strong><br />
-  Open-source AI coworkers that do real work on your own Windows PC: they browse websites, use your
+  Open-source AI coworkers that do real work on your own Windows PC or Mac: they browse websites, use your
   desktop apps and work with your files, and they <em>ask you first</em> before anything is posted, sent or paid.
 </p>
 
@@ -16,11 +16,12 @@
   <a href="https://apps.microsoft.com/detail/9PD6BP3NGVST"><img alt="Microsoft Store" src="https://img.shields.io/badge/Microsoft%20Store-get%20it-1E2A5A?logo=microsoft"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-1E2A5A"></a>
   <a href="https://github.com/ganguydhrubo/Sahkarmi/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ganguydhrubo/Sahkarmi/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/ganguydhrubo/Sahkarmi/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/ganguydhrubo/Sahkarmi?color=E8772E"></a>
 </p>
 
 <h3 align="center">
   <a href="https://github.com/ganguydhrubo/Sahkarmi/releases/latest">⬇️ Download for Windows</a>
+  &nbsp;·&nbsp;
+  <a href="https://sahkarmi.site/download.html">🍎 Download for Mac</a>
   &nbsp;·&nbsp;
   <a href="https://apps.microsoft.com/detail/9PD6BP3NGVST">🛍️ Microsoft Store</a>
   &nbsp;·&nbsp;
@@ -55,6 +56,8 @@
 
 ## 🚀 Get started in 2 minutes
 
+**Windows**
+
 1. **Download** the installer from [GitHub Releases](https://github.com/ganguydhrubo/Sahkarmi/releases/latest)
    or install from the [Microsoft Store](https://apps.microsoft.com/detail/9PD6BP3NGVST).
 2. The GitHub installer is not code-signed yet, so Windows SmartScreen warns. Choose **More info → Run anyway**.
@@ -68,10 +71,24 @@ Or with [Scoop](https://scoop.sh/):
 scoop bucket add sahkarmi https://github.com/ganguydhrubo/scoop-sahkarmi; scoop install sahkarmi
 ```
 
+**Mac**
+
+1. **Download** the DMG for your chip from [GitHub Releases](https://github.com/ganguydhrubo/Sahkarmi/releases/latest):
+   `-arm64.dmg` for Apple Silicon (M1 to M4), `-x64.dmg` for Intel. Drag Sahkarmi into Applications.
+2. The Mac app is not notarised by Apple yet. On first open click **Done**, then
+   **System Settings → Privacy & Security → Open Anyway**. This is needed one time only.
+
+Or with [Homebrew](https://brew.sh/):
+
+```bash
+brew install --cask ganguydhrubo/sahkarmi/sahkarmi
+```
+
 | Platform | Status |
 | --- | --- |
 | Windows 10 / 11, 64-bit | ✅ Built and tested |
-| macOS, Linux | ⏸️ Paused until tested on real hardware; build from source meanwhile |
+| macOS 12 or later, Apple Silicon and Intel | ✅ Built and tested (from 0.37.0) |
+| Linux | ⏸️ Paused until tested on real hardware; build from source meanwhile |
 
 Full steps, checksums, troubleshooting and uninstall: **[sahkarmi.site/install.html](https://sahkarmi.site/install.html)**.
 
@@ -137,12 +154,10 @@ If a paid provider stops answering or runs out of quota, the message moves to th
 
 ## 🌍 Languages
 
-Talk to your coworkers in your own language. The interface is available in English, हिन्दी and বাংলা today.
-
-**Coming in the next release (0.35.0):** a language picker on first start and the interface in
-**17 languages**: English, हिन्दी, বাংলা, العربية, Deutsch, Español, Français, עברית, Italiano,
-日本語, 한국어, Nederlands, Polski, Português, Русский, Türkçe and 中文, with right-to-left layout
-for Arabic and Hebrew. Coworkers' status lines will follow the language you choose.
+Talk to your coworkers in your own language. Since 0.35.0 the app asks for your language on first
+start and the interface comes in **17 languages**: English, हिन्दी, বাংলা, العربية, Deutsch, Español,
+Français, עברית, Italiano, 日本語, 한국어, Nederlands, Polski, Português, Русский, Türkçe and 中文, with
+right-to-left layout for Arabic and Hebrew. Coworkers' status lines follow the language you choose.
 
 ## 🔐 Privacy
 
@@ -150,7 +165,8 @@ for Arabic and Hebrew. Coworkers' status lines will follow the language you choo
   to an anonymous daily user count; nothing is sent unless you say yes (change it in Settings → About).
 - What a coworker works on goes only to the AI provider you chose for it, under that provider's terms.
   Telegram, Composio and Tailscale are used only if you connect them.
-- Your data stays in `%USERPROFILE%\Sahkarmi` and `%APPDATA%\Sahkarmi`. Local servers listen on
+- Your data stays on your computer (on Windows in `%USERPROFILE%\Sahkarmi` and `%APPDATA%\Sahkarmi`,
+  on Mac in `~/Sahkarmi` and `~/Library/Application Support/Sahkarmi`). Local servers listen on
   this PC only (127.0.0.1); phone access comes through your own Tailscale, never a public port.
 
 Full policy: [sahkarmi.site/privacy.html](https://sahkarmi.site/privacy.html).
@@ -216,7 +232,6 @@ GitHub Releases. See [docs/RELEASING.md](docs/RELEASING.md).
 
 Sahkarmi is free and built by a very small team. If it saves you a few hours:
 
-- ⭐ **[Star this repo](https://github.com/ganguydhrubo/Sahkarmi/stargazers)** so more people find it.
 - 💛 **[Sponsor on GitHub](https://github.com/sponsors/ganguydhrubo)**.
 - 📣 Share it with a friend who runs a business.
 - 🐞 Found a bug or want a feature? [Open an issue](https://github.com/ganguydhrubo/Sahkarmi/issues) with your app version and the steps.
