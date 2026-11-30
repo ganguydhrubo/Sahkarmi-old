@@ -278,6 +278,7 @@
       .say .w { opacity: 1; }
     }
   </style>
+  <link rel="stylesheet" href="/assets/aira-page.css" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -371,9 +372,15 @@
           <h1>Aira: an AI agent for your <em>Android phone</em></h1>
           <p class="sub">Say what you need, and it works your apps and the web until it's done. It works on a hidden background screen, so you can keep using your phone.</p>
           <div class="cta">
-            <a class="btn go" href="https://github.com/ganguydhrubo/Aira/releases/latest/download/Aira.apk" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Download for Android</a>
+            <a class="btn go" href="https://github.com/ganguydhrubo/Aira/releases/latest/download/Aira.apk" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 9h12v8a1.5 1.5 0 0 1-1.5 1.500H16V21a1.5 1.5 0 0 1-3 0v-2.500h-2V21a1.5 1.5 0 0 1-3 0v-2.500h-.500A1.5 1.5 0 0 1 6 17V9Zm-2.5 0A1.5 1.5 0 0 1 5 10.500v4.500a1.5 1.5 0 0 1-3 0v-4.500A1.5 1.5 0 0 1 3.5 9Zm17 0a1.5 1.5 0 0 1 1.5 1.500v4.500a1.5 1.5 0 0 1-3 0v-4.500A1.5 1.5 0 0 1 20.5 9ZM15.2 3.300l1-1.600a.400.4 0 0 0-.700-.400l-1 1.700a6.5 6.5 0 0 0-5 0l-1-1.700a.400.4 0 0 0-.700.400l1 1.600A5.4 5.4 0 0 0 6 8h12a5.4 5.4 0 0 0-2.8-4.700ZM9.5 6.200a.700.7 0 1 1 0-1.4.700.7 0 0 1 0 1.400Zm5 0a.700.7 0 1 1 0-1.4.700.7 0 0 1 0 1.400Z"/></svg>Download for Android</a>
             <a class="btn" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ganguydhrubo/Aira" rel="noopener">Get auto-updates with Obtainium</a>
           </div>
+          <p class="also"><span>Also on</span>
+            <a href="https://github.com/ganguydhrubo/Aira/releases/latest" rel="noopener"><img src="/assets/apps/github.svg" width="20" height="20" alt="" />GitHub</a>
+            <a href="https://sahkarmisite.itch.io/aira" rel="noopener"><i class="mk mk-itch" aria-hidden="true">i</i>itch.io</a>
+            <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ganguydhrubo/Aira" rel="noopener"><i class="mk mk-obt" aria-hidden="true">O</i>Obtainium</a>
+            <a href="#downloads">All options</a>
+          </p>
           <ul class="facts" aria-label="Key facts">
             <li>Free</li>
             <li>Apache-2.0</li>
@@ -381,13 +388,23 @@
             <li>No Aira server</li>
           </ul>
         </div>
-        <div class="stage" id="stage" aria-hidden="true">
-          <span class="ring"></span>
-          <span class="ring r2"></span>
-          <span class="tick t1">Fig. 01 · Aira</span>
-          <span class="tick t2">Always working</span>
-          <span class="floor"></span>
-          <div class="logo" id="logo"><img src="/assets/aira/aira-logo-still-512.webp" width="512" height="512" alt="" fetchpriority="high" decoding="async" /></div>
+        <div class="stage live" id="stage">
+          <span class="ring" aria-hidden="true"></span>
+          <span class="ring r2" aria-hidden="true"></span>
+          <div class="logo" id="logo" aria-hidden="true"><img src="/assets/aira/aira-logo-still-512.webp" width="512" height="512" alt="" fetchpriority="high" decoding="async" /></div>
+          <div class="phone" id="try">
+            <span class="phone-cam" aria-hidden="true"></span>
+            <iframe src="/aira-preview/" title="Live preview of the Aira app with sample steps" loading="eager"></iframe>
+          </div>
+          <div class="try-box">
+            <p class="try-note"><i aria-hidden="true"></i>Live preview. Tap around: sample steps, no AI runs on this page.</p>
+            <div class="try-chips" aria-label="Try a job in the preview">
+              <button type="button" data-aira-job="news">Search the news</button>
+              <button type="button" data-aira-job="dark">Dark mode</button>
+              <button type="button" data-aira-job="remind">Set a reminder</button>
+              <button type="button" data-aira-open="settings">Open Settings</button>
+            </div>
+          </div>
         </div>
       </div>
       <span class="scroll-cue tag" aria-hidden="true"><i></i>Scroll</span>
@@ -470,12 +487,17 @@
     <section class="sec" id="downloads" aria-labelledby="downloads-h">
       <div class="wrap">
         <div class="head"><h2 id="downloads-h">Download options</h2></div>
+        <a class="dl-main" href="https://github.com/ganguydhrubo/Aira/releases/latest/download/Aira.apk" rel="noopener">
+          <span class="dl-main-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 9h12v8a1.5 1.5 0 0 1-1.5 1.500H16V21a1.5 1.5 0 0 1-3 0v-2.500h-2V21a1.5 1.5 0 0 1-3 0v-2.500h-.500A1.5 1.5 0 0 1 6 17V9Zm-2.5 0A1.5 1.5 0 0 1 5 10.500v4.500a1.5 1.5 0 0 1-3 0v-4.500A1.5 1.5 0 0 1 3.5 9Zm17 0a1.5 1.5 0 0 1 1.5 1.500v4.500a1.5 1.5 0 0 1-3 0v-4.500A1.5 1.5 0 0 1 20.5 9ZM15.2 3.300l1-1.600a.400.4 0 0 0-.700-.400l-1 1.700a6.5 6.5 0 0 0-5 0l-1-1.700a.400.4 0 0 0-.700.400l1 1.600A5.4 5.4 0 0 0 6 8h12a5.4 5.4 0 0 0-2.8-4.700ZM9.5 6.200a.700.7 0 1 1 0-1.4.700.7 0 0 1 0 1.400Zm5 0a.700.7 0 1 1 0-1.4.700.7 0 0 1 0 1.400Z"/></svg></span>
+          <span class="dl-main-txt"><small>Free download for Android 11 or later</small><b>Aira.apk</b><i>Straight from GitHub Releases. Open the file on your phone to install.</i></span>
+          <span class="dl-main-go" aria-hidden="true">↓</span>
+        </a>
         <ul class="download-links">
-          <li><a class="download-link" href="https://github.com/ganguydhrubo/Aira/releases/latest" rel="noopener"><strong>GitHub Releases</strong><span>Latest APK, release notes and checksum</span></a></li>
-          <li><a class="download-link" href="https://sahkarmisite.itch.io/aira" rel="noopener"><strong>itch.io</strong><span>Free APK download and installation instructions</span></a></li>
-          <li><a class="download-link" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ganguydhrubo/Aira" rel="noopener"><strong>Obtainium</strong><span>Track new versions from GitHub</span></a></li>
-          <li><a class="download-link" href="https://www.opensourceplaystore.com/app/aira/" rel="noopener"><strong>Open Source Play Store</strong><span>Browse the listing and download from GitHub</span></a></li>
-          <li><a class="download-link" href="https://appsenjoy.com/f/XDrBYge6Cq/aira-0-1-54" rel="noopener"><strong>AppsEnjoy</strong><span>Aira 0.1.54 APK mirror with SHA-256</span></a></li>
+          <li><a class="download-link" href="https://github.com/ganguydhrubo/Aira/releases/latest" rel="noopener"><span class="dl-mark dl-gh"><img src="/assets/apps/github.svg" width="34" height="34" alt="" /></span><strong>GitHub Releases</strong><span>Latest APK, release notes and checksum</span></a></li>
+          <li><a class="download-link" href="https://sahkarmisite.itch.io/aira" rel="noopener"><span class="dl-mark mk-itch" aria-hidden="true">i</span><strong>itch.io</strong><span>Free APK download and installation instructions</span></a></li>
+          <li><a class="download-link" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ganguydhrubo/Aira" rel="noopener"><span class="dl-mark mk-obt" aria-hidden="true">O</span><strong>Obtainium</strong><span>Track new versions from GitHub</span></a></li>
+          <li><a class="download-link" href="https://www.opensourceplaystore.com/app/aira/" rel="noopener"><span class="dl-mark mk-osp" aria-hidden="true">▶</span><strong>Open Source Play Store</strong><span>Browse the listing and download from GitHub</span></a></li>
+          <li><a class="download-link" href="https://appsenjoy.com/f/XDrBYge6Cq/aira-0-1-54" rel="noopener"><span class="dl-mark mk-ape" aria-hidden="true">A</span><strong>AppsEnjoy</strong><span>Aira 0.1.54 APK mirror with SHA-256</span></a></li>
         </ul>
       </div>
     </section>
@@ -599,6 +621,10 @@
       </div>
     </section>
   </main>
+  <div class="aira-bar" id="aira-bar">
+    <span><b>Aira</b><small>Free for Android</small></span>
+    <a class="btn go" href="https://github.com/ganguydhrubo/Aira/releases/latest/download/Aira.apk" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 9h12v8a1.5 1.5 0 0 1-1.5 1.500H16V21a1.5 1.5 0 0 1-3 0v-2.500h-2V21a1.5 1.5 0 0 1-3 0v-2.500h-.500A1.5 1.5 0 0 1 6 17V9Zm-2.5 0A1.5 1.5 0 0 1 5 10.500v4.500a1.5 1.5 0 0 1-3 0v-4.500A1.5 1.5 0 0 1 3.5 9Zm17 0a1.5 1.5 0 0 1 1.5 1.500v4.500a1.5 1.5 0 0 1-3 0v-4.500A1.5 1.5 0 0 1 20.5 9ZM15.2 3.300l1-1.600a.400.4 0 0 0-.700-.400l-1 1.700a6.5 6.5 0 0 0-5 0l-1-1.700a.400.4 0 0 0-.700.400l1 1.600A5.4 5.4 0 0 0 6 8h12a5.4 5.4 0 0 0-2.8-4.700ZM9.5 6.200a.700.7 0 1 1 0-1.4.700.7 0 0 1 0 1.400Zm5 0a.700.7 0 1 1 0-1.4.700.7 0 0 1 0 1.400Z"/></svg>Download</a>
+  </div>
 
   <footer>
     <div class="wrap">
@@ -689,5 +715,6 @@
       }
     })();
   </script>
+  <script src="/assets/aira-page.js" defer></script>
 </body>
 </html>
