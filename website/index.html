@@ -1174,7 +1174,7 @@
         <li><b data-count="175">175</b><span data-i18n="st1">ready-made coworkers</span></li>
         <li><b data-count="1660">1,660</b><span data-i18n="st2">apps they work in</span></li>
         <li><b data-count="15">15</b><span data-i18n="st3">AIs to choose from</span></li>
-        <li><b data-count="3">3</b><span data-i18n="st4">languages: English, हिन्दी, বাংলা</span></li>
+        <li><b data-count="17">17</b><span data-i18n="st4">languages, from English and हिन्दी to Español and 日本語</span></li>
         <li><b>₹0</b><span data-i18n="st5">to download and use</span></li>
       </ul>
     </section>
@@ -1199,6 +1199,28 @@
             <div class="try-wait" aria-hidden="true"><span>Opening the app preview…</span></div>
           </div>
         </div>
+        <div class="try-langs">
+          <p><b>Works in 17 languages.</b> Pick one and the app above changes to it.</p>
+          <ul aria-label="Show the preview in a language">
+            <li><button type="button" data-try-lang="en" lang="en" aria-pressed="true">English</button></li>
+            <li><button type="button" data-try-lang="es" lang="es" aria-pressed="false">Español</button></li>
+            <li><button type="button" data-try-lang="fr" lang="fr" aria-pressed="false">Français</button></li>
+            <li><button type="button" data-try-lang="de" lang="de" aria-pressed="false">Deutsch</button></li>
+            <li><button type="button" data-try-lang="pt" lang="pt" aria-pressed="false">Português</button></li>
+            <li><button type="button" data-try-lang="it" lang="it" aria-pressed="false">Italiano</button></li>
+            <li><button type="button" data-try-lang="nl" lang="nl" aria-pressed="false">Nederlands</button></li>
+            <li><button type="button" data-try-lang="pl" lang="pl" aria-pressed="false">Polski</button></li>
+            <li><button type="button" data-try-lang="tr" lang="tr" aria-pressed="false">Türkçe</button></li>
+            <li><button type="button" data-try-lang="ru" lang="ru" aria-pressed="false">Русский</button></li>
+            <li><button type="button" data-try-lang="ar" lang="ar" aria-pressed="false">العربية</button></li>
+            <li><button type="button" data-try-lang="he" lang="he" aria-pressed="false">עברית</button></li>
+            <li><button type="button" data-try-lang="ja" lang="ja" aria-pressed="false">日本語</button></li>
+            <li><button type="button" data-try-lang="ko" lang="ko" aria-pressed="false">한국어</button></li>
+            <li><button type="button" data-try-lang="zh" lang="zh" aria-pressed="false">简体中文</button></li>
+            <li><button type="button" data-try-lang="hi" lang="hi" aria-pressed="false">हिन्दी</button></li>
+            <li><button type="button" data-try-lang="bn" lang="bn" aria-pressed="false">বাংলা</button></li>
+          </ul>
+        </div>
         <ul class="try-hints" aria-label="Open a screen in the preview">
           <li><button type="button" data-try="Team">Team chat</button></li>
           <li><button type="button" data-try="Approvals">Approvals</button></li>
@@ -1207,17 +1229,67 @@
           <li><button type="button" data-try="Knowledge">Knowledge</button></li>
           <li><button type="button" data-try="Settings">Settings</button></li>
         </ul>
+        <div class="get-row" aria-label="Download Sahkarmi">
+          <a class="get-tile get-main" data-platform-tile="win" href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.35.0/Sahkarmi-0.35.0-x64.exe">
+            <svg class="os-logo" viewBox="0 0 24 24" width="34" height="34" fill="currentColor" aria-hidden="true"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg>
+            <span><small>Free download for</small><b>Windows</b><i>Windows 10 and 11 · installer (.exe)</i></span>
+          </a>
+          <div class="get-tile get-main get-mac">
+            <svg class="os-logo" viewBox="0 0 24 24" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+            <span><small>Free download for</small><b>Mac</b>
+              <i><a data-platform-tile="mac-arm64" href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.37.0/Sahkarmi-0.37.0-arm64.dmg">Apple Silicon (M1 to M4)</a> · <a data-platform-tile="mac-x64" href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.37.0/Sahkarmi-0.37.0-x64.dmg">Intel Mac</a></i></span>
+          </div>
+          <a class="get-tile get-store" href="https://apps.microsoft.com/detail/9PD6BP3NGVST" target="_blank" rel="noopener noreferrer"><img src="/assets/ms-store-badge.svg" width="190" height="52" loading="lazy" alt="Download from the Microsoft Store" /></a>
+          <a class="get-tile" href="https://github.com/ganguydhrubo/Sahkarmi/releases/latest" target="_blank" rel="noopener noreferrer">
+            <img class="get-gh" src="/assets/apps/github.svg" width="34" height="34" loading="lazy" alt="GitHub" />
+            <span><small>Open source on</small><b>GitHub</b><i>All files and the source code</i></span>
+          </a>
+        </div>
         <p class="try-honest">The business, names and numbers in the preview are made up. On your computer the same screen works on your real files, with your approval before anything risky.</p>
       </div>
     </section>
 
-    <!-- Teamwork picture -->
-    <section id="teamwork" class="mesh-band" aria-labelledby="mesh-h">
-      <div class="wrap mesh-head">
-        <h2 id="mesh-h">Your coworkers work together</h2>
-        <p>Each coworker has its own role and its own folder. They pass work to each other, share files and check each other's results. You stay in charge.</p>
+    <!-- Teamwork: one job passed along the 3D crew -->
+    <section id="teamwork" class="relay-band" aria-labelledby="mesh-h">
+      <div class="wrap">
+        <div class="relay-head">
+          <h2 id="mesh-h">Your coworkers work together</h2>
+          <p>Give one job. Each coworker does its part and passes it on. Nothing goes out until you say yes.</p>
+        </div>
+        <p class="relay-job"><span>The job</span> “Run a Diwali offer for my old customers.”</p>
+        <ol class="relay" aria-label="How one job moves through the team">
+          <li class="relay-node" data-relay style="--halo:#2aa8ff">
+            <span class="relay-say">Plans the offer</span>
+            <span class="relay-face"><img src="/assets/crew/startup-still.webp" data-idle="/assets/crew/startup-idle.webp" width="320" height="320" loading="lazy" decoding="async" alt="Startup, a Sahkarmi 3D coworker robot" /></span>
+            <b>Startup</b>
+          </li>
+          <li class="relay-node" data-relay style="--halo:#7a3cff">
+            <span class="relay-say">Finds 40 old customers</span>
+            <span class="relay-face"><img src="/assets/crew/outreach-still.webp" data-idle="/assets/crew/outreach-idle.webp" width="320" height="320" loading="lazy" decoding="async" alt="Outreach, a Sahkarmi 3D coworker robot" /></span>
+            <b>Outreach</b>
+          </li>
+          <li class="relay-node" data-relay style="--halo:#ff8c00">
+            <span class="relay-say">Drafts the email</span>
+            <span class="relay-face"><img src="/assets/crew/mailer-still.webp" data-idle="/assets/crew/mailer-idle.webp" width="320" height="320" loading="lazy" decoding="async" alt="Mailer, a Sahkarmi 3D coworker robot" /></span>
+            <b>Mailer</b>
+          </li>
+          <li class="relay-node" data-relay style="--halo:#22e06a">
+            <span class="relay-say">Drafts the WhatsApp message</span>
+            <span class="relay-face"><img src="/assets/crew/whatsapp-still.webp" data-idle="/assets/crew/whatsapp-idle.webp" width="320" height="320" loading="lazy" decoding="async" alt="WhatsApp, a Sahkarmi 3D coworker robot" /></span>
+            <b>WhatsApp</b>
+          </li>
+          <li class="relay-node" data-relay style="--halo:#ff3fa8">
+            <span class="relay-say">Drafts the shop post</span>
+            <span class="relay-face"><img src="/assets/crew/publisher-still.webp" data-idle="/assets/crew/publisher-idle.webp" width="320" height="320" loading="lazy" decoding="async" alt="Publisher, a Sahkarmi 3D coworker robot" /></span>
+            <b>Publisher</b>
+          </li>
+          <li class="relay-node relay-you" data-relay style="--halo:#f2b705">
+            <span class="relay-say">You approve. Then it goes out.</span>
+            <span class="relay-face"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span>
+            <b>You</b>
+          </li>
+        </ol>
       </div>
-      <div class="mesh-stage" aria-hidden="true"><canvas></canvas></div>
     </section>
 
     <!-- Video library teaser -->
@@ -1507,38 +1579,7 @@
           <h2 id="see-h" data-i18n="seeH2">See your AI team at work</h2>
           <p class="lead" data-i18n="seeLead">The real app on a Windows PC, start to finish.</p>
         </div>
-        <div class="stage reveal">
-          <div>
-            <div class="frame" id="frame">
-              <video id="video" playsinline preload="none" poster="/assets/poster.webp" controls>
-                <source src="/assets/sahkarmi-explainer.mp4" type="video/mp4" />
-                <track kind="subtitles" src="/assets/sahkarmi-explainer-hi.vtt" srclang="hi" label="हिन्दी" default />
-              </video>
-              <button class="play" id="play" type="button" aria-label="Play the explainer video">
-                <span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.5v15l13-7.5z"/></svg></span>
-                <small data-i18n="playLabel">Play: Sahkarmi in about 3 minutes</small>
-              </button>
-            </div>
-            <div class="video-lang" role="group" aria-label="Video language">
-              <span data-i18n="videoLangLabel">Narration:</span>
-              <button type="button" data-video="hi" aria-pressed="true" lang="hi">हिन्दी</button>
-              <button type="button" data-video="en" aria-pressed="false">English</button>
-            </div>
-            <div class="video-chapters" role="group" aria-label="Chapters" id="chapters">
-              <button type="button" data-seek="0.0"><b>01</b><span data-i18n="vc1">Start</span></button>
-              <button type="button" data-seek="11.98"><b>02</b><span data-i18n="vc2">Setup</span></button>
-              <button type="button" data-seek="24.61"><b>03</b><span data-i18n="vc3">Your team</span></button>
-              <button type="button" data-seek="43.12"><b>04</b><span data-i18n="vc4">Give a task</span></button>
-              <button type="button" data-seek="56.25"><b>05</b><span data-i18n="vc5">Approvals</span></button>
-              <button type="button" data-seek="75.7"><b>06</b><span data-i18n="vc6">Documents</span></button>
-              <button type="button" data-seek="108.16"><b>07</b><span data-i18n="vc7">Permissions</span></button>
-              <button type="button" data-seek="118.48"><b>08</b><span data-i18n="vc8">Telegram</span></button>
-              <button type="button" data-seek="137.49"><b>09</b><span data-i18n="vc9">More coworkers</span></button>
-              <button type="button" data-seek="148.1"><b>10</b><span data-i18n="vc10">Team runs</span></button>
-              <button type="button" data-seek="160.2"><b>11</b><span data-i18n="vc11">Download</span></button>
-            </div>
-            <p class="video-note" data-i18n="videoNote">Recorded from Sahkarmi 0.21.1 on a clean Windows PC with the free built-in model. Simple Hindi or simple English narration, captions in both. Tap a chapter to jump.</p>
-          </div>
+        <div class="stage stage-solo reveal">
           <div class="gallery" id="gallery">
             <div class="gallery-tabs" role="tablist" aria-label="Screenshots">
               <button type="button" role="tab" aria-selected="true" aria-controls="g-setup" id="t-setup" data-i18n="gSetup">First launch</button>
@@ -2051,7 +2092,8 @@
     <p class="dls-support"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 21s-8.5-5.3-8.5-11.4A4.9 4.9 0 0 1 12 6.5a4.9 4.9 0 0 1 8.5 3.1C20.5 15.7 12 21 12 21z"/></svg><a href="https://github.com/sponsors/ganguydhrubo" target="_blank" rel="noopener noreferrer" data-i18n="dlsSup">Sahkarmi is free. Support it if you like</a> · <a href="https://github.com/ganguydhrubo/sahakarmi" target="_blank" rel="noopener noreferrer" data-i18n="dlsStar">Give it a star</a></p>
   </div>
   <div class="dl-bar" id="dl-bar" aria-hidden="true">
-    <span class="dl-bar-text" data-i18n="barText">Your free AI team for Windows</span>
+    <span class="dl-bar-os" aria-hidden="true"><svg class="os-logo" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 3h8.5v8.5H3zM12.5 3H21v8.5h-8.5zM3 12.5h8.5V21H3zM12.5 12.5H21V21h-8.5z"/></svg><svg class="os-logo" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></span>
+    <span class="dl-bar-text" data-i18n="barText">Your free AI team for Windows and Mac</span>
     <a class="btn btn-primary btn-small" data-download href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.35.0/Sahkarmi-0.35.0-x64.exe" tabindex="-1"><span data-i18n="mini">Download</span></a>
   </div>
 
@@ -2261,7 +2303,7 @@
         goBtnMac: "Download free for Mac",
         hfMac: "Mac: Apple Silicon and Intel",
         heroKickerMac: "Free desktop app for Mac",
-        barTextMac: "Your free AI team for Mac",
+        barTextMac: "Your free AI team for Mac and Windows",
         dlMetaMac: "Choose Apple Silicon or Intel in the Mac card. Needs macOS 12 or later.",
         dlMetaMacArm: "For your Mac with Apple Silicon. Needs macOS 12 or later.",
         dlMetaMacIntel: "For your Intel Mac. Needs macOS 12 or later.",
@@ -2552,7 +2594,7 @@
         st1: "ready-made coworkers",
         st2: "apps they work in",
         st3: "AIs to choose from",
-        st4: "languages: English, हिन्दी, বাংলা",
+        st4: "languages, from English and हिन्दी to Español and 日本語",
         st5: "to download and use",
         mqEyebrow: "1,660 apps",
         mqH2: "Plugs into the apps you already use",
@@ -2580,7 +2622,7 @@
         goH2: "Your AI team is ready to start.",
         goLead: "Download free. Up and running in minutes. No account, no card.",
         goBtn: "Download free for Windows",
-        barText: "Your free AI team for Windows",
+        barText: "Your free AI team for Windows and Mac",
         pMore: "GitHub Copilot, Cursor, Qwen Code, Kimi Code, Cline, Grok, Mistral Vibe, Kiro, Goose, Factory Droid and Qoder. Sahkarmi installs each one for you when you press Connect.",
         pMoreT: "11 more AI agents",
         pMoreC: "Your plan; Copilot and Kiro have free tiers",
@@ -2826,7 +2868,7 @@
         goBtnMac: "Mac के लिए मुफ़्त डाउनलोड",
         hfMac: "Mac: Apple Silicon और Intel",
         heroKickerMac: "Mac के लिए मुफ़्त डेस्कटॉप ऐप",
-        barTextMac: "Mac के लिए आपकी मुफ़्त AI टीम",
+        barTextMac: "Mac और Windows के लिए आपकी मुफ़्त AI टीम",
         dlMetaMac: "Mac कार्ड में Apple Silicon या Intel चुनें. macOS 12 या उससे नया चाहिए.",
         dlMetaMacArm: "Apple Silicon वाले आपके Mac के लिए. macOS 12 या उससे नया चाहिए.",
         dlMetaMacIntel: "आपके Intel Mac के लिए. macOS 12 या उससे नया चाहिए.",
@@ -3117,7 +3159,7 @@
         st1: "तैयार सहकर्मी",
         st2: "ऐप्स जिनमें वे काम करते हैं",
         st3: "AI, जिनमें से चुनें",
-        st4: "भाषाएँ: English, हिन्दी, বাংলা",
+        st4: "भाषाएँ: English और हिन्दी से Español और 日本語 तक",
         st5: "डाउनलोड और इस्तेमाल का खर्च",
         mqEyebrow: "1,660 ऐप्स",
         mqH2: "उन ऐप्स से जुड़ता है जो आप पहले से चलाते हैं",
@@ -3145,7 +3187,7 @@
         goH2: "आपकी AI टीम काम शुरू करने को तैयार है.",
         goLead: "मुफ़्त डाउनलोड. कुछ ही मिनट में शुरू. न अकाउंट, न कार्ड.",
         goBtn: "Windows के लिए मुफ़्त डाउनलोड",
-        barText: "Windows के लिए आपकी मुफ़्त AI टीम",
+        barText: "Windows और Mac के लिए आपकी मुफ़्त AI टीम",
         pMore: "GitHub Copilot, Cursor, Qwen Code, Kimi Code, Cline, Grok, Mistral Vibe, Kiro, Goose, Factory Droid और Qoder. Connect दबाते ही सहकर्मी इन्हें आपके लिए इंस्टॉल करता है.",
         pMoreT: "11 और AI एजेंट",
         pMoreC: "आपका प्लान; Copilot और Kiro के फ्री प्लान हैं",
@@ -3404,51 +3446,6 @@
     });
     nav.addEventListener("click", (event) => {
       if (event.target.tagName === "A") { nav.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); }
-    });
-
-    // Video: the overlay starts playback; native controls take over after that.
-    const video = document.getElementById("video");
-    const play = document.getElementById("play");
-    play.addEventListener("click", () => {
-      play.hidden = true;
-      video.play().catch(() => { play.hidden = false; });
-    });
-    video.addEventListener("play", () => { play.hidden = true; });
-    const VIDEOS = {
-      hi: { src: "/assets/sahkarmi-explainer.mp4", track: "/assets/sahkarmi-explainer-hi.vtt", label: "हिन्दी", lang: "hi" },
-      en: { src: "/assets/sahkarmi-explainer-en.mp4", track: "/assets/sahkarmi-explainer-en.vtt", label: "English", lang: "en" },
-    };
-    for (const button of document.querySelectorAll(".video-lang button")) {
-      button.addEventListener("click", () => {
-        const choice = VIDEOS[button.dataset.video];
-        for (const other of document.querySelectorAll(".video-lang button")) {
-          other.setAttribute("aria-pressed", String(other === button));
-        }
-        const wasPlaying = !video.paused;
-        const at = video.currentTime;
-        video.pause();
-        video.querySelector("source").src = choice.src;
-        const track = video.querySelector("track");
-        track.src = choice.track; track.srclang = choice.lang; track.label = choice.label;
-        video.load();
-        if (at > 0) video.addEventListener("loadedmetadata", () => { video.currentTime = at; }, { once: true });
-        if (wasPlaying) video.play().catch(() => undefined);
-      });
-    }
-    // Chapters: a chip jumps to that part of the video; the current chapter is highlighted while it plays.
-    const chapters = [...document.querySelectorAll("#chapters button")];
-    for (const chip of chapters) {
-      chip.addEventListener("click", () => {
-        const seek = () => { video.currentTime = Number(chip.dataset.seek); };
-        if (video.readyState >= 1) seek(); else video.addEventListener("loadedmetadata", seek, { once: true });
-        play.hidden = true;
-        video.play().catch(() => { play.hidden = false; });
-      });
-    }
-    video.addEventListener("timeupdate", () => {
-      let current = null;
-      for (const chip of chapters) if (video.currentTime >= Number(chip.dataset.seek) - 0.25) current = chip;
-      for (const chip of chapters) chip.setAttribute("aria-current", String(chip === current));
     });
 
     // Screenshot gallery tabs

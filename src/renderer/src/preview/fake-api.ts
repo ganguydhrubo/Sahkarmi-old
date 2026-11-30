@@ -7,7 +7,9 @@ import type {
   ConversationMessage,
   ConversationSnapshot,
 } from "../../../shared/ipc";
+import { createFakeBrowser } from "./fake-browser";
 import { SEED } from "./seed";
+import { SCREENS } from "./seed-screens";
 
 type Loose = Record<string, unknown>;
 type Listener = (event: AgentEvent) => void;
@@ -79,6 +81,8 @@ function previewReply(botId: string, text: string): void {
 
 const seeded: Loose = {
   ...SEED.api,
+  ...SCREENS,
+  browser: createFakeBrowser(emit),
   agent: {
     ...(SEED.api.agent as Loose),
     listBots: async () => clone(bots),

@@ -13,6 +13,7 @@ function bot(
   avatarColor: BotSummary["avatarColor"],
   preview: string,
   minutes: number,
+  avatarModel: BotSummary["avatarModel"],
 ): BotSummary {
   return {
     id,
@@ -29,6 +30,7 @@ function bot(
     workspacePath: `C:\\Sahkarmi\\Coworkers\\${id}`,
     preview,
     updatedAt: minutesAgo(minutes),
+    avatarModel,
   };
 }
 
@@ -42,6 +44,7 @@ const BOTS: BotSummary[] = [
     "orange",
     "Three things need you today.",
     4,
+    "startup",
   ),
   bot(
     "gst-accountant",
@@ -52,6 +55,7 @@ const BOTS: BotSummary[] = [
     "green",
     "October working is ready. 3 bills do not match.",
     22,
+    "mailer",
   ),
   bot(
     "sales-follow-up",
@@ -62,6 +66,7 @@ const BOTS: BotSummary[] = [
     "violet",
     "7 quotations are waiting for a reply.",
     41,
+    "outreach",
   ),
   bot(
     "researcher",
@@ -72,6 +77,7 @@ const BOTS: BotSummary[] = [
     "blue",
     "Two suppliers changed their price list.",
     65,
+    "whatsapp",
   ),
   bot(
     "social",
@@ -82,6 +88,7 @@ const BOTS: BotSummary[] = [
     "magenta",
     "Diwali offer post is drafted.",
     90,
+    "publisher",
   ),
 ];
 
