@@ -1,0 +1,112 @@
+/* Home page structure: grouped menu, "on this page" bar, live app preview, teamwork picture.
+   Uses the site's own colour variables, so it follows the light and dark look. */
+
+/* ---------- Grouped menu ---------- */
+.nav-groups { gap: 2px; align-items: center; }
+.ng { position: relative; }
+.ng-btn {
+  display: inline-flex; align-items: center; gap: 6px; font: inherit; font-weight: 600; font-size: 15px;
+  color: var(--text-2); background: transparent; border: 0; padding: 8px 12px; border-radius: 10px; cursor: pointer;
+  white-space: nowrap;
+}
+.ng-btn:hover, .ng.open .ng-btn { background: var(--card); color: var(--text); }
+.ng-btn svg { transition: transform 0.18s var(--ease); }
+.ng.open .ng-btn svg { transform: rotate(180deg); }
+.ng-panel {
+  display: none; position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+  width: min(560px, 92vw); padding: 10px; border-radius: 16px; z-index: 60;
+  background: var(--card-solid); border: 1px solid var(--line-2); box-shadow: var(--shadow);
+  grid-template-columns: 1fr 1fr; gap: 2px;
+}
+.ng-panel::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+.ng.open .ng-panel { display: grid; }
+.nav .ng-panel a {
+  display: grid; gap: 1px; padding: 10px 12px; border-radius: 10px; white-space: normal;
+  color: var(--text); text-decoration: none; font-size: 15px; line-height: 1.3;
+}
+.nav .ng-panel a:hover, .nav .ng-panel a:focus-visible { background: var(--card); }
+.ng-panel a b { font-weight: 700; }
+.ng-panel a small { color: var(--muted); font-size: 13px; font-weight: 500; }
+@media (min-width: 901px) and (max-width: 1100px) { .ng-btn { padding: 8px 8px; font-size: 14.5px; } }
+@media (max-width: 900px) {
+  .nav-groups { align-items: stretch; gap: 0; max-height: calc(100vh - 68px); overflow-y: auto; }
+  .ng-btn { width: 100%; justify-content: space-between; padding: 12px 4px; font-size: 16px; color: var(--text); }
+  .ng-panel, .ng.open .ng-panel {
+    position: static; transform: none; width: auto; box-shadow: none; border: 0; background: transparent;
+    padding: 0 0 8px; grid-template-columns: 1fr;
+  }
+  .ng-panel { display: none; }
+  .ng.open .ng-panel { display: grid; }
+  .ng + .ng { border-top: 1px solid var(--line); }
+}
+
+/* ---------- "On this page" bar ---------- */
+.chapters {
+  position: sticky; top: 68px; z-index: 30; border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.chapters .wrap { display: flex; align-items: center; gap: 6px; min-height: 46px; overflow-x: auto; scrollbar-width: none; }
+.chapters .wrap::-webkit-scrollbar { display: none; }
+.chapters-label { color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-right: 6px; white-space: nowrap; }
+.chapters a {
+  display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; text-decoration: none; font-weight: 600; font-size: 14.5px;
+  color: var(--text-2); padding: 6px 12px; border-radius: 999px; border: 1px solid transparent;
+}
+.chapters a i { font-style: normal; font-size: 12px; font-weight: 700; color: var(--muted); }
+.chapters a:hover { color: var(--text); border-color: var(--line-2); }
+.chapters a[aria-current="true"] { color: var(--text); background: var(--card-solid); border-color: var(--saffron); }
+.chapters a[aria-current="true"] i { color: var(--saffron); }
+@media (max-width: 900px) { .chapters-label { display: none; } }
+
+/* Section headings must not hide under the two sticky bars. */
+main section[id], main figure[id] { scroll-margin-top: 126px; }
+
+/* ---------- Live app preview ---------- */
+.try-band { padding-block: clamp(40px, 6vw, 80px); }
+.try-head { max-width: 760px; margin: 0 auto 26px; text-align: center; }
+.try-head .eyebrow { display: inline-block; color: var(--saffron); font-weight: 700; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+.try-head h2 { margin: 0 0 10px; }
+.try-head p { margin: 0; color: var(--text-2); font-size: clamp(16px, 1.6vw, 18px); }
+.try-frame {
+  max-width: 1240px; margin-inline: auto; border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--line-2); background: var(--card-solid); box-shadow: var(--shadow);
+}
+.try-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.try-dots { display: inline-flex; gap: 6px; }
+.try-dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--line-2); }
+.try-dots i:nth-child(1) { background: #e0604f; }
+.try-dots i:nth-child(2) { background: var(--turmeric); }
+.try-dots i:nth-child(3) { background: var(--leaf); }
+.try-title { font-weight: 700; font-size: 14px; color: var(--text-2); }
+.try-note { margin-left: auto; font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.try-note::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--turmeric); }
+.try-open { font-size: 13px; font-weight: 700; color: var(--text); text-decoration: none; border: 1px solid var(--line-2); border-radius: 8px; padding: 5px 10px; white-space: nowrap; }
+.try-open:hover { border-color: var(--saffron); }
+.try-view { position: relative; width: 100%; aspect-ratio: 1240 / 760; overflow: hidden; background: var(--bg-2); }
+.try-view iframe { position: absolute; top: 0; left: 0; width: 1240px; height: 760px; border: 0; transform-origin: 0 0; }
+.try-wait {
+  position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px;
+  color: var(--muted); font-weight: 600; background-size: cover; background-position: top center;
+}
+.try-wait span { background: var(--card-solid); border: 1px solid var(--line-2); border-radius: 999px; padding: 8px 16px; color: var(--text-2); }
+.try-view.ready .try-wait { display: none; }
+.try-hints { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; margin: 20px 0 0; padding: 0; }
+.try-hints button {
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--text-2);
+  background: var(--card-solid); border: 1px solid var(--line-2); border-radius: 999px; padding: 7px 14px;
+}
+.try-hints button:hover { color: var(--text); border-color: var(--saffron); }
+.try-honest { text-align: center; color: var(--muted); font-size: 14px; margin: 14px auto 0; max-width: 720px; }
+@media (max-width: 700px) { .try-note { display: none; } .try-title { margin-right: auto; } }
+
+/* ---------- Teamwork picture ---------- */
+.mesh-band { position: relative; padding-block: clamp(40px, 6vw, 80px) 0; overflow: hidden; }
+.mesh-head { max-width: 760px; margin: 0 auto; text-align: center; position: relative; z-index: 1; }
+.mesh-head h2 { margin: 0 0 10px; }
+.mesh-head p { margin: 0; color: var(--text-2); font-size: clamp(16px, 1.6vw, 18px); }
+.mesh-stage { position: relative; height: clamp(340px, 46vw, 560px); margin-top: 8px; }
+.mesh-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mesh-stage::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, var(--bg) 0%, transparent 16%, transparent 80%, var(--bg) 100%);
+}

@@ -1007,6 +1007,7 @@
   <link rel="preload" as="image" href="/assets/cinema/dawn-poster.webp" />
   <link rel="stylesheet" href="/assets/cinema.css" />
   <script>try{if(sessionStorage.getItem("cine"))document.documentElement.classList.add("cine-seen");else sessionStorage.setItem("cine","1")}catch(e){}</script>
+  <link rel="stylesheet" href="/assets/structure.css" />
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
@@ -1027,18 +1028,55 @@
         </svg>
         <span><b>Sahkarmi</b><small lang="hi">सहकर्मी</small></span>
       </a>
-      <nav class="nav" id="nav" aria-label="Main navigation">
-        <a class="nav-mid" href="#new" data-i18n="navNew">What's new</a>
-        <a href="#phone" data-i18n="navPhone">Phone</a>
-        <a href="/videos/" data-i18n="navVideos">Videos</a>
-        <a class="nav-more" href="#knowledge" data-i18n="navKnowledge">Documents</a>
-        <a href="#see" data-i18n="navSee">See it working</a>
-        <a class="nav-more" href="#how" data-i18n="navHow">How it works</a>
-        <a href="#features" data-i18n="navFeatures">Features</a>
-        <a href="#download" data-i18n="navDownload">Download</a>
-        <a class="nav-more" href="#privacy" data-i18n="navPrivacy">Privacy</a>
-        <a href="#faq" data-i18n="navFaq">FAQ</a>
-        <a class="nav-more" href="#community" data-i18n="navCommunity">Community</a>
+      <nav class="nav nav-groups" id="nav" aria-label="Main navigation">
+        <div class="ng">
+          <button type="button" class="ng-btn" aria-expanded="false" aria-controls="ng-product">Product <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="ng-panel" id="ng-product">
+            <a href="#try"><b>Try the app</b><small>The real app screen, live on this page</small></a>
+            <a href="#new"><b data-i18n="navNew">What's new</b><small>Everything a real team does, built in</small></a>
+            <a href="#features"><b data-i18n="navFeatures">Features</b><small>The full list, all free</small></a>
+            <a href="#see"><b data-i18n="navSee">See it working</b><small>Real screens from the app</small></a>
+            <a href="#how"><b data-i18n="navHow">How it works</b><small>Ask. They work. You approve.</small></a>
+            <a href="#team"><b>Ready-made team</b><small>Nine roles on day one</small></a>
+            <a href="#providers"><b>15 AIs</b><small>Free ones built in, yours when you want</small></a>
+            <a href="#apps"><b>Apps it works in</b><small>Gmail, Sheets, Tally and many more</small></a>
+          </div>
+        </div>
+        <div class="ng">
+          <button type="button" class="ng-btn" aria-expanded="false" aria-controls="ng-tools">Phone and tools <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="ng-panel" id="ng-tools">
+            <a href="#phone"><b data-i18n="navPhone">Phone</b><small>Your PC, in your pocket</small></a>
+            <a href="#telegram"><b>Telegram</b><small>Give jobs and approve from Telegram</small></a>
+            <a href="#plug"><b>Plug in any tool</b><small>Skills, MCP servers and workflow files</small></a>
+            <a href="#knowledge"><b data-i18n="navKnowledge">Documents</b><small>A team that knows your files</small></a>
+            <a href="#learns"><b>It learns</b><small>Remembers how you like the work done</small></a>
+            <a href="/aira"><b>Aira for Android</b><small>The AI agent for your phone</small></a>
+          </div>
+        </div>
+        <div class="ng">
+          <button type="button" class="ng-btn" aria-expanded="false" aria-controls="ng-learn">Learn <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="ng-panel" id="ng-learn">
+            <a href="/videos/"><b data-i18n="navVideos">Videos</b><small>Short films of real jobs</small></a>
+            <a href="/use-cases.html"><b>Use cases</b><small>Jobs people give their AI team</small></a>
+            <a href="/coworkers/"><b>Coworkers</b><small>Ready-made coworkers by trade</small></a>
+            <a href="/docs.html"><b>Docs</b><small>Set up and use Sahkarmi</small></a>
+            <a href="/install.html"><b>Install steps</b><small>Windows and Mac, step by step</small></a>
+            <a href="/savings.html"><b>Savings calculator</b><small>What an AI team saves you</small></a>
+            <a href="/alternatives.html"><b>Alternatives</b><small>How Sahkarmi compares</small></a>
+            <a href="/changelog.html"><b>Changelog</b><small>What changed in each version</small></a>
+          </div>
+        </div>
+        <div class="ng">
+          <button type="button" class="ng-btn" aria-expanded="false" aria-controls="ng-trust">Trust and help <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="ng-panel" id="ng-trust">
+            <a href="#privacy"><b data-i18n="navPrivacy">Privacy</b><small>Your PC. Your data. Your rules.</small></a>
+            <a href="#compare"><b>Why not a chat app</b><small>What you get here that others do not give</small></a>
+            <a href="#faq"><b data-i18n="navFaq">FAQ</b><small>Short answers to common questions</small></a>
+            <a href="#community"><b data-i18n="navCommunity">Community</b><small>Tell us what to build next</small></a>
+            <a href="#support"><b>Support Sahkarmi</b><small>It is free. Help it stay strong.</small></a>
+            <a href="#download"><b data-i18n="navDownload">Download</b><small>Windows and Mac</small></a>
+          </div>
+        </div>
       </nav>
       <div class="header-actions">
         <a class="btn btn-primary btn-small header-download" data-download href="https://github.com/ganguydhrubo/Sahkarmi/releases/download/v0.35.0/Sahkarmi-0.35.0-x64.exe"><span data-i18n="mini">Download</span></a>
@@ -1117,6 +1155,19 @@
       </div>
     </section>
 
+    <!-- On this page -->
+    <nav class="chapters" aria-label="On this page">
+      <div class="wrap">
+        <span class="chapters-label">On this page</span>
+        <a href="#try" data-sections="try teamwork videos"><i>1</i>Try it</a>
+        <a href="#apps" data-sections="apps new"><i>2</i>What you get</a>
+        <a href="#phone" data-sections="phone telegram plug learns knowledge"><i>3</i>Phone and tools</a>
+        <a href="#see" data-sections="see about compare how features team crew providers"><i>4</i>How it works</a>
+        <a href="#download" data-sections="download privacy support"><i>5</i>Download</a>
+        <a href="#faq" data-sections="faq community"><i>6</i>Help</a>
+      </div>
+    </nav>
+
     <!-- Numbers -->
     <section class="stats-band" aria-label="Sahkarmi in numbers">
       <ul class="wrap stats">
@@ -1126,6 +1177,47 @@
         <li><b data-count="3">3</b><span data-i18n="st4">languages: English, हिन्दी, বাংলা</span></li>
         <li><b>₹0</b><span data-i18n="st5">to download and use</span></li>
       </ul>
+    </section>
+
+    <!-- Live app preview: the real app screen with sample data -->
+    <section id="try" class="try-band" aria-labelledby="try-h">
+      <div class="wrap">
+        <div class="try-head">
+          <span class="eyebrow">Live preview</span>
+          <h2 id="try-h">Try the real app, right here</h2>
+          <p>This is the Sahkarmi app screen itself, not a video. Click a coworker, open Approvals, look inside Settings, type a job.</p>
+        </div>
+        <div class="try-frame">
+          <div class="try-bar">
+            <span class="try-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="try-title">Sahkarmi</span>
+            <span class="try-note">Sample data. No AI runs on this page.</span>
+            <a class="try-open" href="/app-preview/" target="_blank" rel="noopener">Open full screen</a>
+          </div>
+          <div class="try-view">
+            <iframe data-src="/app-preview/" title="Live preview of the Sahkarmi app with sample data" loading="lazy"></iframe>
+            <div class="try-wait" aria-hidden="true"><span>Opening the app preview…</span></div>
+          </div>
+        </div>
+        <ul class="try-hints" aria-label="Open a screen in the preview">
+          <li><button type="button" data-try="Team">Team chat</button></li>
+          <li><button type="button" data-try="Approvals">Approvals</button></li>
+          <li><button type="button" data-try="Schedules">Schedules</button></li>
+          <li><button type="button" data-try="Marketplace">Marketplace</button></li>
+          <li><button type="button" data-try="Knowledge">Knowledge</button></li>
+          <li><button type="button" data-try="Settings">Settings</button></li>
+        </ul>
+        <p class="try-honest">The business, names and numbers in the preview are made up. On your computer the same screen works on your real files, with your approval before anything risky.</p>
+      </div>
+    </section>
+
+    <!-- Teamwork picture -->
+    <section id="teamwork" class="mesh-band" aria-labelledby="mesh-h">
+      <div class="wrap mesh-head">
+        <h2 id="mesh-h">Your coworkers work together</h2>
+        <p>Each coworker has its own role and its own folder. They pass work to each other, share files and check each other's results. You stay in charge.</p>
+      </div>
+      <div class="mesh-stage" aria-hidden="true"><canvas></canvas></div>
     </section>
 
     <!-- Video library teaser -->
@@ -3468,5 +3560,6 @@
       watch.observe(crew);
     })();
   </script>
+  <script src="/assets/structure.js" defer></script>
 </body>
 </html>
