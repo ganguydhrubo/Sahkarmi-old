@@ -1,8 +1,16 @@
-// Sample business shown in the website preview. All names, firms and numbers are made up.
+// Sample business shown in the website preview. All firms and numbers are made up.
+// The coworkers are the app's own starter team, with the names the app gives them per language.
 import type { ApprovalRequest, BotSummary, ConversationMessage } from "../../../shared/ipc";
+import { STARTER_NAMES } from "../starter-names";
 
 const WORKSPACE = "my-business";
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+
+// Same order as the starter team: lead, accounts, sales, support, research, content, code, ops, security.
+const INDIAN = ["Mitra", "Asha", "Vikram", "Meera", "Arjun", "Kavya", "Dev", "Tara", "Kabir"];
+const language = new URLSearchParams(window.location.search).get("lang") ?? "en";
+const NAMES = STARTER_NAMES[language as keyof typeof STARTER_NAMES] ?? INDIAN;
+const [LEAD, ACCOUNTS, SALES, SUPPORT, RESEARCH, CONTENT, CODE, OPS, SECURITY] = NAMES;
 
 function bot(
   id: string,
@@ -11,9 +19,9 @@ function bot(
   description: string,
   avatarShape: BotSummary["avatarShape"],
   avatarColor: BotSummary["avatarColor"],
-  preview: string,
-  minutes: number,
   avatarModel: BotSummary["avatarModel"],
+  preview: string,
+  minutes: number | null,
 ): BotSummary {
   return {
     id,
@@ -26,69 +34,113 @@ function bot(
     reasoningEffort: "medium",
     avatarShape,
     avatarColor,
-    threadId: `thread-${id}`,
+    avatarModel,
+    threadId: minutes === null ? null : `thread-${id}`,
     workspacePath: `C:\\Sahkarmi\\Coworkers\\${id}`,
     preview,
-    updatedAt: minutesAgo(minutes),
-    avatarModel,
+    updatedAt: minutes === null ? null : minutesAgo(minutes),
   };
 }
 
 const BOTS: BotSummary[] = [
   bot(
-    "asha",
-    "Asha",
-    "Team lead",
+    "mitra-lead",
+    LEAD,
+    "Orchestrator",
     "Splits big jobs across the team and reports back in plain words.",
     "blob",
     "orange",
+    "startup",
     "Three things need you today.",
     4,
-    "startup",
   ),
   bot(
-    "gst-accountant",
-    "Kabir",
-    "GST accountant",
-    "Checks purchase bills against GSTR-2B and prepares the monthly working.",
-    "squircle",
-    "green",
+    "asha-accounts",
+    ACCOUNTS,
+    "Accounts",
+    "Invoices, payables, reconciliation and GST paperwork.",
+    "hex",
+    "orange",
+    null,
     "October working is ready. 3 bills do not match.",
     22,
-    "mailer",
   ),
   bot(
-    "sales-follow-up",
-    "Meera",
-    "Sales follow-up",
-    "Follows up on quotations and keeps the lead sheet up to date.",
-    "cloud",
-    "violet",
+    "vikram-sales",
+    SALES,
+    "Sales",
+    "Leads, follow-ups, quotes and price lists.",
+    "wedge",
+    "blue",
+    "outreach",
     "7 quotations are waiting for a reply.",
     41,
-    "outreach",
   ),
   bot(
-    "researcher",
-    "Dev",
-    "Web research",
-    "Reads the web in the built-in browser and brings back sources.",
-    "hex",
-    "blue",
+    "meera-support",
+    SUPPORT,
+    "Support",
+    "Drafts replies to customer questions and complaints.",
+    "pebble",
+    "green",
+    "whatsapp",
+    "12 customer replies are drafted.",
+    58,
+  ),
+  bot(
+    "arjun-research",
+    RESEARCH,
+    "Research",
+    "Suppliers, competitors, prices and rules, with sources.",
+    "squircle",
+    "violet",
+    null,
     "Two suppliers changed their price list.",
     65,
-    "whatsapp",
   ),
   bot(
-    "social",
-    "Tara",
-    "Social media",
-    "Drafts posts and waits for your approval before anything is published.",
-    "teardrop",
-    "magenta",
-    "Diwali offer post is drafted.",
-    90,
+    "kavya-content",
+    CONTENT,
+    "Content",
+    "Posts, product descriptions and catalogues.",
+    "cloud",
+    "yellow",
     "publisher",
+    "Festival offer post is drafted.",
+    90,
+  ),
+  bot(
+    "dev-code",
+    CODE,
+    "Code",
+    "Scripts, spreadsheets, small tools and fixes.",
+    "tablet",
+    "green",
+    null,
+    "No messages yet",
+    null,
+  ),
+  bot(
+    "tara-ops",
+    OPS,
+    "Ops",
+    "Checklists, scheduling and day-to-day coordination.",
+    "teardrop",
+    "cyan",
+    null,
+    "No messages yet",
+    null,
+  ),
+  bot(
+    "kabir-security",
+    SECURITY,
+    "Security",
+    "Reviews risky requests and keeps an eye on permissions.",
+    "squircle",
+    "blue",
+    null,
+    "No messages yet",
+    null,
   ),
 ];
 
@@ -109,20 +161,20 @@ function message(
 }
 
 const CONVERSATIONS: Record<string, ConversationMessage[]> = {
-  asha: [
+  "mitra-lead": [
     message("a1", "user", "Good morning. What needs me today?", 6),
     message(
       "a2",
       "assistant",
       "Three things need you today:\n\n" +
-        "1. **Approve** Kabir's GST working for October. 3 purchase bills do not match GSTR-2B.\n" +
-        "2. **Read** Dev's supplier note. Two price lists changed.\n" +
-        "3. **Pick** the day for the Diwali offer post. Tara has the draft ready.\n\n" +
-        "Meera is following up on 7 quotations by herself. Nothing is sent without your OK.",
+        `1. **Approve** ${ACCOUNTS}'s GST working for October. 3 purchase bills do not match GSTR-2B.\n` +
+        `2. **Read** ${RESEARCH}'s supplier note. Two price lists changed.\n` +
+        `3. **Pick** the day for the festival offer post. ${CONTENT} has the draft ready.\n\n` +
+        `${SALES} is following up on 7 quotations. Nothing is sent without your OK.`,
       4,
     ),
   ],
-  "gst-accountant": [
+  "asha-accounts": [
     message("g1", "user", "Match October purchase bills with GSTR-2B and tell me what is off.", 30),
     message(
       "g2",
@@ -134,7 +186,7 @@ const CONVERSATIONS: Record<string, ConversationMessage[]> = {
       22,
     ),
   ],
-  "sales-follow-up": [
+  "vikram-sales": [
     message("s1", "user", "Which quotations are still open?", 50),
     message(
       "s2",
@@ -144,7 +196,16 @@ const CONVERSATIONS: Record<string, ConversationMessage[]> = {
       41,
     ),
   ],
-  researcher: [
+  "meera-support": [
+    message("u1", "user", "Draft replies for today's customer questions.", 70),
+    message(
+      "u2",
+      "assistant",
+      "12 replies are drafted from your price list and terms. Two customers asked for a refund; I marked those for you to read first.",
+      58,
+    ),
+  ],
+  "arjun-research": [
     message("r1", "user", "Check our top five suppliers for new price lists.", 80),
     message(
       "r2",
@@ -153,8 +214,8 @@ const CONVERSATIONS: Record<string, ConversationMessage[]> = {
       65,
     ),
   ],
-  social: [
-    message("t1", "user", "Draft a Diwali offer post for our shop page.", 100),
+  "kavya-content": [
+    message("t1", "user", "Draft a festival offer post for our shop page.", 100),
     message(
       "t2",
       "assistant",
@@ -167,7 +228,7 @@ const CONVERSATIONS: Record<string, ConversationMessage[]> = {
 const APPROVALS: ApprovalRequest[] = [
   {
     id: "approval-1",
-    botId: "sales-follow-up",
+    botId: "vikram-sales",
     title: "Send 7 follow-up emails",
     details: "Short follow-up on open quotations, one email to each customer.",
     category: "external_message" as ApprovalRequest["category"],
@@ -181,8 +242,8 @@ const APPROVALS: ApprovalRequest[] = [
   },
   {
     id: "approval-2",
-    botId: "social",
-    title: "Publish the Diwali offer post",
+    botId: "kavya-content",
+    title: "Publish the festival offer post",
     details: "Post the approved draft on the shop page.",
     category: "publication" as ApprovalRequest["category"],
     amount: null,
@@ -307,19 +368,10 @@ export const SEED = {
       interrupt: always(undefined),
       respondToPrompt: always(undefined),
     },
-    browser: {
-      listTabs: always([]),
-      getControlState: always({ sessions: [] }),
-      getTakeover: always({ humanInControl: false, requests: [] }),
-      takeOver: always({ humanInControl: true, requests: [] }),
-      handBack: always({ humanInControl: false, requests: [] }),
-      preview: always(null),
-      listSecureInputs: always([]),
-    },
     team: {
       listWorkspaces: always({
         workspaces: [
-          { id: WORKSPACE, name: "My Business", createdAt: "2026-10-01", ceoBotId: "asha" },
+          { id: WORKSPACE, name: "My Business", createdAt: "2026-10-01", ceoBotId: "mitra-lead" },
         ],
         activeWorkspaceId: WORKSPACE,
       }),
@@ -336,14 +388,6 @@ export const SEED = {
     providerSetup: { list: always([]) },
     usage: { overview: always(USAGE), refresh: always(USAGE), clear: always(USAGE) },
     features: { list: always([]), setEnabled: always([]) },
-    files: {
-      list: always({ root: "C:\\Sahkarmi\\Shared", directory: "", entries: [] }),
-    },
-    knowledge: {
-      search: always({ hits: [], kbIds: [] }),
-      pathsForFiles: () => [],
-      semanticStatus: always(null),
-    },
     update: { getStatus: always(UPDATE), check: always(UPDATE) },
     aiRuntime: { getStatus: always(RUNTIME), check: always(RUNTIME), update: always(RUNTIME) },
     maintenance: {
@@ -352,3 +396,6 @@ export const SEED = {
     },
   } as Record<string, unknown>,
 };
+
+// Kept so the unused starter names still type-check as part of the team.
+export const PREVIEW_TEAM = { CODE, OPS, SECURITY, SUPPORT };

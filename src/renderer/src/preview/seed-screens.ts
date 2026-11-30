@@ -18,7 +18,7 @@ const always =
 let schedules: ScheduledTask[] = [
   {
     id: "schedule-1",
-    botId: "asha",
+    botId: "mitra-lead",
     text: "Send me the daily sales report from the billing sheet.",
     cadence: { kind: "daily", time: "09:00" },
     enabled: true,
@@ -28,7 +28,7 @@ let schedules: ScheduledTask[] = [
   },
   {
     id: "schedule-2",
-    botId: "sales-follow-up",
+    botId: "vikram-sales",
     text: "Check open quotations and draft follow-ups for my approval.",
     cadence: { kind: "weekdays", time: "11:00" },
     enabled: true,
@@ -38,7 +38,7 @@ let schedules: ScheduledTask[] = [
   },
   {
     id: "schedule-3",
-    botId: "gst-accountant",
+    botId: "asha-accounts",
     text: "Match this week's purchase bills with GSTR-2B.",
     cadence: { kind: "weekly", day: 1, time: "10:00" },
     enabled: true,
@@ -48,7 +48,7 @@ let schedules: ScheduledTask[] = [
   },
   {
     id: "schedule-4",
-    botId: "researcher",
+    botId: "arjun-research",
     text: "Look for new price lists from our top five suppliers.",
     cadence: { kind: "weekly", day: 5, time: "16:00" },
     enabled: false,
@@ -85,7 +85,7 @@ let memories: AgentMemory[] = [
     "preference",
     "Report style",
     "The owner likes short reports: a table first, then three lines of advice.",
-    "asha",
+    "mitra-lead",
     12,
   ),
   memory(
@@ -93,7 +93,7 @@ let memories: AgentMemory[] = [
     "fact",
     "GST filing day",
     "GSTR-3B is filed by the 20th. Remind the owner on the 15th.",
-    "gst-accountant",
+    "asha-accounts",
     9,
   ),
   memory(
@@ -101,7 +101,7 @@ let memories: AgentMemory[] = [
     "decision",
     "Follow-up rule",
     "Follow up on a quotation after 3 days, and once more after 7 days. Never a third time.",
-    "sales-follow-up",
+    "vikram-sales",
     6,
   ),
   memory(
@@ -109,7 +109,7 @@ let memories: AgentMemory[] = [
     "preference",
     "Post language",
     "Shop posts are written in simple English with one Hindi line at the end.",
-    "social",
+    "kavya-content",
     4,
   ),
   memory(
@@ -117,7 +117,7 @@ let memories: AgentMemory[] = [
     "fact",
     "Main suppliers",
     "Five suppliers matter most. Their price lists are saved in Shared files > Suppliers.",
-    "researcher",
+    "arjun-research",
     2,
   ),
 ];
@@ -151,7 +151,7 @@ const KNOWLEDGE: KnowledgeBaseSummary[] = [
     id: "kb-1",
     name: "Company papers",
     workspaceId: WORKSPACE,
-    botIds: ["asha", "gst-accountant", "sales-follow-up"],
+    botIds: ["mitra-lead", "asha-accounts", "vikram-sales"],
     privacy: "coworkers",
     createdAt: daysAgo(25),
     updatedAt: daysAgo(1),
@@ -231,7 +231,7 @@ export const SCREENS: Record<string, unknown> = {
         input.category ?? "fact",
         input.key ?? "Note",
         input.content ?? "",
-        input.authorBotId ?? "asha",
+        input.authorBotId ?? "mitra-lead",
         0,
       );
       memories = [saved, ...memories];
