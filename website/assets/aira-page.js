@@ -34,4 +34,18 @@
       }).observe(downloads);
     }
   }
+
+  // The header logo turns by itself (a rendered 3D loop); a touch or the pointer gives it one
+  // extra fast spin, and it can be done again and again.
+  const mark = document.getElementById("mark-3d");
+  if (mark) {
+    const kick = () => {
+      mark.classList.remove("kick");
+      void mark.offsetWidth;
+      mark.classList.add("kick");
+    };
+    mark.parentElement.addEventListener("pointerenter", kick);
+    mark.parentElement.addEventListener("touchstart", kick, { passive: true });
+    mark.addEventListener("animationend", () => mark.classList.remove("kick"));
+  }
 })();
