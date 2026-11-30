@@ -314,6 +314,7 @@ async function main() {
     "/terms.html",
     "/computer-use.html",
     "/use-cases.html",
+    "/teams.html",
     "/open-source-ai-agent.html",
     "/ai-agent-for-windows.html",
     "/ai-agent-for-mac.html",

@@ -194,3 +194,8 @@ a.get-tile:hover, .get-mac:hover { transform: translateY(-2px); border-color: va
 .get-gh { background: #fff; border-radius: 50%; padding: 2px; }
 @media (max-width: 1000px) { .get-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .get-row { grid-template-columns: 1fr; } }
+
+/* ---------- Hero: the app picture fills the right side from the top ---------- */
+@media (min-width: 961px) {
+  .hero.hero-campaign .hero-stage { align-self: start; margin-top: clamp(40px, 9vh, 120px); }
+}
