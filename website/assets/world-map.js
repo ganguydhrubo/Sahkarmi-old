@@ -13,7 +13,6 @@
   const liveCity = section.querySelector(".world-live-city");
   const totalBox = section.querySelector(".world-total");
   const totalNumber = section.querySelector(".world-total-n");
-  const list = section.querySelector(".world-cities ul");
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const endpoint = (
     document.querySelector('meta[name="sahkarmi-download-notify"]')?.getAttribute("content") || ""
@@ -44,11 +43,6 @@
       ringAt: -1,
     };
     points.push(point);
-    if (list && ![...list.children].some((item) => item.textContent === label)) {
-      const item = document.createElement("li");
-      item.textContent = label;
-      list.appendChild(item);
-    }
     return point;
   };
 
