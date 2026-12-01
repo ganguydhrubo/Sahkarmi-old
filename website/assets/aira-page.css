@@ -147,3 +147,10 @@
 .mark-3d.kick { animation: mark-kick 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes mark-kick { 0% { transform: perspective(300px) rotateY(0) scale(1); } 45% { transform: perspective(300px) rotateY(360deg) scale(1.28); } 100% { transform: perspective(300px) rotateY(720deg) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .mark-3d.kick { animation: none; } }
+.dl-wide { grid-column: 1 / -1; }
+.dl-wide-txt { display: flex; flex-direction: column; gap: 8px; }
+@media (min-width: 620px) {
+  .dl-wide .download-link { flex-direction: row; align-items: center; gap: 20px; }
+  .dl-wide .dl-mark { margin-bottom: 0; flex: none; }
+}
+.dl-wide-txt strong { color: var(--cream); }
