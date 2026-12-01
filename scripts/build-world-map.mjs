@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Builds website/assets/world-map.json for the home page's world map (#world): a dotted land grid (Natural Earth 1:110m
 // land via the world-atlas package, public domain) and the places where someone clicked Download
-// before the live feed started. Only place names and coordinates are written, plus one starting
-// total: no per-place counts, no times, no visitor details.
+// before the live feed started. Only place names and coordinates are written: no counts, no times,
+// no visitor details.
 //
 //   node scripts/build-world-map.mjs <land-110m.json> <topojson-client dir> <history.json>
 //
@@ -173,7 +173,7 @@ for (let lat = LAT_TOP; lat >= LAT_BOTTOM; lat -= STEP) {
 }
 
 const out = {
-  note: "Land: Natural Earth 1:110m (public domain) via world-atlas. Places: where someone clicked Download on sahkarmi.site, as estimated from the network; no visitor details. Total: installer files downloaded from the public releases when this file was built.",
+  note: "Land: Natural Earth 1:110m (public domain) via world-atlas. Places: where someone clicked Download on sahkarmi.site, as estimated from the network; no counts or visitor details.",
   step: STEP,
   latTop: LAT_TOP,
   lonLeft: -180 + STEP / 2,
@@ -187,13 +187,5 @@ const target = join(
   "assets",
   "world-map.json",
 );
-// The starting total (installer files downloaded from the public releases) is kept from the file
-// already there; the live feed raises it on the page.
-try {
-  const before = JSON.parse(readFileSync(target, "utf8"));
-  if (before.total > 0) out.total = before.total;
-} catch {
-  // First build: no total yet.
-}
 writeFileSync(target, `${JSON.stringify(out)}\n`);
 console.log(`world-map.json: ${rows.length} rows, ${out.places.length} places`);
