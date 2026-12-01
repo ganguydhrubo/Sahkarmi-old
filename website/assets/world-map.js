@@ -220,8 +220,13 @@
     }
     tip.textContent = hit.point.label;
     tip.hidden = false;
-    tip.style.left = `${(hit.spot.x / width) * 100}%`;
-    tip.style.top = `${(hit.spot.y / height) * 100}%`;
+    // Keep the whole name inside the map: slide it in from the edges, drop it below near the top.
+    const half = tip.offsetWidth / 2 + 4;
+    const x = Math.min(Math.max(hit.spot.x, half), Math.max(half, width - half));
+    const below = hit.spot.y < tip.offsetHeight + 16;
+    tip.style.left = `${x}px`;
+    tip.style.top = `${hit.spot.y}px`;
+    tip.classList.toggle("below", below);
   };
   canvas.addEventListener("pointermove", showTip);
   canvas.addEventListener("pointerdown", showTip);

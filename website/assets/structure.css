@@ -316,6 +316,7 @@ html.is-mac .hero-cta .os-there { display: block; }
 .world-map { position: relative; }
 .world-map canvas { display: block; width: 100%; aspect-ratio: 180 / 70; touch-action: pan-y; }
 .world-tip { position: absolute; z-index: 2; transform: translate(-50%, calc(-100% - 12px)); padding: 5px 10px; border-radius: 999px; white-space: nowrap; pointer-events: none; font-size: 13px; font-weight: 700; color: #1e2a5a; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); }
+.world-tip.below { transform: translate(-50%, 12px); }
 .world-tip[hidden] { display: none; }
 .world-live { position: absolute; inset-inline-start: 0; bottom: 0; margin: 0; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 14px; color: #fff; background: rgba(20, 28, 64, 0.82); border: 1px solid rgba(232, 119, 46, 0.7); opacity: 0; transform: translateY(8px); transition: opacity 0.4s ease, transform 0.4s ease; }
 .world-live.on { opacity: 1; transform: none; }
@@ -324,3 +325,9 @@ html.is-mac .hero-cta .os-there { display: block; }
 @keyframes world-pulse { 0% { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.6); } 100% { box-shadow: 0 0 0 9px rgba(61, 220, 132, 0); } }
 @media (max-width: 640px) { .world-in { padding: 20px 14px; border-radius: 22px; } .world-map { margin-inline: -8px; } }
 @media (prefers-reduced-motion: reduce) { .world-on i { animation: none; } .world-live { transition: none; } }
+
+/* ---------- Phone header: the menu button keeps its size and its three lines (Safari on iPhone) ---------- */
+.site-header .header-actions > * { flex: none; }
+.site-header .menu-toggle { flex: none; padding: 0; min-width: 42px; -webkit-appearance: none; appearance: none; }
+.site-header .menu-toggle svg { flex: none; display: block; width: 20px; height: 20px; }
+@media (max-width: 420px) { .site-header .wrap { gap: 10px; } .site-header .header-actions { gap: 8px; } }
