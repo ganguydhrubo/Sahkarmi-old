@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Builds website/assets/world-map.json for the home page's world map (#world): a dotted land grid (Natural Earth 1:110m
 // land via the world-atlas package, public domain) and the places where someone clicked Download
-// before the live feed started. Only place names and coordinates are written: no counts, no times,
-// no visitor details.
+// before the live feed started. Only place names and coordinates are written, plus one starting
+// total: no per-place counts, no times, no visitor details.
 //
 //   node scripts/build-world-map.mjs <land-110m.json> <topojson-client dir> <history.json>
 //
@@ -16,9 +16,9 @@ if (!landPath || !topoDir || !historyPath) {
   console.error("usage: build-world-map.mjs <land-110m.json> <topojson-client dir> <history.json>");
   process.exit(1);
 }
-const topojson = await import(pathToFileURL(join(topoDir, "dist", "topojson-client.js")).href).catch(
-  () => import(pathToFileURL(join(topoDir, "src", "index.js")).href),
-);
+const topojson = await import(
+  pathToFileURL(join(topoDir, "dist", "topojson-client.js")).href
+).catch(() => import(pathToFileURL(join(topoDir, "src", "index.js")).href));
 const feature = topojson.feature || topojson.default?.feature;
 
 // Where each place in the mails sits. A mail with only a country or a time zone gets that
@@ -102,7 +102,9 @@ const missing = new Set();
 for (const [, , version, , place] of history) {
   // Aira (the phone app) has its own downloads; this map is for Sahkarmi.
   if (/^(A:|Aira)/.test(String(version))) continue;
-  const key = String(place || "").replace(/\s+/g, " ").trim();
+  const key = String(place || "")
+    .replace(/\s+/g, " ")
+    .trim();
   if (UNKNOWN.has(key)) continue;
   const hit = PLACES[key];
   if (!hit) {
@@ -126,10 +128,15 @@ for (const geom of land.features ? land.features.map((f) => f.geometry) : [land.
   const polys = geom.type === "Polygon" ? [geom.coordinates] : geom.coordinates;
   for (const poly of polys)
     for (const ring of poly) {
-      let minX = 180, maxX = -180, minY = 90, maxY = -90;
+      let minX = 180,
+        maxX = -180,
+        minY = 90,
+        maxY = -90;
       for (const [x, y] of ring) {
-        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
-        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
       }
       rings.push({ ring, minX, maxX, minY, maxY });
     }
@@ -166,13 +173,27 @@ for (let lat = LAT_TOP; lat >= LAT_BOTTOM; lat -= STEP) {
 }
 
 const out = {
-  note: "Land: Natural Earth 1:110m (public domain) via world-atlas. Places: where someone clicked Download on sahkarmi.site, as estimated from the network; no counts or visitor details.",
+  note: "Land: Natural Earth 1:110m (public domain) via world-atlas. Places: where someone clicked Download on sahkarmi.site, as estimated from the network; no visitor details. Total: installer files downloaded from the public releases when this file was built.",
   step: STEP,
   latTop: LAT_TOP,
   lonLeft: -180 + STEP / 2,
   rows,
   places: [...places.values()].sort((a, b) => a[0].localeCompare(b[0])),
 };
-const target = join(dirname(fileURLToPath(import.meta.url)), "..", "website", "assets", "world-map.json");
+const target = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "website",
+  "assets",
+  "world-map.json",
+);
+// The starting total (installer files downloaded from the public releases) is kept from the file
+// already there; the live feed raises it on the page.
+try {
+  const before = JSON.parse(readFileSync(target, "utf8"));
+  if (before.total > 0) out.total = before.total;
+} catch {
+  // First build: no total yet.
+}
 writeFileSync(target, `${JSON.stringify(out)}\n`);
 console.log(`world-map.json: ${rows.length} rows, ${out.places.length} places`);
