@@ -103,6 +103,16 @@ function doPost(e) {
   if (cache.get("seen:" + fingerprint)) return out({ ok: true, duplicate: true });
   cache.put("seen:" + fingerprint, "1", 120);
 
+  // The public world map on the home page: only the place name and its coordinates are kept.
+  // Nothing here may ever stop the mail below.
+  if (click.app === "Sahkarmi") {
+    try {
+      recordMapPlace(props, click);
+    } catch (mapError) {
+      // The map misses this point; the mail still goes out.
+    }
+  }
+
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -138,11 +148,100 @@ function doPost(e) {
   }
 }
 
-/** GET shows that the relay is alive without sending anything. */
-function doGet() {
-  return ContentService.createTextOutput(
-    JSON.stringify({ ok: true, service: "sahkarmi-download-notify", method: "POST only" }),
-  ).setMimeType(ContentService.MimeType.JSON);
+/**
+ * GET shows that the relay is alive without sending anything. With ?feed=map it returns what the
+ * home page's world map needs: place names with coordinates, the last few new places with their
+ * time, and the total of installer files downloaded from the public releases. No visitor details.
+ */
+function doGet(e) {
+  var body = { ok: true, service: "sahkarmi-download-notify", method: "POST only" };
+  if (e && e.parameter && e.parameter.feed === "map") {
+    try {
+      body = mapFeed(PropertiesService.getScriptProperties());
+    } catch (error) {
+      body = { ok: true, places: [], recent: [] };
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(
+    ContentService.MimeType.JSON,
+  );
+}
+
+/** Stores the click's city as a map point ("mp:<label>" -> "lat,lon") and in the recent list. */
+function recordMapPlace(props, click) {
+  var country = click.ipCountry || click.country;
+  var zoneCity = click.timeZone ? click.timeZone.split("/").pop().replace(/_/g, " ") : "";
+  var label = click.city && country ? click.city + ", " + country : click.city || country || zoneCity;
+  var query = click.city
+    ? [click.city, click.region, country]
+        .filter(function (part) {
+          return part;
+        })
+        .join(", ")
+    : country || zoneCity;
+  if (!label || !query || /unknown/i.test(label)) return;
+
+  var spot = props.getProperty("geo:" + query);
+  if (!spot) {
+    var found = Maps.newGeocoder().geocode(query);
+    if (!found || found.status !== "OK" || !found.results.length) return;
+    var at = found.results[0].geometry.location;
+    spot = at.lat.toFixed(2) + "," + at.lng.toFixed(2);
+    props.setProperty("geo:" + query, spot);
+  }
+  props.setProperty("mp:" + label, spot);
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    var recent = JSON.parse(props.getProperty("map:recent") || "[]");
+    var parts = spot.split(",");
+    recent.push([click.time.getTime(), label, Number(parts[0]), Number(parts[1])]);
+    props.setProperty("map:recent", JSON.stringify(recent.slice(-20)));
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function mapFeed(props) {
+  var all = props.getProperties();
+  var places = [];
+  Object.keys(all).forEach(function (key) {
+    if (key.indexOf("mp:") !== 0) return;
+    var parts = all[key].split(",");
+    places.push([key.slice(3), Number(parts[0]), Number(parts[1])]);
+  });
+  var feed = { ok: true, places: places, recent: JSON.parse(all["map:recent"] || "[]") };
+  var total = installerTotal(props);
+  if (total) feed.total = total;
+  return feed;
+}
+
+/** Installer files (.exe, .dmg, .AppImage, .zip) downloaded from the public releases; 15 min cache. */
+function installerTotal(props) {
+  var cache = CacheService.getScriptCache();
+  var kept = cache.get("map:total");
+  if (kept) return Number(kept);
+  try {
+    var response = UrlFetchApp.fetch(
+      "https://api.github.com/repos/ganguydhrubo/Sahkarmi/releases?per_page=100",
+      { muteHttpExceptions: true, headers: { Accept: "application/vnd.github+json" } },
+    );
+    if (response.getResponseCode() !== 200) throw new Error("releases " + response.getResponseCode());
+    var total = 0;
+    JSON.parse(response.getContentText()).forEach(function (release) {
+      (release.assets || []).forEach(function (asset) {
+        if (/\.(exe|dmg|AppImage|zip)$/.test(asset.name)) total += asset.download_count || 0;
+      });
+    });
+    if (total > 0) {
+      cache.put("map:total", String(total), 900);
+      props.setProperty("map:total", String(total));
+    }
+    return total || Number(props.getProperty("map:total") || 0);
+  } catch (error) {
+    return Number(props.getProperty("map:total") || 0);
+  }
 }
 
 /** Daily summary: total clicks, clicks that were over the instant-mail cap, and a short table. */
