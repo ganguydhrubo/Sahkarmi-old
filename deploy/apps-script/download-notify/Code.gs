@@ -151,7 +151,7 @@ function doPost(e) {
 /**
  * GET shows that the relay is alive without sending anything. With ?feed=map it returns what the
  * home page's world map needs: place names with coordinates, the last few new places with their
- * time, and the total of installer files downloaded from the public releases. No visitor details.
+ * time. No counts and no visitor details.
  */
 function doGet(e) {
   var body = { ok: true, service: "sahkarmi-download-notify", method: "POST only" };
@@ -212,36 +212,17 @@ function mapFeed(props) {
     places.push([key.slice(3), Number(parts[0]), Number(parts[1])]);
   });
   var feed = { ok: true, places: places, recent: JSON.parse(all["map:recent"] || "[]") };
-  var total = installerTotal(props);
-  if (total) feed.total = total;
   return feed;
 }
 
-/** Installer files (.exe, .dmg, .AppImage, .zip) downloaded from the public releases; 15 min cache. */
-function installerTotal(props) {
-  var cache = CacheService.getScriptCache();
-  var kept = cache.get("map:total");
-  if (kept) return Number(kept);
-  try {
-    var response = UrlFetchApp.fetch(
-      "https://api.github.com/repos/ganguydhrubo/Sahkarmi/releases?per_page=100",
-      { muteHttpExceptions: true, headers: { Accept: "application/vnd.github+json" } },
-    );
-    if (response.getResponseCode() !== 200) throw new Error("releases " + response.getResponseCode());
-    var total = 0;
-    JSON.parse(response.getContentText()).forEach(function (release) {
-      (release.assets || []).forEach(function (asset) {
-        if (/\.(exe|dmg|AppImage|zip)$/.test(asset.name)) total += asset.download_count || 0;
-      });
-    });
-    if (total > 0) {
-      cache.put("map:total", String(total), 900);
-      props.setProperty("map:total", String(total));
-    }
-    return total || Number(props.getProperty("map:total") || 0);
-  } catch (error) {
-    return Number(props.getProperty("map:total") || 0);
-  }
+/**
+ * Run this once from the editor before deploying a new version: it shows that the map service
+ * works for this account (and lets Google ask for permission here, not on a live download).
+ */
+function mapSelfTest() {
+  var found = Maps.newGeocoder().geocode("Kolkata, West Bengal, India");
+  var at = found.results[0].geometry.location;
+  Logger.log("map ok: " + at.lat.toFixed(2) + "," + at.lng.toFixed(2));
 }
 
 /** Daily summary: total clicks, clicks that were over the instant-mail cap, and a short table. */
