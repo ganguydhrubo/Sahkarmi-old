@@ -330,7 +330,6 @@ html.is-mac .hero-cta .os-there { display: block; }
 .world-cities summary:hover { border-color: var(--saffron); }
 .world-cities ul { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 8px; }
 .world-cities li { padding: 4px 11px; border-radius: 999px; font-size: 13px; color: rgba(255, 255, 255, 0.88); background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.12); }
-.world-note { margin: 14px 0 0; font-size: 13px; color: rgba(255, 255, 255, 0.62); }
 @keyframes world-pulse { 0% { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.6); } 100% { box-shadow: 0 0 0 9px rgba(61, 220, 132, 0); } }
 @media (max-width: 640px) { .world-in { padding: 20px 14px; border-radius: 22px; } .world-map { margin-inline: -8px; } .world-total { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .world-total span::before { animation: none; } .world-live { transition: none; } }
