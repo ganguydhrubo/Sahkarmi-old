@@ -200,7 +200,7 @@ function doGet(e) {
 function recordMapPlace(props, click) {
   var country = click.ipCountry || click.country;
   var zoneCity = click.timeZone ? click.timeZone.split("/").pop().replace(/_/g, " ") : "";
-  var label = click.city && country ? click.city + ", " + country : click.city || country || zoneCity;
+  var label = placeLabel(click);
   var query = click.city
     ? [click.city, click.region, country]
         .filter(function (part) {
@@ -230,6 +230,13 @@ function recordMapPlace(props, click) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** "City, Country" as the map shows it; the country or the time-zone city when no city is known. */
+function placeLabel(click) {
+  var country = click.ipCountry || click.country;
+  var zoneCity = click.timeZone ? click.timeZone.split("/").pop().replace(/_/g, " ") : "";
+  return click.city && country ? click.city + ", " + country : click.city || country || zoneCity;
 }
 
 function mapFeed(props) {
@@ -327,8 +334,20 @@ function recordActive(props, data) {
   lock.waitLock(10000);
   try {
     if (activeSeen(props, day, hash)) return { ok: true, duplicate: true };
+    var known = false;
+    try {
+      known = activeHashesBefore(props.getProperties(), day)[hash] === 1;
+    } catch (knownError) {
+      known = true;
+    }
     activeRemember(props, day, hash);
     var tally = JSON.parse(props.getProperty("dauTally:" + day) || "{}");
+    if (!known) {
+      // Only copies whose owner said yes ever send a note, so this is also the count of "yes".
+      tally.first = (tally.first || 0) + 1;
+      props.setProperty("yesTotal", String(Number(props.getProperty("yesTotal") || 0) + 1));
+      if (!props.getProperty("yesSince")) props.setProperty("yesSince", day);
+    }
     tally.active = (tally.active || 0) + 1;
     if (data.newInstall === true) {
       tally.fresh = (tally.fresh || 0) + 1;
@@ -477,6 +496,13 @@ function activeHashes(all, day, into) {
   return into;
 }
 
+/** Every copy seen in the remembered days before `day`. */
+function activeHashesBefore(all, day) {
+  var seen = {};
+  for (var back = 1; back <= ACTIVE_KEEP_DAYS; back += 1) activeHashes(all, dayBefore(day, back), seen);
+  return seen;
+}
+
 function dayBefore(day, back) {
   var at = new Date(day + "T12:00:00Z");
   at.setUTCDate(at.getUTCDate() - back);
@@ -525,6 +551,7 @@ function recordClickTally(props, day, click) {
   bumpCapped(tally, "file", (/\.([A-Za-z]+)$/.exec(click.file) || ["", "other"])[1]);
   bumpCapped(tally, "src", shortSource(click));
   bumpCapped(tally, "country", click.ipCountry || click.country);
+  bumpCapped(tally, "place", placeLabel(click));
   bumpCapped(tally, "version", click.version);
   bumpCapped(tally, "hour", Utilities.formatDate(click.time, Session.getScriptTimeZone(), "HH"));
   var text = JSON.stringify(tally);
@@ -570,6 +597,9 @@ function statsFeed(props) {
     clickDays: {},
     github: {},
     store: {},
+    places: {},
+    yesTotal: Number(all["yesTotal"] || 0),
+    yesSince: all["yesSince"] || "",
     activeHistory: JSON.parse(all["dauHistory"] || "[]"),
     activeToday: JSON.parse(all["dauTally:" + today] || "{}"),
     clicksToday: Number(all["total:" + today] || 0),
@@ -579,6 +609,11 @@ function statsFeed(props) {
   feed.activeToday.back = countCameBack(all, today);
   var hashDays = {};
   Object.keys(all).forEach(function (key) {
+    if (key.indexOf("mp:") === 0) {
+      var spot = all[key].split(",");
+      feed.places[key.slice(3)] = [Number(spot[0]), Number(spot[1])];
+      return;
+    }
     var match = /^(dauDay|clk|gh|store|dauChunks):(\d{4}-\d{2}-\d{2})$/.exec(key);
     if (!match) return;
     if (match[1] === "dauChunks") {
