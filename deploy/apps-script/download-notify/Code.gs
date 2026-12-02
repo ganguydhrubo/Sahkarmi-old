@@ -30,9 +30,17 @@
  * Daily active users (Sahkarmi 0.26.0 and later): the app itself sends one "app_active" note a
  * day to this same URL (src/backend/usage-ping.ts): a random ID made for that copy, version, how
  * it was installed, whether it is new and the time zone. Each copy is counted once per day (only
- * a short hash of its ID is kept, and only until that day is reported) and one "Daily active
- * users" mail each morning reports yesterday: active, new, returning, versions, install
- * channels, countries and a 14-day trend. Updating an existing relay:
+ * a short hash of its ID is kept, for 31 days, so that weekly and monthly users can be counted
+ * without counting a copy twice) and one "Daily active users" mail each morning reports
+ * yesterday: active, new, returning, versions, install channels, countries and a 14-day trend.
+ *
+ * Owner's dashboard: GET ?feed=stats&key=<key> returns the daily numbers this relay keeps (clicks
+ * per day, active users per day, weekly and monthly users, GitHub download snapshots). Only
+ * someone who has the key gets them; this file holds just the key's SHA-256 (STATS_KEY_SHA256),
+ * so the public code does not open the feed. The dashboard also posts one "gh_snapshot" a day
+ * (GitHub's download totals) and the owner's "store_figures" (typed in from Partner Center).
+ *
+ * Updating an existing relay:
  *   a. Paste this file over the old one and save.
  *   b. Deploy → Manage deployments → edit the existing web app → Version: New version → Deploy.
  *      (Editing keeps the same /exec URL; a brand-new deployment would change it.)
@@ -40,6 +48,10 @@
  */
 
 var MAX_FIELD = 300;
+/** SHA-256 of the dashboard key. The key itself lives only in the dashboard's settings. */
+var STATS_KEY_SHA256 = "b9a3c9306b278260b43d5716dea0b31b3327d1f6f1b4ed387cce73d38a3dbc04";
+/** Days a copy's short hash is kept, so a month of users can be counted once each. */
+var ACTIVE_KEEP_DAYS = 31;
 
 function doPost(e) {
   var out = function (body) {
@@ -58,6 +70,9 @@ function doPost(e) {
     return out({ ok: false, error: "bad json" });
   }
   if (data && data.event === "app_active" && data.v === 1) return out(recordActive(props, data));
+  if (data && (data.event === "gh_snapshot" || data.event === "store_figures") && data.v === 1) {
+    return out(recordDashboardNote(props, data));
+  }
   if (!data || data.event !== "download_click" || data.v !== 1) {
     return out({ ok: false, error: "unexpected payload" });
   }
@@ -119,6 +134,12 @@ function doPost(e) {
     var day = dayKey(click.time);
     var total = Number(props.getProperty("total:" + day) || 0) + 1;
     props.setProperty("total:" + day, String(total));
+    // The dashboard's per-day numbers. Nothing here may ever stop the mail below.
+    try {
+      recordClickTally(props, day, click);
+    } catch (tallyError) {
+      // The dashboard misses this click; the mail still goes out.
+    }
     var limit = Number(props.getProperty("DAILY_LIMIT") || 60);
     var quota = MailApp.getRemainingDailyQuota();
     if (total > limit || quota < 5) {
@@ -155,7 +176,15 @@ function doPost(e) {
  */
 function doGet(e) {
   var body = { ok: true, service: "sahkarmi-download-notify", method: "POST only" };
-  if (e && e.parameter && e.parameter.feed === "map") {
+  if (e && e.parameter && e.parameter.feed === "stats") {
+    try {
+      body = statsKeyOk(e.parameter.key)
+        ? statsFeed(PropertiesService.getScriptProperties())
+        : { ok: false, error: "key" };
+    } catch (statsError) {
+      body = { ok: false, error: "stats" };
+    }
+  } else if (e && e.parameter && e.parameter.feed === "map") {
     try {
       body = mapFeed(PropertiesService.getScriptProperties());
     } catch (error) {
@@ -301,7 +330,10 @@ function recordActive(props, data) {
     activeRemember(props, day, hash);
     var tally = JSON.parse(props.getProperty("dauTally:" + day) || "{}");
     tally.active = (tally.active || 0) + 1;
-    if (data.newInstall === true) tally.fresh = (tally.fresh || 0) + 1;
+    if (data.newInstall === true) {
+      tally.fresh = (tally.fresh || 0) + 1;
+      bump(tally, "freshChannels", channel);
+    }
     bump(tally, "versions", version);
     bump(tally, "channels", channel);
     bump(tally, "countries", countryFromTimeZone(zone) || zone || "unknown");
@@ -355,6 +387,16 @@ function sendDailyActiveReport() {
   });
   history = history.slice(-60);
   props.setProperty("dauHistory", JSON.stringify(history));
+  // The dashboard's row for the day: the tally plus weekly and monthly users up to that day.
+  try {
+    var kept = props.getProperties();
+    tally.wau = countActive(kept, yesterday, 7);
+    tally.mau = countActive(kept, yesterday, 30);
+    tally.back = countCameBack(kept, yesterday);
+    props.setProperty("dauDay:" + yesterday, JSON.stringify(tally).slice(0, 8500));
+  } catch (rowError) {
+    // The dashboard misses this row; the mail still goes out.
+  }
 
   var recent = history.slice(-14);
   var before = history.length > 1 ? history[history.length - 2] : null;
@@ -388,7 +430,7 @@ function sendDailyActiveReport() {
     "Each copy of Sahkarmi that was opened that day counts once, wherever it was downloaded " +
       "(website, GitHub, winget, Scoop, Microsoft Store). Copies whose owner switched the count off " +
       "in Settings > About, and versions before 0.26.0, are not included. No name, IP address, " +
-      "chat or file is collected; only a short hash of a random per-copy ID is kept, for one day.",
+      "chat or file is collected; only a short hash of a random per-copy ID is kept, for 31 days.",
   );
   MailApp.sendEmail({
     to: recipient,
@@ -400,12 +442,160 @@ function sendDailyActiveReport() {
     name: "Sahkarmi Downloads",
   });
 
-  // Forget the reported day and anything older.
+  // Forget the reported day's tally; the short hashes stay ACTIVE_KEEP_DAYS for the weekly and
+  // monthly count and are then forgotten too.
+  var oldest = dayKey(new Date(Date.now() - ACTIVE_KEEP_DAYS * 24 * 60 * 60 * 1000));
   var keys = props.getKeys();
   for (var k = 0; k < keys.length; k += 1) {
-    var match = /^dau(?:Ids|Chunks|Tally):(\d{4}-\d{2}-\d{2})/.exec(keys[k]);
-    if (match && match[1] <= yesterday) props.deleteProperty(keys[k]);
+    var match = /^dau(Ids|Chunks|Tally):(\d{4}-\d{2}-\d{2})/.exec(keys[k]);
+    if (!match) continue;
+    if (match[1] === "Tally" ? match[2] <= yesterday : match[2] < oldest) {
+      props.deleteProperty(keys[k]);
+    }
   }
+}
+
+// ---- Owner's dashboard ----------------------------------------------------------------------
+
+function statsKeyOk(key) {
+  if (!key || String(key).length > 200) return false;
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(key));
+  var hex = "";
+  for (var i = 0; i < bytes.length; i += 1) {
+    hex += ("0" + ((bytes[i] + 256) % 256).toString(16)).slice(-2);
+  }
+  return hex === STATS_KEY_SHA256;
+}
+
+/** The short hashes of the copies seen on one day, as an object used as a set. */
+function activeHashes(all, day, into) {
+  var chunks = Number(all["dauChunks:" + day] || 0);
+  for (var i = 0; i < chunks; i += 1) {
+    var parts = (all["dauIds:" + day + ":" + i] || "").split(",");
+    for (var p = 0; p < parts.length; p += 1) if (parts[p]) into[parts[p]] = 1;
+  }
+  return into;
+}
+
+function dayBefore(day, back) {
+  var at = new Date(day + "T12:00:00Z");
+  at.setUTCDate(at.getUTCDate() - back);
+  return at.toISOString().slice(0, 10);
+}
+
+/** Different copies seen in the `days` days ending on `endDay`. */
+function countActive(all, endDay, days) {
+  var seen = {};
+  for (var back = 0; back < days; back += 1) activeHashes(all, dayBefore(endDay, back), seen);
+  return Object.keys(seen).length;
+}
+
+/** Copies seen on `day` that were also seen the day before. */
+function countCameBack(all, day) {
+  var before = activeHashes(all, dayBefore(day, 1), {});
+  return Object.keys(activeHashes(all, day, {})).filter(function (hash) {
+    return before[hash];
+  }).length;
+}
+
+function osFamily(click) {
+  var text = (click.os || "") + " " + (click.device || "");
+  if (/Windows/i.test(text)) return "Windows";
+  if (/Android/i.test(text)) return "Android";
+  if (/iOS|iPhone|iPad/i.test(text)) return "iOS";
+  if (/mac/i.test(text)) return "macOS";
+  if (/Linux|ChromeOS/i.test(text)) return "Linux";
+  return "other";
+}
+
+/** One more key in a small counter; past 40 different keys the rest go under "other". */
+function bumpCapped(tally, field, key) {
+  tally[field] = tally[field] || {};
+  var name = String(key || "unknown").slice(0, 60);
+  if (!tally[field][name] && Object.keys(tally[field]).length >= 40) name = "other";
+  tally[field][name] = (tally[field][name] || 0) + 1;
+}
+
+/** Per-day click numbers for the dashboard ("clk:<day>"). Called inside doPost's lock. */
+function recordClickTally(props, day, click) {
+  var tally = JSON.parse(props.getProperty("clk:" + day) || "{}");
+  tally.n = (tally.n || 0) + 1;
+  bumpCapped(tally, "app", click.app);
+  bumpCapped(tally, "os", osFamily(click));
+  bumpCapped(tally, "file", (/\.([A-Za-z]+)$/.exec(click.file) || ["", "other"])[1]);
+  bumpCapped(tally, "src", shortSource(click));
+  bumpCapped(tally, "country", click.ipCountry || click.country);
+  bumpCapped(tally, "version", click.version);
+  bumpCapped(tally, "hour", Utilities.formatDate(click.time, Session.getScriptTimeZone(), "HH"));
+  var text = JSON.stringify(tally);
+  if (text.length < 8500) props.setProperty("clk:" + day, text);
+}
+
+/** Small objects of whole numbers only, e.g. { windows: 961, mac: 172 }. */
+function numbersOnly(value) {
+  var result = {};
+  if (!value || typeof value !== "object") return result;
+  Object.keys(value)
+    .slice(0, 20)
+    .forEach(function (key) {
+      var number = Number(value[key]);
+      if (/^[A-Za-z][A-Za-z0-9]{0,23}$/.test(key) && isFinite(number) && number >= 0) {
+        result[key] = Math.round(number);
+      }
+    });
+  return result;
+}
+
+/** Notes from the owner's dashboard: today's GitHub totals, or the owner's Store numbers. */
+function recordDashboardNote(props, data) {
+  if (!statsKeyOk(data.key)) return { ok: false, error: "key" };
+  var numbers = numbersOnly(data.numbers);
+  if (!Object.keys(numbers).length) return { ok: false, error: "no numbers" };
+  var day = dayKey(new Date());
+  props.setProperty((data.event === "gh_snapshot" ? "gh:" : "store:") + day, JSON.stringify(numbers));
+  return { ok: true, day: day };
+}
+
+/** Everything the dashboard shows. Totals only; no visitor or copy can be told apart. */
+function statsFeed(props) {
+  var all = props.getProperties();
+  var today = dayKey(new Date());
+  var feed = {
+    ok: true,
+    v: 1,
+    today: today,
+    zone: Session.getScriptTimeZone(),
+    keepDays: ACTIVE_KEEP_DAYS,
+    activeDays: {},
+    clickDays: {},
+    github: {},
+    store: {},
+    activeHistory: JSON.parse(all["dauHistory"] || "[]"),
+    activeToday: JSON.parse(all["dauTally:" + today] || "{}"),
+    clicksToday: Number(all["total:" + today] || 0),
+  };
+  feed.activeToday.wau = countActive(all, today, 7);
+  feed.activeToday.mau = countActive(all, today, 30);
+  feed.activeToday.back = countCameBack(all, today);
+  var hashDays = {};
+  Object.keys(all).forEach(function (key) {
+    var match = /^(dauDay|clk|gh|store|dauChunks):(\d{4}-\d{2}-\d{2})$/.exec(key);
+    if (!match) return;
+    if (match[1] === "dauChunks") {
+      hashDays[match[2]] = 1;
+      return;
+    }
+    var target = { dauDay: feed.activeDays, clk: feed.clickDays, gh: feed.github, store: feed.store }[
+      match[1]
+    ];
+    try {
+      target[match[2]] = JSON.parse(all[key]);
+    } catch (error) {
+      // A damaged row is left out.
+    }
+  });
+  feed.hashDays = Object.keys(hashDays).sort();
+  return feed;
 }
 
 function describeCounts(counts) {
