@@ -188,3 +188,116 @@
     true,
   );
 })();
+
+// Counts visits and the other ways to get the apps, for the owner's totals only (no mail): one
+// note when someone arrives on the site from outside (page, referring site, campaign tag, time
+// zone, phone or computer), and one for a click on the Microsoft Store, GitHub, itch.io or
+// Uptodown links or on a winget / Scoop / Homebrew copy button. No cookie or visitor ID is used,
+// nothing is looked up from the IP address, and nothing is sent when the browser asks not to be
+// tracked. This block is separate from the download counting above and cannot affect it.
+(function () {
+  try {
+    var meta = document.querySelector('meta[name="sahkarmi-download-notify"]');
+    var endpoint = meta && meta.getAttribute("content");
+    if (!endpoint || !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(endpoint)) return;
+    if (navigator.globalPrivacyControl === true || navigator.doNotTrack === "1") return;
+    if (!navigator.sendBeacon || navigator.webdriver) return;
+    var ua = navigator.userAgent || "";
+    if (/bot|crawl|spider|headless|lighthouse|preview/i.test(ua)) return;
+
+    var outside = "";
+    var arrived = true;
+    if (document.referrer) {
+      try {
+        var from = new URL(document.referrer);
+        if (from.hostname === location.hostname) arrived = false;
+        else outside = from.origin + from.pathname;
+      } catch (_) { /* treat as direct */ }
+    }
+    var tags = [];
+    try {
+      var params = new URLSearchParams(location.search);
+      ["utm_source", "utm_medium", "utm_campaign", "ref"].forEach(function (key) {
+        var value = params.get(key);
+        if (value) tags.push(key + "=" + value.slice(0, 60));
+      });
+    } catch (_) { /* old browser */ }
+    var zone = "";
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) { /* old browser */ }
+
+    function note(event, channel) {
+      var body = {
+        v: 1,
+        event: event,
+        page: location.pathname,
+        referrer: outside.slice(0, 300),
+        utm: tags.join("&"),
+        timeZone: zone,
+        device: /Mobi|Android|iPhone|iPad/i.test(ua) ? "phone" : "computer",
+      };
+      if (channel) body.channel = channel;
+      navigator.sendBeacon(endpoint, new Blob([JSON.stringify(body)], { type: "text/plain" }));
+    }
+
+    // Moving between pages of the site is one visit, counted where it began.
+    if (arrived) note("site_visit");
+
+    document.addEventListener(
+      "click",
+      function (event) {
+        try {
+          if (!(event.target instanceof Element)) return;
+          var copy = event.target.closest("button[data-copy]");
+          var link = event.target.closest("a[href]");
+          var channel = "";
+          if (copy) {
+            var line = copy.getAttribute("data-copy") || "";
+            channel = /^winget /.test(line) ? "winget" : /^scoop /.test(line) ? "scoop" : /^brew /.test(line) ? "brew" : "";
+          } else if (link) {
+            var href = link.getAttribute("href") || "";
+            if (/\/releases\/(latest\/)?download\//.test(href)) return;
+            channel = /apps\.microsoft\.com|ms-windows-store:/.test(href) ? "store"
+              : /itch\.io/.test(href) ? "itch"
+              : /uptodown\.com/.test(href) ? "uptodown"
+              : /obtainium/.test(href) ? "obtainium"
+              : /github\.com\/ganguydhrubo\//i.test(href) ? "github"
+              : "";
+          }
+          if (channel) note("channel_click", channel);
+        } catch (_) { /* counting must never get in the way of the click */ }
+      },
+      true,
+    );
+  } catch (_) {
+    /* counting must never break the page */
+  }
+})();
+
+// Exact download counting: when the site's "get" Worker is running (deploy/cloudflare/get-worker),
+// the Download buttons go through https://sahkarmi.site/get/... , which counts the download on the
+// server and passes the visitor straight on to the same GitHub file. The page first asks the
+// Worker whether it is there; if it is not, or the check fails, every button keeps its direct
+// GitHub link, so a download never depends on the Worker. The links in the page's own HTML are
+// not changed (search engines and people without JavaScript see the direct links).
+(function () {
+  try {
+    if (!window.fetch || navigator.webdriver) return;
+    if (/bot|crawl|spider|headless|lighthouse|preview/i.test(navigator.userAgent || "")) return;
+    var direct = /^https:\/\/github\.com\/ganguydhrubo\/((?:Sahkarmi|sahakarmi|Aira)\/releases\/(?:download\/[^/]+|latest\/download)\/[^/?#]+\.(?:exe|dmg|apk))$/;
+    var timer = setTimeout(function () { timer = 0; }, 2500);
+    fetch("/get/ping", { cache: "no-store", credentials: "omit" })
+      .then(function (response) { return response.ok ? response.text() : ""; })
+      .then(function (answer) {
+        if (!timer || answer !== "sahkarmi-get-1") return;
+        clearTimeout(timer);
+        var links = document.querySelectorAll('a[href^="https://github.com/ganguydhrubo/"]');
+        for (var i = 0; i < links.length; i += 1) {
+          var found = direct.exec(links[i].getAttribute("href") || "");
+          if (found) links[i].setAttribute("href", "/get/" + found[1]);
+        }
+      })
+      .catch(function () { /* the direct links stay */ });
+  } catch (_) {
+    /* the direct links stay */
+  }
+})();
