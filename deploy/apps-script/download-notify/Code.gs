@@ -40,6 +40,12 @@
  * so the public code does not open the feed. The dashboard also posts one "gh_snapshot" a day
  * (GitHub's download totals) and the owner's "store_figures" (typed in from Partner Center).
  *
+ * Visits and other buttons (for the dashboard only, no mail): the website also sends one
+ * "site_visit" when someone arrives on the site from outside (page, referring site, campaign tag,
+ * time zone, phone or computer) and one "channel_click" for the Microsoft Store, GitHub, itch.io
+ * and Uptodown links and the winget / Scoop / Homebrew copy buttons. Only per-day totals are
+ * kept. No cookie, visitor ID or IP address is involved.
+ *
  * Updating an existing relay:
  *   a. Paste this file over the old one and save.
  *   b. Deploy → Manage deployments → edit the existing web app → Version: New version → Deploy.
@@ -72,6 +78,9 @@ function doPost(e) {
   if (data && data.event === "app_active" && data.v === 1) return out(recordActive(props, data));
   if (data && (data.event === "gh_snapshot" || data.event === "store_figures") && data.v === 1) {
     return out(recordDashboardNote(props, data));
+  }
+  if (data && (data.event === "site_visit" || data.event === "channel_click") && data.v === 1) {
+    return out(recordSiteNote(props, data));
   }
   if (!data || data.event !== "download_click" || data.v !== 1) {
     return out({ ok: false, error: "unexpected payload" });
@@ -352,6 +361,9 @@ function recordActive(props, data) {
     if (data.newInstall === true) {
       tally.fresh = (tally.fresh || 0) + 1;
       bump(tally, "freshChannels", channel);
+      // The day's new copies, so the dashboard can show how many of them come back.
+      var fresh = props.getProperty("dauNewIds:" + day) || "";
+      if (fresh.length < 8000) props.setProperty("dauNewIds:" + day, fresh + hash + ",");
     }
     bump(tally, "versions", version);
     bump(tally, "channels", channel);
@@ -466,7 +478,7 @@ function sendDailyActiveReport() {
   var oldest = dayKey(new Date(Date.now() - ACTIVE_KEEP_DAYS * 24 * 60 * 60 * 1000));
   var keys = props.getKeys();
   for (var k = 0; k < keys.length; k += 1) {
-    var match = /^dau(Ids|Chunks|Tally):(\d{4}-\d{2}-\d{2})/.exec(keys[k]);
+    var match = /^dau(Ids|Chunks|Tally|NewIds):(\d{4}-\d{2}-\d{2})/.exec(keys[k]);
     if (!match) continue;
     if (match[1] === "Tally" ? match[2] <= yesterday : match[2] < oldest) {
       props.deleteProperty(keys[k]);
@@ -558,6 +570,66 @@ function recordClickTally(props, day, click) {
   if (text.length < 8500) props.setProperty("clk:" + day, text);
 }
 
+var SITE_CHANNELS = {
+  store: 1, github: 1, winget: 1, scoop: 1, brew: 1, itch: 1, uptodown: 1, obtainium: 1,
+};
+
+/** A visit to the site or a click on a store / GitHub / copy button: per-day totals, no mail. */
+function recordSiteNote(props, data) {
+  var visit = data.event === "site_visit";
+  var channel = String(data.channel || "");
+  if (!visit && !SITE_CHANNELS[channel]) return { ok: false, error: "unexpected channel" };
+  var page = clean(data.page, 80);
+  if (!/^\/[\w\-./]*$/.test(page)) return { ok: false, error: "unexpected page" };
+  var source = shortSource({ utm: clean(data.utm, MAX_FIELD), referrer: clean(data.referrer, MAX_FIELD) });
+  var zone = clean(data.timeZone, 60);
+  var day = dayKey(new Date());
+  var key = (visit ? "vis:" : "chn:") + day;
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var tally = JSON.parse(props.getProperty(key) || "{}");
+    tally.n = (tally.n || 0) + 1;
+    bumpCapped(tally, "src", source);
+    if (visit) {
+      bumpCapped(tally, "page", page);
+      bumpCapped(tally, "country", countryFromTimeZone(zone) || "other");
+      bumpCapped(tally, "device", data.device === "phone" ? "phone" : "computer");
+    } else {
+      bumpCapped(tally, "ch", channel);
+      // Which source led to which button, e.g. "store|www.google.com".
+      bumpCapped(tally, "chSrc", channel + "|" + source);
+    }
+    var text = JSON.stringify(tally);
+    if (text.length < 8500) props.setProperty(key, text);
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** For each remembered day: its new copies, and how many were seen again the next day and week. */
+function newCopyReturns(all, today) {
+  var rows = {};
+  Object.keys(all).forEach(function (key) {
+    if (key.indexOf("dauNewIds:") !== 0) return;
+    var day = key.slice(10);
+    var fresh = all[key].split(",").filter(function (hash) {
+      return hash;
+    });
+    var next = activeHashes(all, dayBefore(day, -1), {});
+    var week = {};
+    for (var ahead = 1; ahead <= 7; ahead += 1) activeHashes(all, dayBefore(day, -ahead), week);
+    rows[day] = {
+      n: fresh.length,
+      nextDay: fresh.filter(function (hash) { return next[hash]; }).length,
+      week: fresh.filter(function (hash) { return week[hash]; }).length,
+      age: Math.round((new Date(today + "T12:00:00Z") - new Date(day + "T12:00:00Z")) / 86400000),
+    };
+  });
+  return rows;
+}
+
 /** Small objects of whole numbers only, e.g. { windows: 961, mac: 172 }. */
 function numbersOnly(value) {
   var result = {};
@@ -598,6 +670,9 @@ function statsFeed(props) {
     github: {},
     store: {},
     places: {},
+    visitDays: {},
+    channelDays: {},
+    returns: newCopyReturns(all, today),
     yesTotal: Number(all["yesTotal"] || 0),
     yesSince: all["yesSince"] || "",
     activeHistory: JSON.parse(all["dauHistory"] || "[]"),
@@ -614,15 +689,20 @@ function statsFeed(props) {
       feed.places[key.slice(3)] = [Number(spot[0]), Number(spot[1])];
       return;
     }
-    var match = /^(dauDay|clk|gh|store|dauChunks):(\d{4}-\d{2}-\d{2})$/.exec(key);
+    var match = /^(dauDay|clk|gh|store|dauChunks|vis|chn):(\d{4}-\d{2}-\d{2})$/.exec(key);
     if (!match) return;
     if (match[1] === "dauChunks") {
       hashDays[match[2]] = 1;
       return;
     }
-    var target = { dauDay: feed.activeDays, clk: feed.clickDays, gh: feed.github, store: feed.store }[
-      match[1]
-    ];
+    var target = {
+      dauDay: feed.activeDays,
+      clk: feed.clickDays,
+      gh: feed.github,
+      store: feed.store,
+      vis: feed.visitDays,
+      chn: feed.channelDays,
+    }[match[1]];
     try {
       target[match[2]] = JSON.parse(all[key]);
     } catch (error) {
