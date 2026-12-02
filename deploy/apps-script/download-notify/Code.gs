@@ -46,6 +46,11 @@
  * and Uptodown links and the winget / Scoop / Homebrew copy buttons. Only per-day totals are
  * kept. No cookie, visitor ID or IP address is involved.
  *
+ * Exact downloads (for the dashboard only, no mail): when the "get" Worker runs on sahkarmi.site
+ * (deploy/cloudflare/get-worker), every download that starts on the website passes through it and
+ * it sends one "download_start" here: the file and the city, region and country Cloudflare
+ * estimates, or only the file when the browser asks not to be tracked.
+ *
  * Updating an existing relay:
  *   a. Paste this file over the old one and save.
  *   b. Deploy → Manage deployments → edit the existing web app → Version: New version → Deploy.
@@ -81,6 +86,9 @@ function doPost(e) {
   }
   if (data && (data.event === "site_visit" || data.event === "channel_click") && data.v === 1) {
     return out(recordSiteNote(props, data));
+  }
+  if (data && data.event === "download_start" && data.v === 1) {
+    return out(recordDownloadStart(props, data));
   }
   if (!data || data.event !== "download_click" || data.v !== 1) {
     return out({ ok: false, error: "unexpected payload" });
@@ -608,6 +616,44 @@ function recordSiteNote(props, data) {
   }
 }
 
+/** One download that started on the website, counted by the "get" Worker. Totals only, no mail. */
+function recordDownloadStart(props, data) {
+  var file = clean(data.file, 120);
+  var isAira = /^Aira(-[0-9][0-9A-Za-z.\-]*)?\.apk$/.test(file);
+  if (!isAira && !/^Sahkarmi-[0-9][0-9A-Za-z.\-]*\.(exe|dmg)$/.test(file)) {
+    return { ok: false, error: "unexpected file" };
+  }
+  var city = clean(data.city, 80);
+  var country = clean(data.country, 80);
+  // Cloudflare gives a two-letter country code; the dashboard turns it into a name.
+  var label = city && country ? city + ", " + country : country;
+  var lat = Number(data.lat);
+  var lon = Number(data.lon);
+  var day = dayKey(new Date());
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var tally = JSON.parse(props.getProperty("dls:" + day) || "{}");
+    tally.n = (tally.n || 0) + 1;
+    bumpCapped(tally, "app", isAira ? "Aira" : "Sahkarmi");
+    bumpCapped(tally, "file", isAira ? "apk" : /\.dmg$/.test(file) ? "dmg" : "exe");
+    if (label) {
+      bumpCapped(tally, "country", country);
+      bumpCapped(tally, "place", label);
+      if (isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat || lon)) {
+        props.setProperty("dp:" + label, lat.toFixed(1) + "," + lon.toFixed(1));
+      }
+    } else {
+      tally.noPlace = (tally.noPlace || 0) + 1;
+    }
+    var text = JSON.stringify(tally);
+    if (text.length < 8500) props.setProperty("dls:" + day, text);
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 /** For each remembered day: its new copies, and how many were seen again the next day and week. */
 function newCopyReturns(all, today) {
   var rows = {};
@@ -672,6 +718,8 @@ function statsFeed(props) {
     places: {},
     visitDays: {},
     channelDays: {},
+    startDays: {},
+    startPlaces: {},
     returns: newCopyReturns(all, today),
     yesTotal: Number(all["yesTotal"] || 0),
     yesSince: all["yesSince"] || "",
@@ -684,12 +732,17 @@ function statsFeed(props) {
   feed.activeToday.back = countCameBack(all, today);
   var hashDays = {};
   Object.keys(all).forEach(function (key) {
+    if (key.indexOf("dp:") === 0) {
+      var point = all[key].split(",");
+      feed.startPlaces[key.slice(3)] = [Number(point[0]), Number(point[1])];
+      return;
+    }
     if (key.indexOf("mp:") === 0) {
       var spot = all[key].split(",");
       feed.places[key.slice(3)] = [Number(spot[0]), Number(spot[1])];
       return;
     }
-    var match = /^(dauDay|clk|gh|store|dauChunks|vis|chn):(\d{4}-\d{2}-\d{2})$/.exec(key);
+    var match = /^(dauDay|clk|gh|store|dauChunks|vis|chn|dls):(\d{4}-\d{2}-\d{2})$/.exec(key);
     if (!match) return;
     if (match[1] === "dauChunks") {
       hashDays[match[2]] = 1;
@@ -702,6 +755,7 @@ function statsFeed(props) {
       store: feed.store,
       vis: feed.visitDays,
       chn: feed.channelDays,
+      dls: feed.startDays,
     }[match[1]];
     try {
       target[match[2]] = JSON.parse(all[key]);

@@ -272,3 +272,32 @@
     /* counting must never break the page */
   }
 })();
+
+// Exact download counting: when the site's "get" Worker is running (deploy/cloudflare/get-worker),
+// the Download buttons go through https://sahkarmi.site/get/... , which counts the download on the
+// server and passes the visitor straight on to the same GitHub file. The page first asks the
+// Worker whether it is there; if it is not, or the check fails, every button keeps its direct
+// GitHub link, so a download never depends on the Worker. The links in the page's own HTML are
+// not changed (search engines and people without JavaScript see the direct links).
+(function () {
+  try {
+    if (!window.fetch || navigator.webdriver) return;
+    if (/bot|crawl|spider|headless|lighthouse|preview/i.test(navigator.userAgent || "")) return;
+    var direct = /^https:\/\/github\.com\/ganguydhrubo\/((?:Sahkarmi|sahakarmi|Aira)\/releases\/(?:download\/[^/]+|latest\/download)\/[^/?#]+\.(?:exe|dmg|apk))$/;
+    var timer = setTimeout(function () { timer = 0; }, 2500);
+    fetch("/get/ping", { cache: "no-store", credentials: "omit" })
+      .then(function (response) { return response.ok ? response.text() : ""; })
+      .then(function (answer) {
+        if (!timer || answer !== "sahkarmi-get-1") return;
+        clearTimeout(timer);
+        var links = document.querySelectorAll('a[href^="https://github.com/ganguydhrubo/"]');
+        for (var i = 0; i < links.length; i += 1) {
+          var found = direct.exec(links[i].getAttribute("href") || "");
+          if (found) links[i].setAttribute("href", "/get/" + found[1]);
+        }
+      })
+      .catch(function () { /* the direct links stay */ });
+  } catch (_) {
+    /* the direct links stay */
+  }
+})();
