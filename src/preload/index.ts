@@ -93,6 +93,13 @@ const sahkarmiApi: SahkarmiDesktopApi = {
     findModels: (input) => ipcRenderer.invoke(IPC_CHANNELS.ownAiFindModels, input),
     detect: () => ipcRenderer.invoke(IPC_CHANNELS.ownAiDetect),
   },
+  browserProfiles: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.browserProfilesList),
+    save: (input) => ipcRenderer.invoke(IPC_CHANNELS.browserProfilesSave, input),
+    remove: (id) => ipcRenderer.invoke(IPC_CHANNELS.browserProfilesRemove, id),
+    assign: (botId, profileId) =>
+      ipcRenderer.invoke(IPC_CHANNELS.browserProfilesAssign, { botId, profileId }),
+  },
   usageCount: {
     get: () => ipcRenderer.invoke(IPC_CHANNELS.usageCountGet),
     set: (enabled) => ipcRenderer.invoke(IPC_CHANNELS.usageCountSet, enabled),

@@ -42,6 +42,7 @@ import {
 } from "./browser-guard";
 import { pagesOverBudget, restingSiteMessage, SiteCrashGuard, siteOfPage } from "./browser-guards";
 import { type CdpSend, pasteEventScript, pressCdpKey, typeIntoFocus } from "./browser-keys";
+import { profileFolderName, profilePartition } from "./browser-profiles";
 import { persistentBrowserUrl } from "./browser-state";
 import { attachContextMenu } from "./context-menu";
 import { readMemory } from "./memory-pressure";
@@ -551,7 +552,10 @@ export class BrowserHost implements CoworkerBrowser {
   readonly takeoverHoldsShownTabOnly = true;
   readonly #window: BrowserWindow;
   readonly #session: Session;
+  /** Browser sessions by partition: each coworker's own, and each shared browser profile's. */
   readonly #botSessions = new Map<string, Session>();
+  /** The browser profile a coworker is in (Settings > Browser profiles); null: its own browser. */
+  #profileOf: ((botId: string) => string | null) | null = null;
   readonly #downloadsRoot: string;
   readonly #statePath: string;
   #windowHidden = false;
@@ -671,7 +675,7 @@ export class BrowserHost implements CoworkerBrowser {
         (cookie) => botId === onlyBot || wanted.has(siteOfHost(cookie.domain ?? "")),
       );
       if (cookies.length === 0) continue;
-      const target = this.#sessionFor(botId);
+      const target = this.#ownSession(botId);
       for (const cookie of cookies) {
         const host = (cookie.domain ?? "").replace(/^\./, "");
         await target.cookies
@@ -695,17 +699,80 @@ export class BrowserHost implements CoworkerBrowser {
     });
   }
 
-  /** A coworker's own browser profile; a tab with no coworker uses the owner's shared one. */
+  /** Where a coworker's sign-ins live: the browser profile it is in, or its own browser. */
+  #partitionOf(botId: string): string {
+    const profile = this.#profileOf?.(botId) ?? null;
+    return profile ? profilePartition(profile) : browserPartition(botId);
+  }
+
+  /** A coworker's browser (its profile's, if it is in one); a tab with no coworker uses the owner's. */
   #sessionFor(botId: string | null): Session {
     if (!botId) return this.#session;
-    let botSession = this.#botSessions.get(botId);
+    return this.#sessionOfPartition(this.#partitionOf(botId));
+  }
+
+  /** The coworker's own browser, whatever profile it is in (the sign-in split, deleting it). */
+  #ownSession(botId: string): Session {
+    return this.#sessionOfPartition(browserPartition(botId));
+  }
+
+  #sessionOfPartition(partition: string): Session {
+    let botSession = this.#botSessions.get(partition);
     if (!botSession) {
-      botSession = session.fromPartition(browserPartition(botId), { cache: true });
+      botSession = session.fromPartition(partition, { cache: true });
       this.#configureSession(botSession);
-      this.#keepSignInsAcrossRestarts(botSession, botId);
-      this.#botSessions.set(botId, botSession);
+      this.#keepSignInsAcrossRestarts(botSession, partition);
+      this.#botSessions.set(partition, botSession);
     }
     return botSession;
+  }
+
+  /** Settings > Browser profiles: which profile each coworker's browser uses. */
+  setBrowserProfiles(profileOf: ((botId: string) => string | null) | null): void {
+    this.#profileOf = profileOf;
+  }
+
+  /**
+   * A coworker moved to another profile (or back to its own browser). Its pages that are not in
+   * use sleep now and wake in the new profile; one in use, on screen or with typing keeps its
+   * page until it next sleeps, so no work is cut off.
+   */
+  browserProfileChanged(botId: string): void {
+    let slept = false;
+    for (const tab of this.#tabs.values()) {
+      if (tab.ownerBotId !== botId || !tab.view) continue;
+      if (this.#visible && this.#attachedView === tab.view) continue;
+      if (tab.busy > 0 || tab.ownerTyped || tab.coworkerTyped) continue;
+      this.#sleep(tab);
+      slept = true;
+    }
+    if (slept) {
+      this.#emitChanged();
+      this.#schedulePersist();
+    }
+  }
+
+  /** A deleted profile: its pages sleep, then its sign-ins and folder are removed. */
+  async releaseProfile(profileId: string, botIds: readonly string[]): Promise<void> {
+    const partition = profilePartition(profileId);
+    for (const tab of this.#tabs.values()) {
+      if (tab.view && livePage(tab.view)?.session === this.#botSessions.get(partition)) {
+        this.#sleep(tab);
+      }
+    }
+    for (const botId of botIds) this.browserProfileChanged(botId);
+    const target = this.#botSessions.get(partition) ?? session.fromPartition(partition);
+    await target.clearStorageData().catch(() => undefined);
+    this.#botSessions.delete(partition);
+    if (/^[a-z0-9]{8}$/.test(profileId)) {
+      await rm(join(dirname(this.#statePath), "Partitions", profileFolderName(profileId)), {
+        recursive: true,
+        force: true,
+        maxRetries: 2,
+        retryDelay: 200,
+      }).catch(() => undefined);
+    }
+    this.#emitChanged();
   }
 
   /**
@@ -716,7 +783,7 @@ export class BrowserHost implements CoworkerBrowser {
    * session cookie of a site it has open is stored with an expiry, inside Chromium's own
    * (encrypted) cookie store. A site that signs out still deletes it as usual.
    */
-  #keepSignInsAcrossRestarts(target: Session, botId: string): void {
+  #keepSignInsAcrossRestarts(target: Session, partition: string): void {
     const pending = new Map<string, Electron.Cookie>();
     let timer: ReturnType<typeof setTimeout> | null = null;
     const flushLater = () => {
@@ -757,7 +824,10 @@ export class BrowserHost implements CoworkerBrowser {
       // Facebook's cookies, so with only instagram.com open those were dropped at every restart
       // and the accounts in Instagram's own switcher were signed out.
       const open = [...this.#tabs.values()].some(
-        (tab) => tab.ownerBotId === botId && sharesSignIn(site, siteOfUrl(currentTabUrl(tab))),
+        (tab) =>
+          tab.ownerBotId !== null &&
+          this.#partitionOf(tab.ownerBotId) === partition &&
+          sharesSignIn(site, siteOfUrl(currentTabUrl(tab))),
       );
       if (!open) return;
       pending.set(key, cookie);
@@ -773,7 +843,10 @@ export class BrowserHost implements CoworkerBrowser {
   #scheduleCacheTrim(botIds: string[]): void {
     const timer = setTimeout(() => {
       void (async () => {
-        const sessions = [this.#session, ...botIds.map((botId) => this.#sessionFor(botId))];
+        const sessions = new Set([
+          this.#session,
+          ...botIds.map((botId) => this.#sessionFor(botId)),
+        ]);
         for (const target of sessions) {
           try {
             if ((await target.getCacheSize()) <= BrowserHost.CACHE_TRIM_BYTES) continue;
@@ -790,7 +863,8 @@ export class BrowserHost implements CoworkerBrowser {
 
   /** Which account is signed in to this tab's browser, read from that browser alone. */
   async signedInAccount(tabId: string, platform: SocialPlatform): Promise<string | null> {
-    const tabSession = this.#sessionFor(this.#requireTab(tabId).ownerBotId);
+    const tab = this.#requireTab(tabId);
+    const tabSession = livePage(tab.view)?.session ?? this.#sessionFor(tab.ownerBotId);
     const cookie = ACCOUNT_COOKIES[platform];
     if (cookie) {
       const [found] = await tabSession.cookies.get({ url: cookie.url, name: cookie.name });
@@ -805,7 +879,6 @@ export class BrowserHost implements CoworkerBrowser {
     // Asked from inside an open LinkedIn page, the way LinkedIn's own site asks: a bare request
     // from the app was challenged by LinkedIn's bot check, so a signed-in owner read as "could
     // not be verified" and every post was refused.
-    const tab = this.#requireTab(tabId);
     const view = tab.view;
     if (view && isLinkedInUrl(currentTabUrl(tab))) {
       let timer: ReturnType<typeof setTimeout> | undefined;
@@ -832,10 +905,11 @@ export class BrowserHost implements CoworkerBrowser {
     for (const tab of [...this.#tabs.values()]) {
       if (tab.ownerBotId === botId) await this.close(tab.id);
     }
-    const botSession =
-      this.#botSessions.get(botId) ?? session.fromPartition(browserPartition(botId));
+    // Only its own browser: a profile it was in keeps the other coworkers' sign-ins.
+    const partition = browserPartition(botId);
+    const botSession = this.#botSessions.get(partition) ?? session.fromPartition(partition);
     await botSession.clearStorageData().catch(() => undefined);
-    this.#botSessions.delete(botId);
+    this.#botSessions.delete(partition);
     // Its folder too (cleared data still left ~10 MB each). Chromium may hold a file of the
     // released session until quit; whatever stays is removed at the next start.
     if (/^bot-[a-z0-9-]+$/i.test(botId)) {
@@ -1885,7 +1959,8 @@ export class BrowserHost implements CoworkerBrowser {
           autoHideMenuBar: true,
           title: "Sign in",
           webPreferences: {
-            session: this.#sessionFor(tab.ownerBotId),
+            // The sign-in window shares the page's own browser (its profile, if it has one).
+            session: contents.session,
             sandbox: true,
             contextIsolation: true,
             nodeIntegration: false,
@@ -2233,6 +2308,10 @@ export interface CoworkerBrowser extends BrowserToolTarget {
   /** Which account is signed in for this tab; absent where it cannot be read, so publishing stops. */
   signedInAccount?(tabId: string, platform: SocialPlatform): Promise<string | null>;
   releaseBot?(botId: string): Promise<void>;
+  /** Settings > Browser profiles (the built-in browser). */
+  setBrowserProfiles?(profileOf: ((botId: string) => string | null) | null): void;
+  browserProfileChanged?(botId: string): void;
+  releaseProfile?(profileId: string, botIds: readonly string[]): Promise<void>;
   /** The app window was minimised/hidden (true) or shown (false); hidden pages are quietened. */
   setWindowHidden?(hidden: boolean): void;
   /** Awake pages, all or one coworker's (the built-in browser). */

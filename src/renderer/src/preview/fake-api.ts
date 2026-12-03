@@ -53,6 +53,50 @@ const vaultLogins = [
   },
 ];
 
+// Browser profiles and own AI: sample entries only, kept in memory.
+const browserProfileState: {
+  profiles: Array<{ id: string; name: string; colour: string; createdAt: string }>;
+  members: Record<string, string>;
+} = {
+  profiles: [
+    {
+      id: "sharma01",
+      name: "Sharma Traders",
+      colour: "#2563EB",
+      createdAt: "2026-12-01T10:00:00.000Z",
+    },
+    {
+      id: "gupta001",
+      name: "Gupta Pharma",
+      colour: "#16A34A",
+      createdAt: "2026-12-02T10:00:00.000Z",
+    },
+  ],
+  members: { "asha-accounts": "sharma01" },
+};
+const ownAiList = [
+  {
+    id: "4f1c9a2b-local",
+    name: "Ollama",
+    kind: "ollama",
+    baseUrl: "http://127.0.0.1:11434/v1",
+    models: ["llama3.2", "qwen2.5:7b"],
+    hasKey: false,
+    providerId: "sahkarmi-4f1c9a2b",
+    createdAt: "2026-12-03T09:00:00.000Z",
+  },
+  {
+    id: "9e8d7c6b-router",
+    name: "OpenRouter",
+    kind: "openai-compatible",
+    baseUrl: "https://openrouter.ai/api/v1",
+    models: ["deepseek/deepseek-chat"],
+    hasKey: true,
+    providerId: "sahkarmi-9e8d7c6b",
+    createdAt: "2026-12-03T09:05:00.000Z",
+  },
+];
+
 function chat(botId: string): ConversationSnapshot {
   let found = chats.get(botId);
   if (!found) {
@@ -191,6 +235,47 @@ const seeded: Loose = {
       return { available: true, logins: clone(vaultLogins) };
     },
     importCsv: async () => ({ added: 0, skipped: 0, logins: clone(vaultLogins) }),
+  },
+  browserProfiles: {
+    list: async () => clone(browserProfileState),
+    save: async (input: Loose) => {
+      const existing = browserProfileState.profiles.find((profile) => profile.id === input?.id);
+      if (existing) {
+        existing.name = String(input?.name ?? existing.name);
+        existing.colour = String(input?.colour ?? existing.colour);
+      } else {
+        browserProfileState.profiles.push({
+          id: nextId("prof")
+            .replace(/[^a-z0-9]/g, "")
+            .slice(0, 8),
+          name: String(input?.name ?? "Client"),
+          colour: String(input?.colour ?? "#7C3AED"),
+          createdAt: now(),
+        });
+      }
+      return clone(browserProfileState);
+    },
+    remove: async (id: string) => {
+      browserProfileState.profiles = browserProfileState.profiles.filter((p) => p.id !== id);
+      for (const [bot, profile] of Object.entries(browserProfileState.members)) {
+        if (profile === id) delete browserProfileState.members[bot];
+      }
+      return clone(browserProfileState);
+    },
+    assign: async (botId: string, profileId: string | null) => {
+      if (profileId) browserProfileState.members[botId] = profileId;
+      else delete browserProfileState.members[botId];
+      return clone(browserProfileState);
+    },
+  },
+  ownAi: {
+    list: async () => clone(ownAiList),
+    save: async () => clone(ownAiList),
+    remove: async () => clone(ownAiList),
+    findModels: async () => ["llama3.2", "qwen2.5:7b", "mistral"],
+    detect: async () => [
+      { kind: "ollama", baseUrl: "http://127.0.0.1:11434/v1", models: ["llama3.2", "qwen2.5:7b"] },
+    ],
   },
   openExternal: async () => undefined,
   openUrl: async (url: string) => {

@@ -98,6 +98,10 @@ export const IPC_CHANNELS = {
   ownAiRemove: "own-ai:remove",
   ownAiFindModels: "own-ai:find-models",
   ownAiDetect: "own-ai:detect",
+  browserProfilesList: "browser-profiles:list",
+  browserProfilesSave: "browser-profiles:save",
+  browserProfilesRemove: "browser-profiles:remove",
+  browserProfilesAssign: "browser-profiles:assign",
   teamListWorkspaces: "team:list-workspaces",
   teamCreateWorkspace: "team:create-workspace",
   teamRenameWorkspace: "team:rename-workspace",
@@ -1637,6 +1641,33 @@ export interface OwnAiFound {
   models: string[];
 }
 
+/** A named set of website sign-ins shared by the coworkers in it (one per client or business). */
+export interface BrowserProfile {
+  id: string;
+  name: string;
+  colour: string;
+  createdAt: string;
+}
+
+export interface SaveBrowserProfile {
+  id?: string;
+  name: string;
+  colour?: string;
+}
+
+export interface BrowserProfileState {
+  profiles: BrowserProfile[];
+  /** botId → profile id; a coworker missing here uses its own browser. */
+  members: Record<string, string>;
+}
+
+export interface BrowserProfilesDesktopApi {
+  list: () => Promise<BrowserProfileState>;
+  save: (input: SaveBrowserProfile) => Promise<BrowserProfileState>;
+  remove: (id: string) => Promise<BrowserProfileState>;
+  assign: (botId: string, profileId: string | null) => Promise<BrowserProfileState>;
+}
+
 export interface OwnAiDesktopApi {
   list: () => Promise<OwnAiConnection[]>;
   save: (input: SaveOwnAiConnection) => Promise<OwnAiConnection[]>;
@@ -2687,6 +2718,7 @@ export interface SahkarmiDesktopApi {
   vault?: VaultDesktopApi;
   /** Local models and your own API keys, run through the bundled OpenCode. */
   ownAi?: OwnAiDesktopApi;
+  browserProfiles?: BrowserProfilesDesktopApi;
   agent: AgentDesktopApi;
   browser: BrowserDesktopApi;
   team: TeamDesktopApi;

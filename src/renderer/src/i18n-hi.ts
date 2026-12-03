@@ -4,6 +4,7 @@ import type { Dictionary } from "./i18n";
 import { apisHi } from "./i18n-apis";
 import { assignHi } from "./i18n-assign";
 import { backgroundHi } from "./i18n-background";
+import { browserProfilesHi } from "./i18n-browser-profiles";
 import { connectorsHi } from "./i18n-connectors";
 import { engineHi } from "./i18n-engine";
 import { extensionsHi } from "./i18n-extensions-hi";
@@ -334,5 +335,6 @@ export const hi: Dictionary = {
   ...resilienceHi,
   ...vaultHi,
   ...ownAiHi,
+  ...browserProfilesHi,
   ...routineExtrasHi,
 };

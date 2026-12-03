@@ -39,6 +39,7 @@ import { BotStore } from "../backend/bot-store";
 import { createCoworkerBrowser } from "../backend/browser-factory";
 import { configureBrowserGuards } from "../backend/browser-guard";
 import type { CoworkerBrowser } from "../backend/browser-host";
+import { BrowserProfileStore } from "../backend/browser-profiles";
 import { browserPagesFromAudit } from "../backend/browser-state";
 import { BudgetStore } from "../backend/budget-store";
 import { BusinessStore } from "../backend/business-store";
@@ -369,6 +370,12 @@ let routineStore: RoutineStore | null = null;
 let routineWebhooks: RoutineWebhooks | null = null;
 let loginVault: LoginVault | null = null;
 let ownAi: OwnAiStore | null = null;
+let browserProfiles: BrowserProfileStore | null = null;
+
+function requireBrowserProfiles(): BrowserProfileStore {
+  if (!browserProfiles) throw new Error("Still starting. Try again in a moment.");
+  return browserProfiles;
+}
 
 function requireOwnAi(): OwnAiStore {
   if (!ownAi) throw new Error("Still starting. Try again in a moment.");
@@ -928,6 +935,7 @@ function registerIpcHandlers(
     await business.clearBot(id);
     await permissions.deleteBotData(id);
     await pinStore?.deleteBotData(id);
+    await browserProfiles?.forgetBot(id).catch(() => undefined);
   }
 
   handleTrusted(IPC_CHANNELS.agentUpdateBot, (input: unknown) =>
@@ -1184,6 +1192,31 @@ function registerIpcHandlers(
       }),
     );
     return found;
+  });
+  handleTrusted(IPC_CHANNELS.browserProfilesList, () => requireBrowserProfiles().state());
+  handleTrusted(IPC_CHANNELS.browserProfilesSave, (input: unknown) => {
+    if (!isObject(input)) throw new Error("Invalid profile.");
+    return requireBrowserProfiles().save({
+      id: typeof input.id === "string" ? input.id : undefined,
+      name: requireString(input.name, "name"),
+      colour: typeof input.colour === "string" ? input.colour : undefined,
+    });
+  });
+  handleTrusted(IPC_CHANNELS.browserProfilesRemove, async (id: unknown) => {
+    const profileId = requireString(id, "id");
+    const { state, botIds } = await requireBrowserProfiles().remove(profileId);
+    await browserHost?.releaseProfile?.(profileId, botIds);
+    return state;
+  });
+  handleTrusted(IPC_CHANNELS.browserProfilesAssign, async (input: unknown) => {
+    if (!isObject(input)) throw new Error("Invalid profile choice.");
+    const botId = requireString(input.botId, "botId");
+    const state = await requireBrowserProfiles().assign(
+      botId,
+      input.profileId === null ? null : requireString(input.profileId, "profileId"),
+    );
+    browserHost?.browserProfileChanged?.(botId);
+    return state;
   });
   handleTrusted(IPC_CHANNELS.vaultList, () => vaultState(requireVault()));
   handleTrusted(IPC_CHANNELS.vaultSave, async (input: unknown) => {
@@ -2605,6 +2638,17 @@ if (!hasSingleInstanceLock) {
         join(app.getPath("userData"), BROWSER_PROFILE_DIR),
         myChrome,
       );
+      // Browser profiles: an unreadable list must never stop the browser, so it starts empty.
+      const profiles = new BrowserProfileStore(app.getPath("userData"));
+      await profiles.initialize().catch((error) => {
+        appLog.write(
+          "warn",
+          "browser profiles unreadable; every coworker uses its own",
+          String(error),
+        );
+      });
+      browserProfiles = profiles;
+      browserHost.setBrowserProfiles?.((botId) => profiles.profileOf(botId));
       await browserHost.restore({
         botOfThread: (threadId) =>
           store.list().find((bot) => bot.threadId === threadId)?.id ?? null,

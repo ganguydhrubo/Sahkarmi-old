@@ -35,6 +35,7 @@ import { SETTINGS_SECTION_KEY } from "../settings-section";
 import { AboutCard } from "./AboutCard";
 import { AccountHealth, BackupOrder } from "./AiBackupHealth";
 import { AssignmentsSettings } from "./AssignmentsSettings";
+import { BrowserProfilesSettings } from "./BrowserProfilesSettings";
 import { FeaturesSettings } from "./FeaturesSettings";
 import { HostSettings } from "./HostSettings";
 import { IntelligenceSettings } from "./IntelligenceSettings";
@@ -65,6 +66,7 @@ type SettingsSection =
   | "telegram"
   | "mychrome"
   | "vault"
+  | "profiles"
   | "ownai"
   | "host"
   | "features"
@@ -98,6 +100,10 @@ const SECTION_ICONS: Partial<Record<SettingsSection, { tone: string; path: strin
   ownai: {
     tone: "#4F46E5",
     path: "M5 5h14v10H5V5zm4 14h6m-3-4v4M9 9h.01M15 9h.01M9.5 12.5h5",
+  },
+  profiles: {
+    tone: "#0F766E",
+    path: "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zm0 3h18M7 7.5h.01M10 7.5h.01",
   },
   vault: {
     tone: "#B45309",
@@ -148,6 +154,7 @@ const SECTION_GROUPS: Array<{ label: MessageKey; items: SectionItem[] }> = [
       { id: "telegram", label: "setTelegram", description: "setDescTelegram" },
       { id: "mychrome", label: "setMyChrome", description: "setDescMyChrome" },
       { id: "vault", label: "setVault", description: "setDescVault" },
+      { id: "profiles", label: "setBrowserProfiles", description: "setDescBrowserProfiles" },
     ],
   },
   {
@@ -552,6 +559,12 @@ export function SettingsView(props: SettingsViewProps) {
           {panel("ownai", () => (
             <section class="settings-card">
               <OwnAiSettings />
+            </section>
+          ))}
+
+          {panel("profiles", () => (
+            <section class="settings-card">
+              <BrowserProfilesSettings bots={props.bots} />
             </section>
           ))}
 
