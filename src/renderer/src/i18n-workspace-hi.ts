@@ -9,6 +9,8 @@ export const workspaceHi: WorkspaceDictionary = {
   mdNotDone: "बाकी",
   mdTableSize: "{rows} पंक्तियाँ · {columns} कॉलम",
   mdCopyTable: "टेबल कॉपी करें",
+  mdDrawing: "चित्र बन रहा है…",
+  mdDiagram: "चित्र",
   mdCode: "कोड",
   mdCopyCode: "कोड कॉपी करें",
   navSchedules: "शेड्यूल",

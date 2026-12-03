@@ -7,6 +7,8 @@ export const workspaceEn = {
   mdNotDone: "Not done",
   mdTableSize: "{rows} rows · {columns} columns",
   mdCopyTable: "Copy table",
+  mdDrawing: "Drawing the diagram…",
+  mdDiagram: "Diagram",
   mdCode: "Code",
   mdCopyCode: "Copy code",
   navSchedules: "Schedules",

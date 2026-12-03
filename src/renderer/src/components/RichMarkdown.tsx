@@ -3,6 +3,7 @@ import { Dynamic } from "solid-js/web";
 import { copyText } from "../clipboard";
 import { t } from "../i18n";
 import { type MarkdownBlock, type MarkdownList, parseMarkdown, tableToTsv } from "../markdown";
+import { MathBlock, MermaidDiagram } from "./RichExtras";
 
 interface RichMarkdownProps {
   body: string;
@@ -69,7 +70,30 @@ function Blocks(props: { blocks: MarkdownBlock[]; inline: RichMarkdownProps["inl
             {(paragraph) => <p class="md-paragraph">{props.inline(paragraph().text)}</p>}
           </Match>
           <Match when={block.type === "code" && block}>
-            {(code) => <CodeBlock language={code().language} code={code().code} />}
+            {(code) => {
+              const plain = () => <CodeBlock language={code().language} code={code().code} />;
+              const kind = () => code().language.toLowerCase();
+              return (
+                <Switch fallback={plain()}>
+                  <Match when={code().closed && kind() === "mermaid"}>
+                    <MermaidDiagram code={code().code} fallback={plain()} />
+                  </Match>
+                  <Match when={code().closed && (kind() === "math" || kind() === "latex")}>
+                    <MathBlock tex={code().code} fallback={plain()} />
+                  </Match>
+                </Switch>
+              );
+            }}
+          </Match>
+          <Match when={block.type === "math" && block}>
+            {(math) => (
+              <Show when={math().closed} fallback={<CodeBlock language="math" code={math().tex} />}>
+                <MathBlock
+                  tex={math().tex}
+                  fallback={<CodeBlock language="math" code={math().tex} />}
+                />
+              </Show>
+            )}
           </Match>
           <Match when={block.type === "list" && block}>
             {(list) => <ListView list={list().list} inline={props.inline} />}
