@@ -668,3 +668,56 @@
     display: none;
   }
 }
+
+/* Settings: the list on the left and the page on the right each scroll by themselves, under the
+   mouse. (On a narrow window they stack and the page scrolls as one, as before.) */
+@media (min-width: 861px) {
+  .settings-view > .settings-layout {
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  .settings-view > .settings-layout > .settings-nav,
+  .settings-view > .settings-layout > .settings-content {
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 32px;
+  }
+
+  .settings-view > .settings-layout > .settings-nav {
+    position: static;
+    padding-right: 4px;
+  }
+}
+
+@media (min-width: 861px) {
+  /* The search box stays at the top of the list while the list scrolls under it. */
+  .settings-view > .settings-layout > .settings-nav > .settings-search {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    flex: none;
+    box-shadow: 0 0 0 6px var(--surface-0, #faf5ef);
+  }
+
+  /* A slim, quiet scroller for the list: it shows more clearly when the mouse is on the list. */
+  .settings-view > .settings-layout > .settings-nav::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .settings-view > .settings-layout > .settings-nav::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  .settings-view > .settings-layout > .settings-nav::-webkit-scrollbar-thumb {
+    border-radius: 6px;
+    background: rgb(var(--ink-rgb) / 0.12);
+  }
+
+  .settings-view > .settings-layout > .settings-nav:hover::-webkit-scrollbar-thumb {
+    background: rgb(var(--ink-rgb) / 0.3);
+  }
+}
