@@ -2623,18 +2623,12 @@
   min-width: 0;
   flex: 1;
   overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
 
+/* Still, in the middle: no sliding beside the work. */
 .support-ticker-track {
   display: flex;
-  width: max-content;
-  animation: support-ticker-slide 80s linear infinite;
-}
-
-.support-ticker:hover .support-ticker-track,
-.support-ticker:focus-within .support-ticker-track {
-  animation-play-state: paused;
+  justify-content: center;
 }
 
 .support-ticker-run {
@@ -2647,7 +2641,7 @@
   flex: none;
   align-items: center;
   gap: 7px;
-  margin-inline-end: 56px;
+  margin-inline: 22px;
   border: 0;
   background: transparent;
   padding: 0;
@@ -2685,22 +2679,6 @@
 .support-ticker-close:hover,
 .support-ticker-close:focus-visible {
   opacity: 1;
-}
-
-@keyframes support-ticker-slide {
-  to {
-    transform: translateX(-25%);
-  }
-}
-
-[dir="rtl"] .support-ticker-track {
-  animation-direction: reverse;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .support-ticker-track {
-    animation: none;
-  }
 }
 
 /* Five links in the rail now (Support, Star, Discord, Telegram, Website): a little smaller and

@@ -101,7 +101,9 @@ describe("formulas", () => {
       { type: "math", tex: "\\frac{1}{2}", closed: true },
       { type: "paragraph", text: "Done" },
     ]);
-    expect(parseMarkdown("\\[\nx = 1\n\\]")).toEqual([{ type: "math", tex: "x = 1", closed: true }]);
+    expect(parseMarkdown("\\[\nx = 1\n\\]")).toEqual([
+      { type: "math", tex: "x = 1", closed: true },
+    ]);
   });
 
   it("keeps prices as text and shows a half-streamed formula as open", () => {
