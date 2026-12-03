@@ -228,6 +228,7 @@ import {
   supportsInstalledUpdates,
   UpdateService,
 } from "./update-service";
+import { fitWindow } from "./window-fit";
 import {
   installedByInstaller,
   installFailureReason,
@@ -1922,12 +1923,24 @@ function rememberWindowState(window: BrowserWindow): void {
 function createWindow(): BrowserWindow {
   const icon = windowIcon();
   const saved = readWindowState();
+  // A small or zoomed screen (150% or 200% scaling) can be smaller than the usual window.
+  let workArea: { width: number; height: number } | null = null;
+  try {
+    workArea = (
+      saved?.x !== undefined && saved?.y !== undefined
+        ? screen.getDisplayNearestPoint({ x: saved.x, y: saved.y })
+        : screen.getPrimaryDisplay()
+    ).workAreaSize;
+  } catch {
+    workArea = null;
+  }
+  const fitted = fitWindow(saved, workArea);
   const window = new BrowserWindow({
-    width: saved?.width ?? 1200,
-    height: saved?.height ?? 820,
+    width: fitted.width,
+    height: fitted.height,
     ...(saved?.x !== undefined && saved?.y !== undefined ? { x: saved.x, y: saved.y } : {}),
-    minWidth: 960,
-    minHeight: 640,
+    minWidth: fitted.minWidth,
+    minHeight: fitted.minHeight,
     show: false,
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#0F1220" : "#FBF7F0",
     title: "Sahkarmi",

@@ -1388,6 +1388,28 @@ describe("Sahkarmi connected desktop shell", () => {
     expect(stored.closest(".message-entry")).not.toHaveClass("message-entry-animated");
   });
 
+  it("opens a chat of 1,200 messages by drawing only the newest ones", async () => {
+    vi.mocked(window.sahkarmi.agent.readConversation).mockResolvedValueOnce({
+      botId: "chief",
+      threadId: "thread-chief",
+      activeTurnId: null,
+      revision: 1,
+      messages: Array.from({ length: 1200 }, (_, index) => ({
+        id: `long-${index}`,
+        author: index % 2 === 0 ? ("user" as const) : ("assistant" as const),
+        text: `Long chat message ${index}`,
+        createdAt: "2026-08-12T09:00:00.000Z",
+        status: "completed" as const,
+      })),
+    });
+    render(() => <App />);
+    expect(await screen.findByText("Long chat message 1199")).toBeInTheDocument();
+    // The page holds a screenful, not 1,200 bubbles: memory and typing stay light.
+    expect(document.querySelectorAll(".message-entry").length).toBeLessThanOrEqual(60);
+    expect(screen.queryByText("Long chat message 0")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /earlier messages/ })).toBeInTheDocument();
+  }, 20_000);
+
   it("renders message links and opens them in the embedded browser", async () => {
     vi.mocked(window.sahkarmi.agent.readConversation).mockResolvedValueOnce({
       botId: "chief",

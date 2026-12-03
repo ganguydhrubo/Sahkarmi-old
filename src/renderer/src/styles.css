@@ -46,6 +46,8 @@
   --dur-fast: 120ms;
   --dur-base: 160ms;
   --dur-slow: 240ms;
+  /* Quick start, soft landing: things arrive at once and settle, they never bounce. */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --rail-width: 260px;
   font-family: var(--font-ui);
   font-synthesis: none;
@@ -187,6 +189,13 @@ h1,
 h2,
 h3 {
   font-family: var(--font-heading);
+  /* Titles break into even lines. */
+  text-wrap: balance;
+}
+
+/* Paragraphs never end on a lone word. */
+p {
+  text-wrap: pretty;
 }
 
 :focus-visible {
@@ -17786,5 +17795,57 @@ button.orch-instance:hover {
   from {
     opacity: 0;
     transform: translateY(6px);
+  }
+}
+
+/* ---------- Motion system: every surface arrives the same calm way ----------
+   Menus and popovers grow a little from where they open; notices, panels and empty pages rise
+   into place. Once, 160 to 320 ms, opacity + translate/scale only (no layout work, no blur).
+   Lists that refresh while you read (messages, tool steps, waiting messages) are left alone,
+   so nothing blinks. Off when the system asks for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-menu,
+  .simple-more-menu,
+  .attachment-menu,
+  .exchange-agent-menu,
+  .usage-ring-popover,
+  .browser-start-menu,
+  .global-search {
+    animation: surface-pop var(--dur-base) var(--ease-out-expo) backwards;
+  }
+
+  .global-search-backdrop {
+    animation: fade-in var(--dur-base) ease-out backwards;
+  }
+
+  .help-panel,
+  .takeover-banner,
+  .composer-notice,
+  .update-notice,
+  .undo-toast,
+  .branch-banner {
+    animation: surface-rise var(--dur-slow) var(--ease-out-expo) backwards;
+  }
+
+  .center-view-empty,
+  .orch-empty,
+  .schedule-empty,
+  .empty-search {
+    animation: surface-rise 320ms var(--ease-out-expo) 60ms backwards;
+  }
+}
+
+@keyframes surface-pop {
+  from {
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 -4px;
+  }
+}
+
+@keyframes surface-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
   }
 }
