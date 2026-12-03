@@ -1071,6 +1071,9 @@ describe("Sahkarmi connected desktop shell", () => {
     await screen.findByRole("heading", { name: "Chief" });
     const card = await screen.findByText("Allow: npm install");
     expect(card.closest(".inline-approvals")).not.toBeNull();
+    // Docked above the message box, never inside the scrolling chat where streaming moves it.
+    expect(card.closest(".approval-dock")).not.toBeNull();
+    expect(card.closest(".composer-wrap")).not.toBeNull();
     await fireEvent.click(screen.getByRole("button", { name: "Allow once" }));
     await waitFor(() =>
       expect(window.sahkarmi.approvals.decide).toHaveBeenCalledWith({

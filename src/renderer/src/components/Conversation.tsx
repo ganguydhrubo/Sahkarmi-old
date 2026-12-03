@@ -3351,24 +3351,6 @@ export function Conversation(props: ConversationProps) {
             now={activityNow()}
             activeSince={activeSince()}
           />
-          <Show when={props.pendingApprovals?.length && props.onDecideApproval}>
-            <Tip id="first-approval" text="tipApproval" />
-            <ul class="approval-list inline-approvals" aria-label={t("approvals")}>
-              <For each={props.pendingApprovals}>
-                {(approval) => (
-                  <ApprovalCard
-                    approval={approval}
-                    bot={props.bot}
-                    onDecide={(id, decision, note) =>
-                      props.onDecideApproval?.(id, decision, note) ?? Promise.resolve()
-                    }
-                    onOpenCoworker={() => undefined}
-                    inline
-                  />
-                )}
-              </For>
-            </ul>
-          </Show>
           <Show when={props.prompt}>
             {(prompt) => (
               <PromptCard questions={prompt().questions} onSubmit={props.onAnswerPrompt} />
@@ -3391,6 +3373,28 @@ export function Conversation(props: ConversationProps) {
       </div>
 
       <div class="composer-wrap">
+        {/* A decision waiting for the owner stays docked above the message box: the chat keeps
+            growing above it while the coworker works, so the buttons never move under the pointer. */}
+        <div class="approval-dock">
+          <Show when={props.pendingApprovals?.length && props.onDecideApproval}>
+            <Tip id="first-approval" text="tipApproval" />
+            <ul class="approval-list inline-approvals" aria-label={t("approvals")}>
+              <For each={props.pendingApprovals}>
+                {(approval) => (
+                  <ApprovalCard
+                    approval={approval}
+                    bot={props.bot}
+                    onDecide={(id, decision, note) =>
+                      props.onDecideApproval?.(id, decision, note) ?? Promise.resolve()
+                    }
+                    onOpenCoworker={() => undefined}
+                    inline
+                  />
+                )}
+              </For>
+            </ul>
+          </Show>
+        </div>
         <Tip
           id="chat-follow-up"
           text="tipChatFollowUp"
@@ -3570,6 +3574,26 @@ export function Conversation(props: ConversationProps) {
             />
           </div>
           <div class="composer-toolbar">
+            <Show when={props.bot && !scheduleMode()}>
+              <button
+                type="button"
+                class="composer-icon-button composer-more"
+                aria-expanded={extrasOpen()}
+                aria-label={t(extrasOpen() ? "composerLess" : "composerMore")}
+                title={t(extrasOpen() ? "composerLess" : "composerMore")}
+                onClick={toggleExtras}
+              >
+                <svg aria-hidden="true" viewBox="0 0 20 20" class="composer-glyph">
+                  <path
+                    d="M10 4.5v11M4.5 10h11"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </Show>
             <button
               type="button"
               class="composer-icon-button"
@@ -3675,26 +3699,6 @@ export function Conversation(props: ConversationProps) {
                   <span />
                 </span>
                 {t("runOnSchedule")}
-              </button>
-            </Show>
-            <Show when={props.bot && !scheduleMode()}>
-              <button
-                type="button"
-                class="composer-icon-button composer-more"
-                aria-expanded={extrasOpen()}
-                aria-label={t(extrasOpen() ? "composerLess" : "composerMore")}
-                title={t(extrasOpen() ? "composerLess" : "composerMore")}
-                onClick={toggleExtras}
-              >
-                <svg aria-hidden="true" viewBox="0 0 20 20" class="composer-glyph">
-                  <path
-                    d="M4.5 10h.01M10 10h.01M15.5 10h.01"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.4"
-                    stroke-linecap="round"
-                  />
-                </svg>
               </button>
             </Show>
             <span class="composer-toolbar-spacer" />

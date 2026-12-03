@@ -14,6 +14,7 @@ import { applyStoredPreferences, language } from "./preferences";
 import "./styles.css";
 import "./routines.css";
 import "./revamp.css";
+import "./motion.css";
 
 const root = document.getElementById("root");
 

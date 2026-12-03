@@ -1,0 +1,250 @@
+/* Sahkarmi motion and depth layer.
+   One place for how things arrive, answer a press and sit above the page. Rules:
+   - only opacity, translate and scale move (drawn by the graphics card, no layout work, no blur);
+   - everything plays once and ends under 400 ms; steps in a list are 40 to 60 ms apart;
+   - typing and scrolling are never animated;
+   - when the system asks for less motion, nothing moves. */
+
+:root {
+  --motion-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-step: 55ms;
+  --lift-shadow: 0 1px 2px rgb(var(--ink-rgb) / 0.06), 0 6px 18px rgb(var(--ink-rgb) / 0.08);
+}
+
+/* ---------- Depth: cards sit a little above the page (still, so it costs nothing) ---------- */
+.home-ask,
+.composer,
+.settings-card,
+.home-recent ul {
+  box-shadow: var(--lift-shadow);
+}
+
+/* ---------- A decision waiting for you stays in one place ----------
+   Docked above the message box, outside the scrolling chat: nothing that streams can move it. */
+.approval-dock:empty {
+  display: none;
+}
+
+.approval-dock {
+  max-height: 46vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 auto;
+  max-width: 760px;
+}
+
+.approval-dock .inline-approvals {
+  margin: 0 0 8px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- A press is felt ---------- */
+  :where(button, [role="tab"], [role="switch"]):active:not(:disabled) {
+    scale: 0.97;
+  }
+
+  :where(button, [role="tab"], [role="switch"]) {
+    transition: scale 120ms var(--motion-out);
+  }
+
+  /* ---------- Home arrives in order: title, box, work to carry on, ready jobs ---------- */
+  .home-view {
+    animation: none;
+  }
+
+  .home-header,
+  .home-ask,
+  .home-needs-you,
+  .home-recent,
+  .home-jobs-toggle,
+  .home-starters {
+    animation: motion-rise 360ms var(--motion-out) backwards;
+  }
+
+  .home-ask {
+    animation-delay: var(--motion-step);
+  }
+
+  .home-recent {
+    animation-delay: calc(var(--motion-step) * 2);
+  }
+
+  .home-jobs-toggle,
+  .home-starters {
+    animation-delay: calc(var(--motion-step) * 3);
+  }
+
+  /* What appears while you type answers at once. */
+  .home-who,
+  .home-brain,
+  .home-understood,
+  .home-big {
+    animation: motion-rise 240ms var(--motion-out) backwards;
+  }
+
+  /* The title gets its line drawn under it: Sahkarmi's own small signature. */
+  .home-header h1 {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .home-header h1::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -6px 0;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #f59e0b, #f0476a 60%, transparent);
+    transform-origin: left center;
+    animation: motion-draw 520ms var(--motion-out) 260ms backwards;
+  }
+
+  [dir="rtl"] .home-header h1::after {
+    transform-origin: right center;
+    background: linear-gradient(270deg, #f59e0b, #f0476a 60%, transparent);
+  }
+
+  /* Rows and tiles follow one another, the first six only. */
+  .home-recent li,
+  .home-starter-grid li,
+  .settings-nav-group,
+  .settings-content .settings-card {
+    animation: motion-rise 320ms var(--motion-out) backwards;
+  }
+
+  :is(.home-recent li, .home-starter-grid li, .settings-nav-group, .settings-card):nth-child(1) {
+    animation-delay: calc(var(--motion-step) * 2);
+  }
+
+  :is(.home-recent li, .home-starter-grid li, .settings-nav-group, .settings-card):nth-child(2) {
+    animation-delay: calc(var(--motion-step) * 3);
+  }
+
+  :is(.home-recent li, .home-starter-grid li, .settings-nav-group, .settings-card):nth-child(3) {
+    animation-delay: calc(var(--motion-step) * 4);
+  }
+
+  :is(.home-recent li, .home-starter-grid li, .settings-nav-group, .settings-card):nth-child(4) {
+    animation-delay: calc(var(--motion-step) * 5);
+  }
+
+  :is(.home-recent li, .home-starter-grid li, .settings-nav-group, .settings-card):nth-child(5) {
+    animation-delay: calc(var(--motion-step) * 6);
+  }
+
+  :is(.home-recent li, .home-starter-grid li, .settings-nav-group, .settings-card):nth-child(
+    n + 6
+  ) {
+    animation-delay: calc(var(--motion-step) * 7);
+  }
+
+  /* ---------- A new message rises into the chat ---------- */
+  .message-entry-animated {
+    animation-duration: 260ms;
+  }
+
+  /* ---------- The + in the message box: it turns, and what it holds rises in ---------- */
+  .composer-more .composer-glyph {
+    transition: rotate 220ms var(--motion-out);
+  }
+
+  .composer-more[aria-expanded="true"] .composer-glyph {
+    rotate: 45deg;
+  }
+
+  .composer-toolbar :is(.provider-model-picker, .composer-effort, .schedule-toggle) {
+    animation: motion-rise 240ms var(--motion-out) backwards;
+  }
+
+  .composer-toolbar .composer-effort {
+    animation-delay: 40ms;
+  }
+
+  .composer-toolbar .schedule-toggle {
+    animation-delay: 80ms;
+  }
+
+  /* ---------- Send wakes up when there is something to send ---------- */
+  .send-button-ready {
+    animation: motion-ready 320ms var(--motion-out);
+  }
+
+  /* ---------- The boxes you type in light up softly ---------- */
+  .home-ask,
+  .composer {
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .home-ask:focus-within,
+  .composer:focus-within {
+    box-shadow:
+      var(--lift-shadow),
+      0 0 0 4px rgb(245 158 11 / 0.16);
+  }
+
+  /* ---------- Small answers to the pointer ---------- */
+  @media (hover: hover) and (pointer: fine) {
+    .rail-nav-icon {
+      transition: translate 180ms var(--motion-out);
+    }
+
+    button:hover > .rail-nav-icon,
+    button:hover .rail-nav-icon {
+      translate: 0 -2px;
+    }
+
+    .home-recent-row,
+    .settings-nav [role="tab"] {
+      transition:
+        background-color 140ms ease,
+        translate 180ms var(--motion-out);
+    }
+
+    .home-recent-row:hover {
+      translate: 3px 0;
+    }
+
+    [dir="rtl"] .home-recent-row:hover {
+      translate: -3px 0;
+    }
+
+    .home-recent-open {
+      transition: translate 180ms var(--motion-out);
+    }
+
+    .home-recent-row:hover .home-recent-open {
+      translate: 3px 0;
+    }
+  }
+}
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+@keyframes motion-draw {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+@keyframes motion-ready {
+  0% {
+    scale: 0.9;
+  }
+
+  60% {
+    scale: 1.06;
+  }
+
+  100% {
+    scale: 1;
+  }
+}
