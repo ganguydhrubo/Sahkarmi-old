@@ -3281,6 +3281,8 @@ if (!hasSingleInstanceLock) {
       const telegram = new TelegramBridge({
         userDataPath: app.getPath("userData"),
         codec: secretCodec ?? undefined,
+        // Photos, files and voice notes from Telegram, saved where coworkers' downloads go.
+        inboxFolder: join(store.downloadsRoot, "Telegram"),
         agent: {
           listBots: () => service.listBots(),
           sendMessage: (input) => service.sendMessage(input),
@@ -3293,6 +3295,13 @@ if (!hasSingleInstanceLock) {
               enabled: routine.enabled,
             })),
           runRoutine: (id) => routines.runNow(id),
+          // /stop from the phone: the same as the Stop button in the app.
+          stopCoworker: async (botId) => {
+            const turnId = (await service.readConversation(botId)).activeTurnId;
+            if (!turnId) return false;
+            await service.interrupt(botId, turnId);
+            return true;
+          },
           subscribe: (listener) => {
             service.on("event", listener);
             return () => service.off("event", listener);
