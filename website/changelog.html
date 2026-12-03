@@ -79,9 +79,10 @@
 
   <main class="wrap">
     <h1>Sahkarmi changelog</h1>
-    <p class="lead">Every released version of the Sahkarmi desktop app, newest first. Version 0.37.0 is the latest. Each version links to its GitHub release, where the installer, checksums and build attestation are attached.</p>
+    <p class="lead">Every released version of the Sahkarmi desktop app, newest first. Version 0.38.0 is the latest. Each version links to its GitHub release, where the installer, checksums and build attestation are attached.</p>
     <p>The same list is kept in <a href="https://github.com/ganguydhrubo/sahakarmi/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">CHANGELOG.md</a> in the repository. The project follows <a href="https://semver.org/" target="_blank" rel="noopener noreferrer">Semantic Versioning</a>. Some early versions were tagged but not published, so a few numbers are missing.</p>
     <ul class="toc">
+      <li><a href="#v0-38-0">0.38.0</a></li>
       <li><a href="#v0-37-0">0.37.0</a></li>
       <li><a href="#v0-36-0">0.36.0</a></li>
       <li><a href="#v0-35-0">0.35.0</a></li>
@@ -165,6 +166,31 @@
       <li><a href="#v0-2-2">0.2.2</a></li>
       <li><a href="#v0-2-1">0.2.1</a></li>
       <li><a href="#v0-2-0">0.2.0</a></li>
+    </ul>
+
+    <h2 id="v0-38-0"><a href="https://github.com/ganguydhrubo/Sahkarmi/releases/tag/v0.38.0" target="_blank" rel="noopener noreferrer">Version 0.38.0</a> <span class="date">3 December 2026</span></h2>
+    <h3>Added</h3>
+    <ul>
+      <li><strong>Saved logins</strong>: keep website logins in Sahkarmi, locked by Windows. A coworker never sees them; it fills a site's login only when you click Fill, and only on that same site. Import from Chrome, Edge, Firefox, Bitwarden or 1Password.</li>
+      <li><strong>Your own AI</strong>: use Ollama or LM Studio on this PC, or any OpenAI-compatible service with your own key. It comes first in the model list.</li>
+      <li><strong>Browser profiles</strong>: one set of website sign-ins per client or business.</li>
+      <li><strong>Devices</strong> (Windows): what is plugged in, its drivers and what is not working, in plain words. Read-only.</li>
+      <li><strong>Heads-up on Home</strong>: a short warning while you can still act: disk space low, an AI limit near, a device not working.</li>
+      <li><strong>Calmer Home and message box</strong>: work to carry on comes first; the model, effort and schedule buttons sit behind one + button.</li>
+      <li><strong>Search in Settings</strong>, and the list and the page scroll separately.</li>
+      <li><strong>Telegram</strong>: send photos, files and voice notes to a coworker, /stop and /status.</li>
+      <li><strong>App health (your choice, off until you say yes)</strong>: counts only, never chats, files, names, accounts or websites. See the <a href="/privacy.html#app-health">privacy page</a>.</li>
+    </ul>
+    <h3>Changed</h3>
+    <ul>
+      <li>Lighter on memory: an AI program nobody is using closes after a few minutes and starts again in about two seconds when needed.</li>
+      <li>Permission requests in a chat stay in one place above the message box and are short, with Details for the rest.</li>
+      <li>The Approvals page shows waiting requests first; past ones are short cards you can open.</li>
+    </ul>
+    <h3>Fixed</h3>
+    <ul>
+      <li>A turn stuck after Stop now ends by itself.</li>
+      <li>The app stays open when the graphics driver resets, and failed MCP servers reconnect.</li>
     </ul>
 
     <h2 id="v0-37-0"><a href="https://github.com/ganguydhrubo/Sahkarmi/releases/tag/v0.37.0" target="_blank" rel="noopener noreferrer">Version 0.37.0</a> <span class="date">27 November 2026</span></h2>
