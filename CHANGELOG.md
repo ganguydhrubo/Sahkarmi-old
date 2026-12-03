@@ -36,7 +36,11 @@ All notable changes to Sahkarmi are documented here. The project follows
 - **Diagrams and formulas** are drawn in replies.
 - **Waiting messages** can be edited and reordered; routines keep versions you can restore and
   can start from a webhook on this PC.
-- Help covers all of the above, in all 17 languages.
+- **Triggers** in Routines are named as such, and the routine's picture shows the trigger first.
+- **Your own AI in the model list**: it comes first and is marked as yours.
+- Empty pages (Schedules, Routines, Approvals, Memory, Knowledge) say what the page is for and
+  offer the one button to press.
+- Help has seven new answers for this version (English, Hindi, Bengali).
 
 ### Changed
 
@@ -44,6 +48,13 @@ All notable changes to Sahkarmi are documented here. The project follows
   short of memory (15 minutes otherwise), and starts again in about two seconds when needed.
 - Pages arrive with a short, calm fade; chats still open at once. Off when Windows is set to
   reduce motion.
+- **Permission requests in a chat** stay in one place above the message box and are short: what
+  the coworker wants and why, with Details for the rest.
+- **Approvals page**: waiting requests come first; past ones are short cards you can open.
+- **Settings**: the list and the page scroll separately; the search box stays on top.
+- **Browser pane**: its first width follows the window, so pages are not squeezed.
+- A team plan in the lead's chat reads as a numbered list, not as code.
+- The support strip is a little taller, with one clear button and a link for made-to-order agents.
 
 ### Fixed
 
