@@ -110,6 +110,7 @@ interface ConversationProps {
   /** The coworker's own task list, shown while the turn it belongs to runs. */
   plan?: TurnPlan | null;
   onSubmitSecureInput?: (id: string, value: string) => Promise<void>;
+  onFillSecureInputFromVault?: (id: string, loginId: string) => Promise<void>;
   onTakeOverSecureInput?: (id: string) => void;
   onDismissSecureInput?: (id: string) => void;
   modelOptions: AgentModelOption[];
@@ -3351,6 +3352,7 @@ export function Conversation(props: ConversationProps) {
                 onSubmit={(id, value) =>
                   props.onSubmitSecureInput?.(id, value) ?? Promise.resolve()
                 }
+                onFillFromVault={props.onFillSecureInputFromVault}
                 onTakeOver={(id) => props.onTakeOverSecureInput?.(id)}
                 onDismiss={(id) => props.onDismissSecureInput?.(id)}
               />

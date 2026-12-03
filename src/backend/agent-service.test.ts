@@ -1232,6 +1232,61 @@ describe.sequential("AgentService", () => {
     expect(resumed?.text).not.toContain("s3cret!");
   });
 
+  it("fills a saved vault login on the owner's click, only on the same site", async () => {
+    process.env.SAHKARMI_FAKE_TOOL_CALL = JSON.stringify({
+      namespace: "sahkarmi",
+      tool: "request_secure_input",
+      arguments: { tabId: "tab-1", revision: 4, ref: "4:7", kind: "password", submit: true },
+    });
+    const { store, mailbox } = stores();
+    const acts: unknown[] = [];
+    let tabUrl = "https://mail.rediff.com/cgi-bin/login.cgi";
+    const browser = {
+      ...fakeBrowser(),
+      listTabs: () => [
+        {
+          id: "tab-1",
+          url: tabUrl,
+          title: "Rediffmail",
+          loading: false,
+          ownerBotId: "asha-accounts",
+        },
+      ],
+      act: async (_tabId: string, _revision: number, action: unknown) => {
+        acts.push(action);
+        return {};
+      },
+    } as unknown as BrowserHost;
+    service = new AgentService(store, mailbox, browser);
+    service.setLoginVault({
+      matches: (origin) =>
+        origin === "https://mail.rediff.com"
+          ? [{ id: "v1", label: "Rediff", usernameHint: "as•••" }]
+          : [],
+      valueFor: async (id, origin, field) =>
+        id === "v1" && origin === "https://mail.rediff.com" && field === "password"
+          ? "vault-pw"
+          : null,
+    });
+    await service.initialize();
+    await service.sendMessage({ botId: "asha-accounts", text: "Check my Rediffmail" });
+
+    await waitFor(() => service?.listSecureInputs().length === 1);
+    const [request] = service.listSecureInputs();
+    expect(request?.vaultMatches).toEqual([{ id: "v1", label: "Rediff", usernameHint: "as•••" }]);
+
+    tabUrl = "https://evil.example/login";
+    await expect(service.fillSecureInputFromVault(request?.id ?? "", "v1")).rejects.toThrow();
+    expect(acts).toEqual([]);
+
+    tabUrl = "https://mail.rediff.com/cgi-bin/login.cgi";
+    expect(await service.fillSecureInputFromVault(request?.id ?? "", "v1")).toEqual([]);
+    expect(acts).toEqual([{ type: "type", ref: "4:7", text: "vault-pw", submit: true }]);
+    const resumed = service.listQueue("asha-accounts").deliveries.at(-1);
+    expect(resumed?.text).toContain("filled in their saved password");
+    expect(resumed?.text).not.toContain("vault-pw");
+  });
+
   it("finds the password field again on the same site after the page redrew it", async () => {
     process.env.SAHKARMI_FAKE_TOOL_CALL = JSON.stringify({
       namespace: "sahkarmi",

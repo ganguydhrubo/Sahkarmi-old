@@ -194,6 +194,7 @@ import {
   SEARCH_MEMORY_DESCRIPTION,
   SEARCH_PAST_CHATS_DESCRIPTION,
 } from "./learning-tools";
+import type { LoginVault } from "./login-vault";
 import type { DeliveryContext, MailboxStore } from "./mailbox-store";
 import { codexMcpConfig, type McpServerStore } from "./mcp-servers";
 import { memoryContextLines, SentMemories } from "./memory/memory-context";
@@ -509,6 +510,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #refusedDuringTakeover = new Set<string>();
   /** Password/OTP cards waiting in the chat, with the page field each one fills. */
   readonly #secureInputs = new Map<string, PendingSecureInput>();
+  /** Saved logins: offered on a secure-input card for the same site. */
+  #vault: Pick<LoginVault, "matches" | "valueFor"> | null = null;
   readonly #computerUsePrerequisites: (() => ComputerUsePrerequisites) | null;
   readonly #requestTimeoutMs: number;
   readonly #snapshots = new Map<string, ConversationSnapshot>();
@@ -769,6 +772,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   }
 
   /** Local usage ledger fed by provider notifications (see UsageService). */
+  setLoginVault(vault: Pick<LoginVault, "matches" | "valueFor">): void {
+    this.#vault = vault;
+  }
+
   setUsageService(usage: UsageService): void {
     this.#usage = usage;
   }
@@ -2040,7 +2047,29 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   }
 
   listSecureInputs(): SecureInputRequest[] {
-    return [...this.#secureInputs.values()].map((pending) => ({ ...pending.request }));
+    return [...this.#secureInputs.values()].map((pending) => {
+      const request = { ...pending.request };
+      const fillable = request.kind === "password" || request.kind === "username";
+      const matches = fillable ? (this.#vault?.matches(request.origin) ?? []) : [];
+      if (matches.length > 0) request.vaultMatches = matches;
+      return request;
+    });
+  }
+
+  /**
+   * Types a saved login's ID or password (whichever the field asks for) into the page. The owner
+   * clicked it on the card; the value goes from the vault to the page and nowhere else.
+   */
+  async fillSecureInputFromVault(id: string, loginId: string): Promise<SecureInputRequest[]> {
+    const pending = this.#secureInputs.get(id);
+    if (!pending) throw new Error("This request is no longer open.");
+    const kind = pending.request.kind;
+    if (kind !== "password" && kind !== "username") {
+      throw new Error("Only a login ID or password can come from the vault.");
+    }
+    const value = await this.#vault?.valueFor(loginId, pending.request.origin, kind);
+    if (!value) throw new Error("That saved login is not for this site, or cannot be opened here.");
+    return this.#fillSecureInput(id, value, "vault");
   }
 
   /**
@@ -2048,6 +2077,14 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
    * is never stored, logged or sent to the coworker; it only learns that the field was filled.
    */
   async submitSecureInput(id: string, value: string): Promise<SecureInputRequest[]> {
+    return this.#fillSecureInput(id, value, "typed");
+  }
+
+  async #fillSecureInput(
+    id: string,
+    value: string,
+    from: "typed" | "vault",
+  ): Promise<SecureInputRequest[]> {
     const pending = this.#secureInputs.get(id);
     if (!pending) throw new Error("This request is no longer open.");
     if (!value) throw new Error("Type a value first.");
@@ -2087,7 +2124,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     await this.#notifyBot(
       request.botId,
       [
-        `[Secure input entered] The owner typed the ${secureInputNoun(request.kind)} into the field you asked for on ${request.origin}${pending.submit ? " and pressed Enter" : ""}.`,
+        `[Secure input entered] The owner ${from === "vault" ? "filled in their saved" : "typed the"} ${secureInputNoun(request.kind)} into the field you asked for on ${request.origin}${pending.submit ? " and pressed Enter" : ""}.`,
         "The value was not shared with you. Take a fresh snapshot of the page and continue.",
       ].join("\n"),
     );
@@ -2128,6 +2165,11 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     this.#emitTakeover();
     void this.#browser.activate(request.tabId).catch(() => undefined);
     return this.listSecureInputs();
+  }
+
+  /** A login was saved or removed: open cards show the right "Fill from vault" choices. */
+  refreshSecureInputs(): void {
+    if (this.#secureInputs.size > 0) this.#emitSecureInputs();
   }
 
   #emitSecureInputs(): void {

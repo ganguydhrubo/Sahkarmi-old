@@ -23,6 +23,7 @@ import { safetyBn } from "./i18n-safety";
 import { securityBn } from "./i18n-security";
 import { skillPacksBn } from "./i18n-skill-packs";
 import { storageBn } from "./i18n-storage";
+import { vaultBn } from "./i18n-vault";
 import { workspaceBn } from "./i18n-workspace-bn";
 
 export const bn: Dictionary = {
@@ -328,5 +329,6 @@ export const bn: Dictionary = {
   ...myChromeBn,
   ...queueEditBn,
   ...resilienceBn,
+  ...vaultBn,
   ...routineExtrasBn,
 };

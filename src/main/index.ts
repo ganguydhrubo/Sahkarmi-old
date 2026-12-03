@@ -68,6 +68,7 @@ import { onCorruptFileRecovered } from "../backend/json-file";
 import type { KnowledgeApi } from "../backend/knowledge/knowledge-api";
 import { KnowledgeHost } from "../backend/knowledge/knowledge-host";
 import { closeLeftoverEngines, SAHKARMI_LAUNCH_MARKERS } from "../backend/leftover-processes";
+import { LoginVault } from "../backend/login-vault";
 import { useTerminalPathOnMac } from "../backend/mac-path";
 import { MailboxStore } from "../backend/mailbox-store";
 import {
@@ -358,6 +359,16 @@ let scheduleStore: ScheduleStore | null = null;
 let knowledgeService: KnowledgeApi | null = null;
 let routineStore: RoutineStore | null = null;
 let routineWebhooks: RoutineWebhooks | null = null;
+let loginVault: LoginVault | null = null;
+
+function requireVault(): LoginVault {
+  if (!loginVault) throw new Error("The vault is still starting. Try again in a moment.");
+  return loginVault;
+}
+
+function vaultState(vault: LoginVault) {
+  return { available: vault.available, logins: vault.list() };
+}
 let telegramBridge: TelegramBridge | null = null;
 let hostServer: HostServer | null = null;
 /** Started by Windows at sign-in for Sahkarmi Host: stay in the tray until the owner opens it. */
@@ -1100,6 +1111,40 @@ function registerIpcHandlers(
   handleTrusted(IPC_CHANNELS.secureInputTakeOver, (id: unknown) =>
     service.takeOverSecureInput(requireString(id, "id")),
   );
+  handleTrusted(IPC_CHANNELS.secureInputFillFromVault, (input: unknown) => {
+    if (!isObject(input)) throw new Error("Invalid vault fill.");
+    return service.fillSecureInputFromVault(
+      requireString(input.id, "id"),
+      requireString(input.loginId, "loginId"),
+    );
+  });
+  handleTrusted(IPC_CHANNELS.vaultList, () => vaultState(requireVault()));
+  handleTrusted(IPC_CHANNELS.vaultSave, async (input: unknown) => {
+    if (!isObject(input)) throw new Error("Invalid login.");
+    const vault = requireVault();
+    const text = (value: unknown) => (typeof value === "string" ? value : undefined);
+    await vault.save({
+      id: text(input.id),
+      address: requireString(input.address, "address"),
+      label: text(input.label),
+      username: text(input.username),
+      password: text(input.password),
+    });
+    service.refreshSecureInputs();
+    return vaultState(vault);
+  });
+  handleTrusted(IPC_CHANNELS.vaultRemove, async (id: unknown) => {
+    const vault = requireVault();
+    await vault.remove(requireString(id, "id"));
+    service.refreshSecureInputs();
+    return vaultState(vault);
+  });
+  handleTrusted(IPC_CHANNELS.vaultImport, async (text: unknown) => {
+    if (typeof text !== "string") throw new Error("Invalid file.");
+    const result = await requireVault().importCsv(text);
+    service.refreshSecureInputs();
+    return result;
+  });
 
   handleTrusted(IPC_CHANNELS.teamListWorkspaces, () => service.listWorkspaces());
   handleTrusted(IPC_CHANNELS.teamCreateWorkspace, (name: unknown) =>
@@ -2609,6 +2654,14 @@ if (!hasSingleInstanceLock) {
         appLog.write("error", "MCP server list unreadable; starting with none", String(error));
       });
       service.setMcpServers(mcpServers);
+      if (secretCodec) {
+        const vault = new LoginVault(app.getPath("userData"), secretCodec);
+        await vault.initialize().catch((error) => {
+          appLog.write("error", "saved logins unreadable; starting with none", String(error));
+        });
+        loginVault = vault;
+        service.setLoginVault(vault);
+      }
       registerExtensionsIpc(
         new CustomSkills(store.sharedRoot, undefined, (id) => {
           // The feature registry is created a few lines below; until then, the switches are off.

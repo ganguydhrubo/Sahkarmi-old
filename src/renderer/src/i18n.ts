@@ -21,6 +21,7 @@ import { safetyEn } from "./i18n-safety";
 import { securityEn } from "./i18n-security";
 import { skillPacksEn } from "./i18n-skill-packs";
 import { storageEn } from "./i18n-storage";
+import { vaultEn } from "./i18n-vault";
 import { workspaceEn } from "./i18n-workspace";
 import { type LanguageCode, language } from "./preferences";
 
@@ -330,6 +331,7 @@ const en = {
   ...myChromeEn,
   ...queueEditEn,
   ...resilienceEn,
+  ...vaultEn,
   ...routineExtrasEn,
   ...revampEn,
 };

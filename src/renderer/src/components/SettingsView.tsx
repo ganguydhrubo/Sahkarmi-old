@@ -49,6 +49,7 @@ import { TelegramSettings } from "./TelegramSettings";
 import { ThemeSelector } from "./ThemeSelector";
 import { Tip } from "./Tip";
 import { UpdateControl } from "./UpdateControl";
+import { VaultSettings } from "./VaultSettings";
 import { VoiceSettings } from "./VoiceSettings";
 
 type SettingsSection =
@@ -62,6 +63,7 @@ type SettingsSection =
   | "voice"
   | "telegram"
   | "mychrome"
+  | "vault"
   | "host"
   | "features"
   | "updates"
@@ -90,6 +92,10 @@ const SECTION_ICONS: Partial<Record<SettingsSection, { tone: string; path: strin
   mychrome: {
     tone: "#1A73E8",
     path: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-5.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM12 8.5h8.5M9 13.8 4.8 6.5M15 13.8l-4.3 7.1",
+  },
+  vault: {
+    tone: "#B45309",
+    path: "M6 10V7a6 6 0 0 1 12 0v3M5 10h14v11H5V10zm7 4v3",
   },
   ai: {
     tone: "#7C3AED",
@@ -135,6 +141,7 @@ const SECTION_GROUPS: Array<{ label: MessageKey; items: SectionItem[] }> = [
       { id: "host", label: "setHost", description: "setDescHost" },
       { id: "telegram", label: "setTelegram", description: "setDescTelegram" },
       { id: "mychrome", label: "setMyChrome", description: "setDescMyChrome" },
+      { id: "vault", label: "setVault", description: "setDescVault" },
     ],
   },
   {
@@ -533,6 +540,12 @@ export function SettingsView(props: SettingsViewProps) {
                 </Show>
               </section>
             </>
+          ))}
+
+          {panel("vault", () => (
+            <section class="settings-card">
+              <VaultSettings />
+            </section>
           ))}
 
           {panel("permissions", () => (

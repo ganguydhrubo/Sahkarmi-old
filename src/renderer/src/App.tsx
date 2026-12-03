@@ -1884,6 +1884,14 @@ export function App() {
                         await window.sahkarmi.browser.submitSecureInput({ id, value }),
                       );
                     }}
+                    onFillSecureInputFromVault={
+                      window.sahkarmi.browser.fillSecureInputFromVault
+                        ? async (id, loginId) => {
+                            const fill = window.sahkarmi.browser.fillSecureInputFromVault;
+                            if (fill) setSecureInputs(await fill({ id, loginId }));
+                          }
+                        : undefined
+                    }
                     onTakeOverSecureInput={(id) =>
                       void window.sahkarmi.browser.takeOverSecureInput(id).then(setSecureInputs)
                     }

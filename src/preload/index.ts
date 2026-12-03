@@ -80,6 +80,12 @@ const sahkarmiApi: SahkarmiDesktopApi = {
     ipcRenderer.invoke(IPC_CHANNELS.requestMacPermission, permission),
   openExternal: (destination) => ipcRenderer.invoke(IPC_CHANNELS.openExternal, destination),
   openUrl: (url) => ipcRenderer.invoke(IPC_CHANNELS.openUrl, url),
+  vault: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.vaultList),
+    save: (input) => ipcRenderer.invoke(IPC_CHANNELS.vaultSave, input),
+    remove: (id) => ipcRenderer.invoke(IPC_CHANNELS.vaultRemove, id),
+    importCsv: (text) => ipcRenderer.invoke(IPC_CHANNELS.vaultImport, text),
+  },
   usageCount: {
     get: () => ipcRenderer.invoke(IPC_CHANNELS.usageCountGet),
     set: (enabled) => ipcRenderer.invoke(IPC_CHANNELS.usageCountSet, enabled),
@@ -154,6 +160,8 @@ const sahkarmiApi: SahkarmiDesktopApi = {
     submitSecureInput: (input) => ipcRenderer.invoke(IPC_CHANNELS.secureInputSubmit, input),
     dismissSecureInput: (id) => ipcRenderer.invoke(IPC_CHANNELS.secureInputDismiss, id),
     takeOverSecureInput: (id) => ipcRenderer.invoke(IPC_CHANNELS.secureInputTakeOver, id),
+    fillSecureInputFromVault: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.secureInputFillFromVault, input),
   },
   team: {
     listWorkspaces: () => ipcRenderer.invoke(IPC_CHANNELS.teamListWorkspaces),

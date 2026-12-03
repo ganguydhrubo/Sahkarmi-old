@@ -11854,6 +11854,77 @@ ol.md-list {
   cursor: pointer;
 }
 
+/* Saved logins (vault) */
+.vault-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.vault-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border, currentColor);
+  border-radius: 12px;
+  background: var(--surface-1);
+}
+.vault-item-locked {
+  opacity: 0.6;
+}
+.vault-item-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+.vault-item-text small {
+  color: var(--text-secondary, GrayText);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vault-form {
+  display: grid;
+  gap: 10px;
+  max-width: 460px;
+  margin: 12px 0;
+}
+.vault-form label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+.vault-import {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.vault-import input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.vault-import.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.secure-input-vault {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 0.92em;
+}
+.secure-input-vault > span {
+  color: var(--text-secondary, GrayText);
+}
+
 /* Diagrams and formulas in replies */
 .md-diagram,
 .md-math {

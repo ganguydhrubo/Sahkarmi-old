@@ -88,6 +88,11 @@ export const IPC_CHANNELS = {
   secureInputSubmit: "secure-input:submit",
   secureInputDismiss: "secure-input:dismiss",
   secureInputTakeOver: "secure-input:take-over",
+  secureInputFillFromVault: "secure-input:fill-from-vault",
+  vaultList: "vault:list",
+  vaultSave: "vault:save",
+  vaultRemove: "vault:remove",
+  vaultImport: "vault:import",
   teamListWorkspaces: "team:list-workspaces",
   teamCreateWorkspace: "team:create-workspace",
   teamRenameWorkspace: "team:rename-workspace",
@@ -1542,6 +1547,55 @@ export interface SecureInputRequest {
   origin: string;
   tabId: string;
   createdAt: string;
+  /** Saved vault logins for this site (login ID or password requests only). */
+  vaultMatches?: VaultMatch[];
+}
+
+/** A saved login as the screen sees it: never the login ID in full, never the password. */
+export interface VaultLogin {
+  id: string;
+  origin: string;
+  label: string;
+  usernameHint: string;
+  /** Locked on another PC or Windows user: kept, but it cannot be used here. */
+  locked: boolean;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+export interface VaultMatch {
+  id: string;
+  label: string;
+  usernameHint: string;
+}
+
+export interface SaveVaultLogin {
+  /** Set to change a saved login; an empty password then keeps the old one. */
+  id?: string;
+  address: string;
+  label?: string;
+  username?: string;
+  password?: string;
+}
+
+export interface VaultImportResult {
+  added: number;
+  skipped: number;
+  logins: VaultLogin[];
+}
+
+export interface VaultState {
+  /** False when Windows cannot lock passwords here: nothing can be saved. */
+  available: boolean;
+  logins: VaultLogin[];
+}
+
+export interface VaultDesktopApi {
+  list: () => Promise<VaultState>;
+  save: (input: SaveVaultLogin) => Promise<VaultState>;
+  remove: (id: string) => Promise<VaultState>;
+  /** A CSV export of Chrome, Edge, Firefox, Bitwarden or 1Password. */
+  importCsv: (text: string) => Promise<VaultImportResult>;
 }
 
 export interface SubmitSecureInput {
@@ -2188,6 +2242,11 @@ export interface BrowserDesktopApi {
   dismissSecureInput: (id: string) => Promise<SecureInputRequest[]>;
   /** The owner would rather type it in the browser themselves. */
   takeOverSecureInput: (id: string) => Promise<SecureInputRequest[]>;
+  /** Types a saved vault login's ID or password into the page; it never reaches the screen. */
+  fillSecureInputFromVault?: (input: {
+    id: string;
+    loginId: string;
+  }) => Promise<SecureInputRequest[]>;
 }
 
 export interface TeamDesktopApi {
@@ -2570,6 +2629,8 @@ export interface SahkarmiDesktopApi {
     get: () => Promise<"ask" | "on" | "off" | null>;
     set: (enabled: boolean) => Promise<"ask" | "on" | "off">;
   };
+  /** Saved logins coworkers can use on sign-in pages, one click from the owner each time. */
+  vault?: VaultDesktopApi;
   agent: AgentDesktopApi;
   browser: BrowserDesktopApi;
   team: TeamDesktopApi;

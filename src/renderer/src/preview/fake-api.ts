@@ -32,6 +32,26 @@ const chats = new Map<string, ConversationSnapshot>(
   ]),
 );
 let approvals: ApprovalRequest[] = clone(SEED.approvals);
+const vaultLogins = [
+  {
+    id: "login-gst",
+    origin: "https://services.gst.gov.in",
+    label: "GST portal",
+    usernameHint: "sh•••a",
+    locked: false,
+    createdAt: "2026-11-20T10:00:00.000Z",
+    lastUsedAt: "2026-12-02T09:30:00.000Z",
+  },
+  {
+    id: "login-mail",
+    origin: "https://mail.rediff.com",
+    label: "Office mail",
+    usernameHint: "ac•••@rediffmail.com",
+    locked: false,
+    createdAt: "2026-11-25T10:00:00.000Z",
+    lastUsedAt: null,
+  },
+];
 
 function chat(botId: string): ConversationSnapshot {
   let found = chats.get(botId);
@@ -147,6 +167,30 @@ const seeded: Loose = {
       ) as ApprovalRequest[];
       return clone(approvals);
     },
+  },
+  // Saved logins: sample entries only, kept in memory; no real password is ever here.
+  vault: {
+    list: async () => ({ available: true, logins: clone(vaultLogins) }),
+    save: async (input: Loose) => {
+      const address = String(input?.address ?? "").trim();
+      const origin = address.startsWith("http") ? address : `https://${address}`;
+      vaultLogins.push({
+        id: nextId("login"),
+        origin: URL.canParse(origin) ? new URL(origin).origin : origin,
+        label: String(input?.label || address),
+        usernameHint: "•••",
+        locked: false,
+        createdAt: now(),
+        lastUsedAt: null,
+      });
+      return { available: true, logins: clone(vaultLogins) };
+    },
+    remove: async (id: string) => {
+      const at = vaultLogins.findIndex((login) => login.id === id);
+      if (at >= 0) vaultLogins.splice(at, 1);
+      return { available: true, logins: clone(vaultLogins) };
+    },
+    importCsv: async () => ({ added: 0, skipped: 0, logins: clone(vaultLogins) }),
   },
   openExternal: async () => undefined,
   openUrl: async (url: string) => {
