@@ -13,6 +13,7 @@ import {
   PROVIDER_LABELS,
   providerForModel,
 } from "../../../shared/ipc";
+import { t } from "../i18n";
 import { ProviderLogo } from "./ProviderLogo";
 
 interface ProviderModelPickerProps {
@@ -77,12 +78,18 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
           showAccountModels() ||
           Boolean(search().trim()) ||
           isFreeModel(option.id) ||
+          isOwnAiModel(option.id) ||
           option.id === props.value,
       )
       .filter((option) =>
         `${option.name} ${option.id}`.toLowerCase().includes(search().trim().toLowerCase()),
       )
-      .sort((a, b) => Number(isFreeModel(b.id)) - Number(isFreeModel(a.id))),
+      // The owner's own AI first (they added it to use it), then the free models, then the rest.
+      .sort(
+        (a, b) =>
+          Number(isOwnAiModel(b.id)) - Number(isOwnAiModel(a.id)) ||
+          Number(isFreeModel(b.id)) - Number(isFreeModel(a.id)),
+      ),
   );
   const railStatus = createMemo(() =>
     providerAvailability(props.agentStatus, props.modelOptions, railProvider()),
@@ -371,7 +378,13 @@ export function ProviderModelPicker(props: ProviderModelPickerProps) {
                         <span class="provider-model-option-name" title={model.id}>
                           <span>{displayModelName(model.name, model.id)}</span>
                           <Show when={railProvider() === "opencode"}>
-                            <small>{isFreeModel(model.id) ? "Free" : "Account / credits"}</small>
+                            <small>
+                              {isOwnAiModel(model.id)
+                                ? t("setOwnAi")
+                                : isFreeModel(model.id)
+                                  ? "Free"
+                                  : "Account / credits"}
+                            </small>
                           </Show>
                           <Show when={model.id === DEFAULT_MODELS[railProvider()]}>
                             <small>default</small>
@@ -438,6 +451,11 @@ function providerName(provider: AgentProviderId): string {
 
 function displayModelName(name: string | undefined, fallback: string): string {
   return name?.replace(/^OpenCode\//i, "").replace(/^[\s:–—-]+/, "") || fallback;
+}
+
+/** A model from a connection the owner added in Settings > Your own AI (backend/own-ai.ts). */
+export function isOwnAiModel(id: string): boolean {
+  return /^opencode:sahkarmi-[a-z0-9]{1,8}\//.test(id);
 }
 
 export function isFreeModel(id: string): boolean {

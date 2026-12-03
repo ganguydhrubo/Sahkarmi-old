@@ -59,6 +59,7 @@ import { markdownToPlainText } from "../markdown";
 import { isSystemNote, routineDesignNote, routineNote, systemNoteText } from "../message-display";
 import { activityStyle, language, nextSuggestion, sendKey } from "../preferences";
 import { starterPrompts } from "../starter-prompts";
+import { teamPlanAsk, teamPlanReply } from "../team-run-text";
 import { speakingId, speakText, stopSpeaking } from "../voice-store";
 import { ActivityIndicator } from "./ActivityIndicator";
 import { AgentAvatar } from "./AgentAvatar";
@@ -748,7 +749,16 @@ function MessageBody(props: {
       ? { text: props.message.body, choices: [] as string[] }
       : parseQuickReplies(props.message.body),
   );
-  const body = () => system() ?? design() ?? routine()?.text ?? quietBody() ?? quick().text;
+  // A team run's planning request and the lead's JSON plan read as a goal and a task list.
+  const teamPlan = createMemo(() =>
+    props.message.author === "you"
+      ? teamPlanAsk(props.message.body)
+      : props.message.streaming
+        ? null
+        : teamPlanReply(props.message.body),
+  );
+  const body = () =>
+    teamPlan() ?? system() ?? design() ?? routine()?.text ?? quietBody() ?? quick().text;
   // A routine step carries the earlier step's result, so it folds sooner.
   const collapsible = () =>
     props.message.author === "you" &&

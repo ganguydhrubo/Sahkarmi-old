@@ -377,10 +377,92 @@ function recordActive(props, data) {
     bump(tally, "channels", channel);
     bump(tally, "countries", countryFromTimeZone(zone) || zone || "unknown");
     props.setProperty("dauTally:" + day, JSON.stringify(tally));
+    // App health (Sahkarmi 0.38.0 and later): present only when the owner said yes to that too.
+    if (data.signals && typeof data.signals === "object") {
+      try {
+        recordHealth(props, day, version, data.signals);
+      } catch (healthError) {
+        // App health is an extra: the daily count above is already saved.
+      }
+    }
     return { ok: true };
   } finally {
     lock.releaseLock();
   }
+}
+
+var HEALTH_SCREENS = {
+  home: 1, coworker: 1, tasks: 1, orchestrator: 1, memory: 1, knowledge: 1, files: 1,
+  approvals: 1, schedules: 1, routines: 1, usage: 1, business: 1, marketplace: 1, activity: 1,
+  settings: 1,
+};
+var HEALTH_CRASHES = { window: 1, gpu: 1, helper: 1, update: 1 };
+var HEALTH_LANGUAGES = {
+  en: 1, hi: 1, bn: 1, ar: 1, de: 1, es: 1, fr: 1, he: 1, it: 1, ja: 1, ko: 1, nl: 1, pl: 1,
+  pt: 1, ru: 1, tr: 1, zh: 1,
+};
+var HEALTH_RAM = {
+  "4 GB or less": 1, "8 GB": 1, "16 GB": 1, "32 GB": 1, "more than 32 GB": 1, unknown: 1,
+};
+
+/** A whole number from 0 to most; anything else counts as 0. */
+function healthCount(value, most) {
+  var number = Number(value);
+  if (!isFinite(number) || number <= 0) return 0;
+  return Math.min(Math.floor(number), most);
+}
+
+function addCapped(tally, field, key, amount) {
+  if (!amount) return;
+  tally[field] = tally[field] || {};
+  var name = String(key || "unknown").slice(0, 60);
+  if (!tally[field][name] && Object.keys(tally[field]).length >= 40) name = "other";
+  tally[field][name] = (tally[field][name] || 0) + amount;
+}
+
+/**
+ * App health for the dashboard ("dauHealth:<day>"): totals only, never tied to a copy. Every
+ * value is checked against a fixed list or turned into a small number, so nothing a copy sends
+ * can put free text here. Called inside recordActive's lock, once per copy per day.
+ */
+function recordHealth(props, day, version, signals) {
+  var health = JSON.parse(props.getProperty("dauHealth:" + day) || "{}");
+  health.copies = (health.copies || 0) + 1;
+  health.opens = (health.opens || 0) + healthCount(signals.opens, 200);
+  addCapped(health, "versions", version, 1);
+  var crashes = signals.crashes && typeof signals.crashes === "object" ? signals.crashes : {};
+  var crashed = false;
+  Object.keys(HEALTH_CRASHES).forEach(function (kind) {
+    var count = healthCount(crashes[kind], 500);
+    if (!count) return;
+    crashed = true;
+    addCapped(health, "crashes", version + " " + kind, count);
+  });
+  if (crashed) addCapped(health, "crashedCopies", version, 1);
+  var screens = signals.screens && typeof signals.screens === "object" ? signals.screens : {};
+  Object.keys(HEALTH_SCREENS).forEach(function (screen) {
+    var count = healthCount(screens[screen], 9999);
+    if (!count) return;
+    addCapped(health, "screens", screen, count);
+    // How many copies opened it at all: the screens nobody opens show up as missing here.
+    addCapped(health, "screenCopies", screen, 1);
+  });
+  var start = healthCount(signals.startMs, 600000);
+  if (start) {
+    addCapped(
+      health,
+      "starts",
+      start < 2000 ? "under 2 s" : start < 5000 ? "2 to 5 s" : start < 10000 ? "5 to 10 s" : "over 10 s",
+      1,
+    );
+  }
+  if (HEALTH_LANGUAGES[signals.language]) addCapped(health, "languages", signals.language, 1);
+  if (HEALTH_RAM[signals.ramBand]) addCapped(health, "ram", signals.ramBand, 1);
+  var os = clean(signals.osVersion, 20);
+  if (/^[0-9]+(\.[0-9]+){1,3}$/.test(os)) addCapped(health, "os", os, 1);
+  var from = clean(signals.updatedFrom, 20);
+  if (/^[0-9]+\.[0-9]+\.[0-9]+$/.test(from)) addCapped(health, "updates", from + " to " + version, 1);
+  props.setProperty("dauHealth:" + day, JSON.stringify(health));
 }
 
 function bump(tally, field, key) {
@@ -486,7 +568,7 @@ function sendDailyActiveReport() {
   var oldest = dayKey(new Date(Date.now() - ACTIVE_KEEP_DAYS * 24 * 60 * 60 * 1000));
   var keys = props.getKeys();
   for (var k = 0; k < keys.length; k += 1) {
-    var match = /^dau(Ids|Chunks|Tally|NewIds):(\d{4}-\d{2}-\d{2})/.exec(keys[k]);
+    var match = /^dau(Ids|Chunks|Tally|NewIds|Health):(\d{4}-\d{2}-\d{2})/.exec(keys[k]);
     if (!match) continue;
     if (match[1] === "Tally" ? match[2] <= yesterday : match[2] < oldest) {
       props.deleteProperty(keys[k]);
@@ -720,6 +802,7 @@ function statsFeed(props) {
     channelDays: {},
     startDays: {},
     startPlaces: {},
+    healthDays: {},
     returns: newCopyReturns(all, today),
     yesTotal: Number(all["yesTotal"] || 0),
     yesSince: all["yesSince"] || "",
@@ -742,7 +825,9 @@ function statsFeed(props) {
       feed.places[key.slice(3)] = [Number(spot[0]), Number(spot[1])];
       return;
     }
-    var match = /^(dauDay|clk|gh|store|dauChunks|vis|chn|dls):(\d{4}-\d{2}-\d{2})$/.exec(key);
+    var match = /^(dauDay|clk|gh|store|dauChunks|vis|chn|dls|dauHealth):(\d{4}-\d{2}-\d{2})$/.exec(
+      key,
+    );
     if (!match) return;
     if (match[1] === "dauChunks") {
       hashDays[match[2]] = 1;
@@ -756,6 +841,7 @@ function statsFeed(props) {
       vis: feed.visitDays,
       chn: feed.channelDays,
       dls: feed.startDays,
+      dauHealth: feed.healthDays,
     }[match[1]];
     try {
       target[match[2]] = JSON.parse(all[key]);
