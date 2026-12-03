@@ -173,6 +173,8 @@ function page(input: PageInput) {
   <link rel="preload" href="/assets/fonts/mukta-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/guide.css" />
   <link rel="stylesheet" href="/assets/videos.css" />
+  <link rel="stylesheet" href="/assets/workbench.css" />
+  <script src="/assets/workbench.js" defer></script>
   <script type="application/ld+json">
 ${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }, null, 2).replace(/</g, "\\u003c")}
   </script>
