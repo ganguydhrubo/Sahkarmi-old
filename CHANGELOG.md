@@ -5,6 +5,47 @@ All notable changes to Sahkarmi are documented here. The project follows
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-03
+
+### Added
+
+- **Saved logins**: keep website logins in Sahkarmi, locked by Windows. A coworker never sees
+  them; it fills a site's login only when you click Fill on the card, and only on that same
+  site. Import from Chrome, Edge, Firefox, Bitwarden or 1Password (CSV).
+- **Your own AI**: use Ollama or LM Studio on this PC (found by themselves), or any
+  OpenAI-compatible service with your own key. A key is sent only to this PC or over https,
+  and never follows a changed address.
+- **Browser profiles**: one set of website sign-ins per client or business; put coworkers in a
+  profile so they share its sign-ins and nobody else's.
+- **Devices** (Windows): Settings > Devices lists what is plugged in, its drivers and what is
+  not working, in plain words, with a history of plug-ins and removals. Read-only: nothing is
+  installed and no admin is needed. Coworkers can read the list when you ask about a device.
+- **Heads-up on Home**: a short warning while you can still act: disk space low, an AI limit
+  near, a device not working. Each comes with a recommended step and can be hidden for the day.
+- **Telegram**: send photos, files and voice notes to a coworker, /stop and /status, replies
+  that quote what you answered, formatted answers and a command menu.
+- **Diagrams and formulas** are drawn in replies.
+- **Waiting messages** can be edited and reordered; routines keep versions you can restore and
+  can start from a webhook on this PC.
+- Help covers all of the above, in all 17 languages.
+
+### Changed
+
+- Lighter on memory: an AI program nobody is using closes after 2 to 5 minutes when the PC is
+  short of memory (15 minutes otherwise), and starts again in about two seconds when needed.
+- Pages arrive with a short, calm fade; chats still open at once. Off when Windows is set to
+  reduce motion.
+
+### Fixed
+
+- A turn stuck after Stop now ends by itself; backup answers and waiting are explained.
+- The app stays open when the graphics driver resets, and failed MCP servers reconnect.
+- Photos of one Telegram album no longer overwrite each other.
+- A very large password import no longer freezes the app.
+- A full device check asked during a quick one now shows driver details.
+- Browser data of a deleted browser profile is removed at the next start.
+- Arabic and Hebrew: names, handles and emails on the About page read the right way.
+
 ## [0.37.0] - 2026-11-27
 
 ### Added
