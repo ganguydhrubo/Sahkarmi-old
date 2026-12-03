@@ -390,23 +390,32 @@ type Pack = Partial<Dictionary>;
  * Only English ships in the first renderer bundle. Every other language is its own chunk,
  * fetched when it becomes the app language (index.tsx waits for it before the first render).
  */
+type WorldCode = Exclude<LanguageCode, "en" | "hi" | "bn">;
+
+/** A world language: its main pack, plus the text of newer features kept in a file of its own. */
+function worldPack(code: WorldCode): Promise<Pack> {
+  return Promise.all([import("./i18n-world"), import("./i18n-world-features")]).then(
+    ([main, features]) => ({ ...main[code], ...features.worldFeatures[code] }),
+  );
+}
+
 const LOADERS: Record<Exclude<LanguageCode, "en">, () => Promise<Pack>> = {
   hi: () => import("./i18n-hi").then((pack) => pack.hi),
   bn: () => import("./i18n-bn").then((pack) => pack.bn),
-  ar: () => import("./i18n-world").then((pack) => pack.ar),
-  de: () => import("./i18n-world").then((pack) => pack.de),
-  es: () => import("./i18n-world").then((pack) => pack.es),
-  fr: () => import("./i18n-world").then((pack) => pack.fr),
-  he: () => import("./i18n-world").then((pack) => pack.he),
-  it: () => import("./i18n-world").then((pack) => pack.it),
-  ja: () => import("./i18n-world").then((pack) => pack.ja),
-  ko: () => import("./i18n-world").then((pack) => pack.ko),
-  nl: () => import("./i18n-world").then((pack) => pack.nl),
-  pl: () => import("./i18n-world").then((pack) => pack.pl),
-  pt: () => import("./i18n-world").then((pack) => pack.pt),
-  ru: () => import("./i18n-world").then((pack) => pack.ru),
-  tr: () => import("./i18n-world").then((pack) => pack.tr),
-  zh: () => import("./i18n-world").then((pack) => pack.zh),
+  ar: () => worldPack("ar"),
+  de: () => worldPack("de"),
+  es: () => worldPack("es"),
+  fr: () => worldPack("fr"),
+  he: () => worldPack("he"),
+  it: () => worldPack("it"),
+  ja: () => worldPack("ja"),
+  ko: () => worldPack("ko"),
+  nl: () => worldPack("nl"),
+  pl: () => worldPack("pl"),
+  pt: () => worldPack("pt"),
+  ru: () => worldPack("ru"),
+  tr: () => worldPack("tr"),
+  zh: () => worldPack("zh"),
 };
 
 const [packs, setPacks] = createSignal<Partial<Record<LanguageCode, Pack>>>({ en });
