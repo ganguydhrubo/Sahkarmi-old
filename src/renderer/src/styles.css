@@ -44,6 +44,10 @@
   --radius-lg: 16px;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-fast: 120ms;
+  --dur-base: 160ms;
+  --dur-slow: 240ms;
+  /* Quick start, soft landing: things arrive at once and settle, they never bounce. */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --rail-width: 260px;
   font-family: var(--font-ui);
   font-synthesis: none;
@@ -185,6 +189,13 @@ h1,
 h2,
 h3 {
   font-family: var(--font-heading);
+  /* Titles break into even lines. */
+  text-wrap: balance;
+}
+
+/* Paragraphs never end on a lone word. */
+p {
+  text-wrap: pretty;
 }
 
 :focus-visible {
@@ -6145,9 +6156,13 @@ body {
   background: #8a90a8;
 }
 
-/* Room for the message as well as its Send now and Cancel buttons. */
+/* Room for the message as well as its move, Edit, Send now and Cancel buttons: the words of
+   the message must stay readable beside five buttons. */
 .task-chip-queued {
-  max-width: min(380px, 100%);
+  max-width: min(600px, 100%);
+}
+.task-chip-queued .task-chip-title {
+  min-width: min(14ch, 30%);
 }
 .task-chip-queued .task-chip-dot {
   background: var(--indigo-accent);
@@ -8575,6 +8590,10 @@ body {
   font-size: var(--fs-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+[dir="rtl"] .about-card .about-chip-text span {
+  text-align: right;
 }
 
 .about-follow {
@@ -11852,6 +11871,124 @@ ol.md-list {
   background: transparent;
   color: inherit;
   cursor: pointer;
+}
+
+/* Saved logins (vault) */
+.vault-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.vault-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border, currentColor);
+  border-radius: 12px;
+  background: var(--surface-1);
+}
+.vault-item-locked {
+  opacity: 0.6;
+}
+.vault-item-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+.vault-item-text small {
+  color: var(--text-secondary, GrayText);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vault-form {
+  display: grid;
+  gap: 10px;
+  max-width: 460px;
+  margin: 12px 0;
+}
+.vault-form label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+.vault-import {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border: 1px solid var(--border, currentColor);
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.vault-import:hover,
+.vault-import:focus-within {
+  background: var(--surface-2, transparent);
+}
+.vault-import input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.vault-import.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.vault-form label.own-ai-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+.vault-form textarea {
+  font-family: var(--font-mono, monospace);
+}
+.secure-input-vault {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 0.92em;
+}
+.secure-input-vault > span {
+  color: var(--text-secondary, GrayText);
+}
+
+/* Diagrams and formulas in replies */
+.md-diagram,
+.md-math {
+  margin: 8px 0;
+  overflow-x: auto;
+}
+.md-diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+.md-diagram-loading {
+  color: var(--text-secondary, GrayText);
+  font-size: 0.92em;
+}
+
+/* A backup AI answered for a coworker whose chat is not open */
+.backup-toast {
+  bottom: 78px;
+  max-width: min(720px, calc(100vw - 48px));
+  border-radius: 14px;
+  font-size: 0.92em;
+  line-height: 1.4;
+}
+.backup-toast button {
+  white-space: nowrap;
+}
+.task-wait-reason {
+  margin: 4px 0 0;
 }
 
 /* "Send again" on a failed or stopped message */
@@ -17398,4 +17535,316 @@ button.orch-instance:hover {
 .pinned-open-actions {
   display: flex;
   gap: 16px;
+}
+
+/* Waiting messages: move up/down and change the words before they start. */
+.task-chip .task-chip-move {
+  min-width: 22px;
+  padding: 1px 5px;
+}
+
+.task-chip .task-chip-move:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.task-edit {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+
+.task-edit-label {
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.task-edit-text {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  border: 1px solid var(--sahkarmi-line);
+  border-radius: 10px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font: inherit;
+  padding: 8px 10px;
+}
+
+.task-edit-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Routines: webhook address and earlier versions. */
+.routine-webhook,
+.routine-versions {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.routine-webhook h3 {
+  margin: 0;
+}
+
+.routine-webhook-url,
+.routine-webhook-example {
+  display: block;
+  overflow-x: auto;
+  border: 1px solid var(--sahkarmi-line);
+  border-radius: 8px;
+  background: var(--surface-1);
+  font-size: var(--fs-xs);
+  padding: 6px 8px;
+  white-space: pre;
+  margin: 0;
+}
+
+.routine-versions-toggle {
+  justify-self: start;
+}
+
+.routine-version-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.routine-version-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border: 1px solid var(--sahkarmi-line);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.routine-version-name {
+  font-weight: 600;
+}
+
+.routine-version-list li button {
+  margin-left: auto;
+}
+
+/* Browser profiles */
+.bp-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--border, currentColor);
+}
+.bp-colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.bp-colours legend {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.bp-colour {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.bp-colour-active {
+  outline: 2px solid var(--text-primary, CanvasText);
+  outline-offset: 2px;
+}
+
+/* ---------- Home: heads-up (a problem the owner can still avoid) ---------- */
+.heads-up {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.heads-up-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid rgb(var(--warning-rgb, 196 127 0) / 0.35);
+  border-radius: 14px;
+  background: rgb(var(--warning-rgb, 196 127 0) / 0.08);
+  padding: 10px 12px 10px 14px;
+  animation: heads-up-in 200ms var(--ease-out) both;
+}
+
+.heads-up-critical {
+  border-color: rgb(var(--danger-rgb) / 0.4);
+  background: rgb(var(--danger-rgb) / 0.07);
+}
+
+.heads-up-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: rgb(var(--warning-rgb, 196 127 0));
+}
+
+.heads-up-critical .heads-up-dot {
+  background: rgb(var(--danger-rgb));
+}
+
+.heads-up-text {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.heads-up-text span {
+  color: var(--text-secondary);
+}
+
+.heads-up-text em {
+  font-style: normal;
+  font-weight: 600;
+}
+
+.heads-up-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.heads-up-do,
+.heads-up-hide {
+  min-height: 30px;
+  border: 1px solid var(--sahkarmi-line);
+  border-radius: 999px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  padding: 4px 12px;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.heads-up-hide {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.heads-up-do:hover,
+.heads-up-hide:hover {
+  background: var(--sahkarmi-hover);
+}
+
+@keyframes heads-up-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (max-width: 1100px) {
+  .heads-up-card {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heads-up-card {
+    animation: none;
+  }
+}
+
+/* ---------- Calm motion: a page arrives, it does not jump ----------
+   Only opacity and transform (drawn by the graphics card, no layout work), short, once.
+   A chat opens at once with no animation: typing must never wait. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-view,
+  .orch-view,
+  .center-view:not([aria-busy="true"]) {
+    animation: view-arrive var(--dur-base) var(--ease-out) backwards;
+  }
+
+  .settings-panel:not([hidden]),
+  [role="tabpanel"]:not([hidden]) {
+    animation: view-arrive var(--dur-fast) var(--ease-out) backwards;
+  }
+}
+
+@keyframes view-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ---------- Motion system: every surface arrives the same calm way ----------
+   Menus and popovers grow a little from where they open; notices, panels and empty pages rise
+   into place. Once, 160 to 320 ms, opacity + translate/scale only (no layout work, no blur).
+   Lists that refresh while you read (messages, tool steps, waiting messages) are left alone,
+   so nothing blinks. Off when the system asks for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-menu,
+  .simple-more-menu,
+  .attachment-menu,
+  .exchange-agent-menu,
+  .usage-ring-popover,
+  .browser-start-menu,
+  .global-search {
+    animation: surface-pop var(--dur-base) var(--ease-out-expo) backwards;
+  }
+
+  .global-search-backdrop {
+    animation: fade-in var(--dur-base) ease-out backwards;
+  }
+
+  .help-panel,
+  .takeover-banner,
+  .update-notice,
+  .undo-toast,
+  .branch-banner {
+    animation: surface-rise var(--dur-slow) var(--ease-out-expo) backwards;
+  }
+
+  .center-view-empty,
+  .orch-empty,
+  .schedule-empty,
+  .empty-search {
+    animation: surface-rise 320ms var(--ease-out-expo) 60ms backwards;
+  }
+}
+
+@keyframes surface-pop {
+  from {
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 -4px;
+  }
+}
+
+@keyframes surface-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
 }

@@ -35,6 +35,7 @@ import {
 } from "./claude-transcript";
 import type { ClaudeCliInfo } from "./cli";
 import { desktopSdkServers } from "./desktop/desktop-claude-tools";
+import { LIST_DEVICES_ALL_HELP, LIST_DEVICES_DESCRIPTION } from "./devices";
 import {
   LIST_KNOWLEDGE_BASES_DESCRIPTION,
   LIST_MEMORIES_DESCRIPTION,
@@ -118,6 +119,10 @@ interface ActiveTurn {
   steers: number;
   /** What the owner sent, kept so a turn whose saved session is gone can run in a new one. */
   input?: string;
+  /** Task ids Claude created or changed in this turn. */
+  touchedTasks?: Set<string>;
+  /** Sahkarmi already asked Claude once in this turn to finish its open steps. */
+  autoContinued?: boolean;
   /** A result that came while steering messages may still be waiting; the turn ends on idle. */
   deferred?: { status: string; error: string | null; timer: ReturnType<typeof setTimeout> };
 }
@@ -137,6 +142,8 @@ interface ThreadRuntime {
   stateEvents?: boolean;
   /** Last turn start, end or steer: the least recently used runtime closes first. */
   lastUsedAt: number;
+  /** Last check for the owner's MCP servers that failed (at most once a minute). */
+  mcpCheckedAt?: number;
 }
 
 interface PendingServerRequest {
@@ -159,6 +166,80 @@ export interface ClaudeClientOptions {
   canResume?: (threadId: string, cwd: string) => Promise<boolean>;
 }
 
+/** The owner's MCP servers are checked at most this often, at the start of a turn. */
+export const MCP_RECHECK_MS = 60_000;
+/** The whole check and reconnect never holds a turn back longer than this. */
+export const MCP_RECONNECT_LIMIT_MS = 6_000;
+
+/**
+ * Brings back the owner's MCP servers that stopped (a server that crashed overnight, a network
+ * drop) before a turn starts, so a routine at 6 AM does not run without its tools. Only servers
+ * reported as "failed" are touched; Sahkarmi's own servers and servers that need a sign-in are
+ * left alone. Never throws and never waits longer than `limitMs`: the turn starts either way.
+ */
+export async function reconnectFailedMcpServers(
+  claudeQuery: Pick<Query, "mcpServerStatus" | "reconnectMcpServer">,
+  ownServers: readonly string[],
+  limitMs = MCP_RECONNECT_LIMIT_MS,
+): Promise<string[]> {
+  const own = new Set(ownServers);
+  const revived: string[] = [];
+  const work = (async () => {
+    const statuses = await claudeQuery.mcpServerStatus();
+    const failed = statuses.filter((entry) => entry.status === "failed" && own.has(entry.name));
+    await Promise.all(
+      failed.map(async (entry) => {
+        try {
+          await claudeQuery.reconnectMcpServer(entry.name);
+          revived.push(entry.name);
+        } catch {
+          // Still down: Claude works without it, as it would have anyway.
+        }
+      }),
+    );
+  })().catch(() => undefined);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    work,
+    new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, limitMs);
+    }),
+  ]);
+  clearTimeout(timer);
+  return [...revived];
+}
+
+/** Starts the one note Sahkarmi sends when Claude stops with steps of its own list still open. */
+export const AUTO_CONTINUE_NOTE =
+  "[Sahkarmi] You stopped, but steps on your task list are not done:";
+
+function noteTouchedTask(turn: ActiveTurn | null, id: string): void {
+  if (!turn) return;
+  turn.touchedTasks ??= new Set();
+  turn.touchedTasks.add(id);
+}
+
+/** Steps of this turn's task list that are still pending or in progress. */
+export function unfinishedSteps(
+  tasks: ReadonlyMap<string, { text: string; status: string }> | undefined,
+  touched: ReadonlySet<string> | undefined,
+): string[] {
+  if (!tasks || !touched) return [];
+  return [...touched]
+    .map((id) => tasks.get(id))
+    .filter((task) => task && (task.status === "pending" || task.status === "in_progress"))
+    .map((task) => task?.text ?? "")
+    .filter(Boolean);
+}
+
+export function autoContinueText(steps: readonly string[]): string {
+  const list = steps
+    .slice(0, 10)
+    .map((step) => `- ${step}`)
+    .join("\n");
+  return `${AUTO_CONTINUE_NOTE}\n${list}\nCarry on and finish them now. If a step cannot be done, mark it and say plainly why instead of starting it again.`;
+}
+
 type QueryFactory = (params: Parameters<typeof query>[0]) => Query;
 
 export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
@@ -169,6 +250,8 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
   /** At most this many Claude processes stay open; the least recently used idle one closes. */
   static MAX_LIVE_RUNTIMES = 3;
   static IDLE_CHECK_MS = 60_000;
+  /** After Stop, a turn still running this long (stuck in a tool) is ended anyway. */
+  static STOP_GRACE_MS = 20_000;
   static CATALOG_MAX_AGE_MS = 24 * 60 * 60_000;
   readonly provider: AgentProvider = "claude";
   readonly #cli: ClaudeCliInfo;
@@ -298,6 +381,31 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
     for (const runtime of candidates) this.#park(runtime, "more than 3 Claude chats open");
   }
 
+  /**
+   * After Stop, a turn stuck in a tool that will not end (a hung MCP server, a shell waiting on
+   * input) is ended after STOP_GRACE_MS: the turn shows as stopped and only this coworker's
+   * Claude process closes; the next message reopens it from the saved chat.
+   */
+  #endIfStillRunning(runtime: ThreadRuntime, turnId: string): { ended: Promise<void> } {
+    let done: () => void = () => undefined;
+    const ended = new Promise<void>((resolve) => {
+      done = resolve;
+    });
+    const timer = setTimeout(() => {
+      done();
+      if (!this.#running || this.#threads.get(runtime.id) !== runtime) return;
+      if (runtime.activeTurn?.id !== turnId) return;
+      this.emit(
+        "diagnostic",
+        `A Claude turn did not stop within ${Math.round(ClaudeAgentClient.STOP_GRACE_MS / 1000)} s of Stop (a tool kept running); it was ended.`,
+      );
+      this.#completeTurn(runtime, "interrupted", null);
+      this.#park(runtime, "a tool did not stop");
+    }, ClaudeAgentClient.STOP_GRACE_MS);
+    timer.unref?.();
+    return { ended };
+  }
+
   #park(runtime: ThreadRuntime, reason: string): void {
     this.#threads.delete(runtime.id);
     this.#parked.set(runtime.id, runtime.config);
@@ -388,7 +496,14 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
         // Closed while idle: nothing is running to stop.
         if (!this.#threads.has(threadId) && this.#parked.has(threadId)) return {} as T;
         const runtime = this.#requireThread(threadId);
-        await runtime.query.interrupt();
+        const stuck = runtime.activeTurn
+          ? this.#endIfStillRunning(runtime, runtime.activeTurn.id)
+          : null;
+        // A tool that hangs can keep the stop request itself waiting: it never waits past the
+        // grace time, when the turn is ended anyway.
+        await (stuck
+          ? Promise.race([runtime.query.interrupt(), stuck.ended])
+          : runtime.query.interrupt());
         if (runtime.activeTurn?.deferred) this.#completeTurn(runtime, "interrupted", null);
         return {} as T;
       }
@@ -595,6 +710,8 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
       consume: Promise.resolve(),
       resumedUsage: resume,
       lastUsedAt: Date.now(),
+      // A new process is still connecting its servers: the first check waits a minute.
+      mcpCheckedAt: Date.now(),
     };
     runtime.consume = this.#consume(runtime);
     this.#threads.set(threadId, runtime);
@@ -617,6 +734,12 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
     if (requestedEffort && requestedEffort !== runtime.config.effort) {
       await runtime.query.setMaxThinkingTokens(thinkingTokens(requestedEffort));
       runtime.config.effort = requestedEffort;
+    }
+    const ownServers = runtime.config.customMcpServers.map((server) => server.name);
+    const now = Date.now();
+    if (ownServers.length > 0 && now - (runtime.mcpCheckedAt ?? 0) >= MCP_RECHECK_MS) {
+      runtime.mcpCheckedAt = now;
+      await reconnectFailedMcpServers(runtime.query, ownServers);
     }
 
     const clientId = getString(params, "clientUserMessageId");
@@ -919,6 +1042,25 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
         : "errors" in message
           ? message.errors.join("\n")
           : null;
+    // Claude said it was done while steps of its own list from this turn are still open: ask it
+    // once to finish them (as OpenBot does). Once only, never after a stop, an error or a step
+    // limit, and never when the owner added messages, so this cannot loop.
+    if (turn && status === "completed" && !turn.autoContinued && turn.steers === 0) {
+      const left = unfinishedSteps(runtime.tasks, turn.touchedTasks);
+      if (left.length > 0) {
+        turn.autoContinued = true;
+        turn.textBreakPending = true;
+        runtime.lastUsedAt = Date.now();
+        runtime.input.push({
+          type: "user",
+          message: { role: "user", content: autoContinueText(left) },
+          parent_tool_use_id: null,
+          uuid: randomUUID() as UUID,
+          session_id: runtime.id,
+        });
+        return;
+      }
+    }
     if (turn && turn.steers > 0 && runtime.stateEvents && status !== "interrupted") {
       // A steering message may still run as its own pass; its reply belongs to this turn.
       if (turn.deferred) clearTimeout(turn.deferred.timer);
@@ -995,12 +1137,14 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
       if (!id || !text) return false;
       runtime.tasks ??= new Map();
       runtime.tasks.set(id, { text, status: "pending" });
+      noteTouchedTask(runtime.activeTurn, id);
       return true;
     }
     if (use.name === "TaskUpdate" && !completed) {
       const id = typeof input.taskId === "string" ? input.taskId.replace(/^#/, "") : null;
       const task = id ? runtime.tasks?.get(id) : undefined;
       if (!id || !task) return false;
+      noteTouchedTask(runtime.activeTurn, id);
       if (input.status === "deleted") runtime.tasks?.delete(id);
       else {
         if (typeof input.status === "string") task.status = input.status;
@@ -1112,8 +1256,10 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
       const startedAt = line?.time != null ? line.time / 1_000 : lastStartedAt;
       if (message.type === "user") {
         if (!text) continue;
+        // Sahkarmi's "finish your open steps" note: the replies after it stay in the same turn.
+        if (text.startsWith(AUTO_CONTINUE_NOTE) && current) continue;
         lastStartedAt = startedAt;
-        if (line?.internal || isInterruptMarker(text)) {
+        if (text.startsWith(AUTO_CONTINUE_NOTE) || line?.internal || isInterruptMarker(text)) {
           // Claude Code's own note, not the owner's message: keep the replies after it, no bubble.
           current = { id: message.uuid, status: "completed", startedAt, items: [] };
           turns.push(current);
@@ -1218,6 +1364,12 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
         tools: [
           tool("list_agents", "List Sahkarmi agents that can receive local messages.", {}, (args) =>
             call("sahkarmi", "list_agents", args),
+          ),
+          tool(
+            "list_devices",
+            LIST_DEVICES_DESCRIPTION,
+            { includeAll: z.boolean().optional().describe(LIST_DEVICES_ALL_HELP) },
+            (args) => call("sahkarmi", "list_devices", args),
           ),
           tool(
             "request_approval",

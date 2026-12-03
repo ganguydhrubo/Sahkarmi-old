@@ -7,10 +7,13 @@ import { join } from "node:path";
 import type { Query, SDKMessage, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  AUTO_CONTINUE_NOTE,
+  autoContinueText,
   CLAUDE_SETTING_SOURCES,
   ClaudeAgentClient,
   planUsageWindows,
   rateLimitWindows,
+  unfinishedSteps,
 } from "./claude-client";
 import { setMemoryProbe } from "./memory-pressure";
 
@@ -636,6 +639,10 @@ fi
     output.push(toolResult("c2", "Task #2 created successfully: Write the summary"));
     output.push(toolUse("u1", "TaskUpdate", { taskId: "1", status: "in_progress" }));
     output.push(resultMessage(threadId, turnId, "Done"));
+    // Steps are still open: Sahkarmi asks once to finish them, and the turn goes on.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(notifications.some((event) => event.method === "turn/completed")).toBe(false);
+    output.push(resultMessage(threadId, turnId, "Done"));
     await waitFor(() => notifications.some((event) => event.method === "turn/completed"));
 
     const plans = notifications.filter((event) => event.method === "turn/plan/updated");
@@ -649,6 +656,125 @@ fi
       ],
     });
     await client.stop();
+  });
+
+  it("asks Claude once to finish open steps, then ends the turn whatever happens", async () => {
+    const { client, notifications, output, threadId, prompt } = await createHarness();
+    const turnId = "56565656-5656-4565-8565-565656565656";
+    await startTurn(client, threadId, turnId);
+    output.push({
+      type: "assistant",
+      parent_tool_use_id: null,
+      session_id: threadId,
+      uuid: "use-a",
+      message: {
+        content: [
+          { type: "tool_use", id: "a", name: "TaskCreate", input: { subject: "Send 10 invoices" } },
+        ],
+      },
+    } as unknown as SDKMessage);
+    output.push({
+      type: "user",
+      parent_tool_use_id: null,
+      session_id: threadId,
+      uuid: "result-a",
+      message: {
+        content: [
+          { type: "tool_result", tool_use_id: "a", content: "Task #1 created successfully" },
+        ],
+      },
+    } as unknown as SDKMessage);
+    output.push(assistantMessage(threadId, "first", "I will start now."));
+    output.push(resultMessage(threadId, turnId, ""));
+
+    const inputs = prompt()[Symbol.asyncIterator]();
+    expect((await inputs.next()).value?.message.content).toBe("Hello");
+    const note = String((await inputs.next()).value?.message.content);
+    expect(note.startsWith(AUTO_CONTINUE_NOTE)).toBe(true);
+    expect(note).toContain("- Send 10 invoices");
+    expect(notifications.some((event) => event.method === "turn/completed")).toBe(false);
+
+    // Still not done after the one reminder: the turn ends, no second reminder.
+    output.push(assistantMessage(threadId, "second", "The mail server is down."));
+    output.push(resultMessage(threadId, turnId, ""));
+    await waitFor(() => notifications.some((event) => event.method === "turn/completed"));
+    const texts = notifications
+      .filter((event) => event.method === "item/completed")
+      .map((event) => (event.params as { item?: { text?: string } }).item?.text ?? "");
+    expect(texts.join(" ")).toContain("The mail server is down.");
+    await client.stop();
+  });
+
+  it("ends a turn stuck in a tool that will not stop, and reopens on the next message", async () => {
+    const saved = ClaudeAgentClient.STOP_GRACE_MS;
+    ClaudeAgentClient.STOP_GRACE_MS = 40;
+    try {
+      const { client, notifications, threadId } = await createHarness();
+      const turnId = "57575757-5757-4575-8575-575757575757";
+      await startTurn(client, threadId, turnId);
+      const diagnostics: string[] = [];
+      client.on("diagnostic", (text) => diagnostics.push(String(text)));
+      // The harness's interrupt answers, but the CLI never sends the turn's result.
+      await client.request("turn/interrupt", { threadId, turnId });
+      await waitFor(() => notifications.some((event) => event.method === "turn/completed"));
+      const completed = notifications.find((event) => event.method === "turn/completed");
+      expect(completed?.params).toEqual({ threadId, turn: { id: turnId, status: "interrupted" } });
+      expect(diagnostics.join(" ")).toContain("did not stop");
+      await client.stop();
+    } finally {
+      ClaudeAgentClient.STOP_GRACE_MS = saved;
+    }
+  });
+
+  it("does not wait forever when the stop request itself hangs", async () => {
+    const saved = ClaudeAgentClient.STOP_GRACE_MS;
+    ClaudeAgentClient.STOP_GRACE_MS = 40;
+    try {
+      const output = new TestQueue<SDKMessage>();
+      const generator = output[Symbol.asyncIterator]() as Query;
+      Object.assign(generator, {
+        [Symbol.asyncIterator]: () => generator,
+        interrupt: () => new Promise(() => undefined),
+        setModel: async () => undefined,
+        setMaxThinkingTokens: async () => undefined,
+        close: () => output.close(),
+      });
+      root = await mkdtemp(join(tmpdir(), "sahkarmi-claude-stuck-"));
+      const client = new ClaudeAgentClient(
+        { executable: "unused", version: "test" },
+        () => generator,
+        {
+          canResume: async () => true,
+        },
+      );
+      const notifications: Array<{ method: string; params: unknown }> = [];
+      client.on("notification", (event) => notifications.push(event));
+      client.start();
+      const thread = await client.request<{ thread: { id: string } }>("thread/start", {
+        cwd: root,
+        model: "claude-sonnet-5",
+        developerInstructions: "",
+        runtimeWorkspaceRoots: [root],
+      });
+      const turnId = "58585858-5858-4585-8585-585858585858";
+      await startTurn(client, thread.thread.id, turnId);
+      await client.request("turn/interrupt", { threadId: thread.thread.id, turnId });
+      expect(notifications.some((event) => event.method === "turn/completed")).toBe(true);
+      await client.stop();
+    } finally {
+      ClaudeAgentClient.STOP_GRACE_MS = saved;
+    }
+  });
+
+  it("lists only this turn's unfinished steps", () => {
+    const tasks = new Map([
+      ["1", { text: "Old step", status: "pending" }],
+      ["2", { text: "Done step", status: "completed" }],
+      ["3", { text: "Open step", status: "in_progress" }],
+    ]);
+    expect(unfinishedSteps(tasks, new Set(["2", "3"]))).toEqual(["Open step"]);
+    expect(unfinishedSteps(tasks, undefined)).toEqual([]);
+    expect(autoContinueText(["A"])).toContain("say plainly why");
   });
 
   it("keys usage by session and flags only the first total after a resume", async () => {

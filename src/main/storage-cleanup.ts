@@ -59,6 +59,41 @@ export async function removeBotPartition(userData: string, botId: string): Promi
   return result.failed.length === 0;
 }
 
+/**
+ * Browser data of deleted browser profiles (Windows may hold the folder while the app that
+ * deleted the profile is still open). Only folders named sahkarmi-profile-<id> are looked at,
+ * and nothing is removed unless browser-profiles.json is there and readable.
+ */
+export async function removeOrphanProfilePartitions(userData: string): Promise<RemovalResult> {
+  const result: RemovalResult = { removed: [], failed: [], bytes: 0 };
+  let listed: unknown;
+  try {
+    listed = JSON.parse(await readFile(join(userData, "browser-profiles.json"), "utf8"));
+  } catch {
+    return result;
+  }
+  const profiles =
+    typeof listed === "object" && listed !== null
+      ? (listed as { profiles?: unknown }).profiles
+      : undefined;
+  if (!Array.isArray(profiles)) return result;
+  const known = new Set(
+    profiles.map((profile) =>
+      typeof profile === "object" && profile !== null
+        ? String((profile as { id?: unknown }).id)
+        : "",
+    ),
+  );
+  const root = join(userData, "Partitions");
+  for (const entry of await readdir(root, { withFileTypes: true }).catch(() => [] as Dirent[])) {
+    if (!entry.isDirectory()) continue;
+    const match = /^sahkarmi-profile-([a-z0-9]{8})$/.exec(entry.name);
+    if (!match || known.has(match[1])) continue;
+    await removeFolder(join(root, entry.name), result);
+  }
+  return result;
+}
+
 /** Sign-in folders under <userData>/gemini-accounts that no saved Google account uses. */
 export async function removeOrphanGeminiHomes(userData: string): Promise<RemovalResult> {
   const result: RemovalResult = { removed: [], failed: [], bytes: 0 };

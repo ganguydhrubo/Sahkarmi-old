@@ -111,9 +111,9 @@ describe("Home", () => {
     expect(
       screen.getByRole("heading", { name: "What do you want done today?" }),
     ).toBeInTheDocument();
-    // Nothing typed: Start is off, and the lead is suggested for jobs with no clear owner.
+    // Nothing typed: Start is off and Home stays quiet about who will do the job.
     expect(screen.getByRole("button", { name: "Start" })).toBeDisabled();
-    expect(screen.getByText("Sahkarmi suggests Team Lead.")).toBeInTheDocument();
+    expect(screen.queryByText("Sahkarmi suggests Team Lead.")).toBeNull();
 
     await fireEvent.click(screen.getByRole("button", { name: "Payment reminders" }));
     const box = screen.getByRole("textbox") as HTMLTextAreaElement;
@@ -133,13 +133,14 @@ describe("Home", () => {
 
   it("lets the owner choose another coworker, and offers a team for a big job", async () => {
     const { onSend, onOpenTeamProject } = show({ ceoBotId: "ops" });
-    // With a CEO, jobs with no clear owner go to the CEO, and Home says why.
+    const box = screen.getByRole("textbox");
+    // With a CEO, jobs with no clear owner go to the CEO, and Home says why once a job is typed.
+    expect(screen.queryByText("Sahkarmi suggests Team Operations.")).toBeNull();
+    await fireEvent.input(box, { target: { value: "Please look into this for me" } });
     expect(screen.getByText("Sahkarmi suggests Team Operations.")).toBeInTheDocument();
     expect(
-      screen.getByText("It is this team's CEO, so it shares the job with the team."),
+      screen.getByText(/It is this team's CEO, so it shares the job with the team\./),
     ).toBeInTheDocument();
-
-    const box = screen.getByRole("textbox");
     await fireEvent.input(box, {
       target: {
         value:
@@ -302,5 +303,24 @@ describe("Home", () => {
       expect(understand).not.toHaveBeenCalled();
       setHomeReader("free");
     });
+  });
+
+  it("shows work to carry on first and keeps ready jobs one click away", async () => {
+    show({
+      bots: TEAM.map((bot, index) =>
+        index === 0
+          ? { ...bot, threadId: "t1", preview: "Sent the list", updatedAt: "2026-12-03" }
+          : bot,
+      ),
+    });
+    expect(
+      screen.getByRole("heading", { name: "Carry on where you left off" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Payment reminders" })).toBeNull();
+    await fireEvent.click(screen.getByRole("button", { name: "Show ready jobs" }));
+    expect(screen.getByRole("button", { name: "Payment reminders" })).toBeInTheDocument();
+    expect(window.localStorage.getItem("sahkarmi:home-jobs")).toBe("open");
+    await fireEvent.click(screen.getByRole("button", { name: "Hide ready jobs" }));
+    expect(screen.queryByRole("button", { name: "Payment reminders" })).toBeNull();
   });
 });

@@ -5,6 +5,67 @@ All notable changes to Sahkarmi are documented here. The project follows
 
 ## [Unreleased]
 
+## [0.38.0] - 2026-12-03
+
+### Added
+
+- **Calmer Home**: work to carry on comes first; ready jobs are one click away once you have
+  chats. Who will do the job is shown only after you type it.
+- **One "More options" button** in the message box keeps the exact model, effort and "run on
+  schedule" out of the way when the simple Quick / Careful / Free choice is on.
+- **Search in Settings**: type a word to find the right place.
+- **App health (your choice, off until you say yes)**: a second, separate question after the daily
+  count. Counts only: opens, crashes by kind, start time, screens opened, Windows version, app
+  language, memory range. Never chats, files, names, accounts, websites or location. Switch it
+  off in Settings, About.
+- **Saved logins**: keep website logins in Sahkarmi, locked by Windows. A coworker never sees
+  them; it fills a site's login only when you click Fill on the card, and only on that same
+  site. Import from Chrome, Edge, Firefox, Bitwarden or 1Password (CSV).
+- **Your own AI**: use Ollama or LM Studio on this PC (found by themselves), or any
+  OpenAI-compatible service with your own key. A key is sent only to this PC or over https,
+  and never follows a changed address.
+- **Browser profiles**: one set of website sign-ins per client or business; put coworkers in a
+  profile so they share its sign-ins and nobody else's.
+- **Devices** (Windows): Settings > Devices lists what is plugged in, its drivers and what is
+  not working, in plain words, with a history of plug-ins and removals. Read-only: nothing is
+  installed and no admin is needed. Coworkers can read the list when you ask about a device.
+- **Heads-up on Home**: a short warning while you can still act: disk space low, an AI limit
+  near, a device not working. Each comes with a recommended step and can be hidden for the day.
+- **Telegram**: send photos, files and voice notes to a coworker, /stop and /status, replies
+  that quote what you answered, formatted answers and a command menu.
+- **Diagrams and formulas** are drawn in replies.
+- **Waiting messages** can be edited and reordered; routines keep versions you can restore and
+  can start from a webhook on this PC.
+- **Triggers** in Routines are named as such, and the routine's picture shows the trigger first.
+- **Your own AI in the model list**: it comes first and is marked as yours.
+- Empty pages (Schedules, Routines, Approvals, Memory, Knowledge) say what the page is for and
+  offer the one button to press.
+- Help has seven new answers for this version (English, Hindi, Bengali).
+
+### Changed
+
+- Lighter on memory: an AI program nobody is using closes after 2 to 5 minutes when the PC is
+  short of memory (15 minutes otherwise), and starts again in about two seconds when needed.
+- Pages arrive with a short, calm fade; chats still open at once. Off when Windows is set to
+  reduce motion.
+- **Permission requests in a chat** stay in one place above the message box and are short: what
+  the coworker wants and why, with Details for the rest.
+- **Approvals page**: waiting requests come first; past ones are short cards you can open.
+- **Settings**: the list and the page scroll separately; the search box stays on top.
+- **Browser pane**: its first width follows the window, so pages are not squeezed.
+- A team plan in the lead's chat reads as a numbered list, not as code.
+- The support strip is a little taller, with one clear button and a link for made-to-order agents.
+
+### Fixed
+
+- A turn stuck after Stop now ends by itself; backup answers and waiting are explained.
+- The app stays open when the graphics driver resets, and failed MCP servers reconnect.
+- Photos of one Telegram album no longer overwrite each other.
+- A very large password import no longer freezes the app.
+- A full device check asked during a quick one now shows driver details.
+- Browser data of a deleted browser profile is removed at the next start.
+- Arabic and Hebrew: names, handles and emails on the About page read the right way.
+
 ## [0.37.0] - 2026-11-27
 
 ### Added

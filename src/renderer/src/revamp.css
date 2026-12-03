@@ -1311,6 +1311,37 @@
   row-gap: 8px;
 }
 
+.composer-more[aria-expanded="true"] {
+  background: rgb(var(--ink-rgb) / 0.08);
+}
+
+.home-jobs-toggle {
+  align-self: flex-start;
+  margin-top: 14px;
+}
+
+.settings-search {
+  display: block;
+}
+
+.settings-search input {
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid rgb(var(--ink-rgb) / 0.12);
+  border-radius: 12px;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  padding: 0 12px;
+  font: inherit;
+}
+
+.settings-search-none {
+  margin: 0;
+  padding: 4px 8px;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
 /* ---------------------------------------------------------------------------------------- */
 /* Several accounts of one AI, pinned messages and run notes, in the trust theme             */
 /* ---------------------------------------------------------------------------------------- */
@@ -2623,18 +2654,13 @@
   min-width: 0;
   flex: 1;
   overflow: hidden;
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
 }
 
+/* Still, in the middle: no sliding beside the work. */
 .support-ticker-track {
   display: flex;
-  width: max-content;
-  animation: support-ticker-slide 80s linear infinite;
-}
-
-.support-ticker:hover .support-ticker-track,
-.support-ticker:focus-within .support-ticker-track {
-  animation-play-state: paused;
+  /* "safe": on a narrow window the first link stays visible instead of being cut on the left. */
+  justify-content: safe center;
 }
 
 .support-ticker-run {
@@ -2647,7 +2673,7 @@
   flex: none;
   align-items: center;
   gap: 7px;
-  margin-inline-end: 56px;
+  margin-inline: 22px;
   border: 0;
   background: transparent;
   padding: 0;
@@ -2685,22 +2711,6 @@
 .support-ticker-close:hover,
 .support-ticker-close:focus-visible {
   opacity: 1;
-}
-
-@keyframes support-ticker-slide {
-  to {
-    transform: translateX(-25%);
-  }
-}
-
-[dir="rtl"] .support-ticker-track {
-  animation-direction: reverse;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .support-ticker-track {
-    animation: none;
-  }
 }
 
 /* Five links in the rail now (Support, Star, Discord, Telegram, Website): a little smaller and

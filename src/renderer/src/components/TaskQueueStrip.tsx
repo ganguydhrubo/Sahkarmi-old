@@ -12,6 +12,26 @@ interface TaskQueueStripProps {
   onCancel: (deliveryId: string) => void;
   onStop: () => void;
   onSteer?: (deliveryId: string) => void;
+  /** Changes a queued message's words; resolves true when saved. */
+  onEdit?: (deliveryId: string, text: string) => Promise<boolean>;
+  onMove?: (deliveryId: string, direction: "up" | "down") => void;
+}
+
+/** Why the first waiting message has not started yet, or null when nothing waits. */
+export function waitReason(
+  queued: number,
+  running: number,
+  paused: boolean,
+): "waitPaused" | "waitBusy" | "waitSlot" | null {
+  if (queued === 0) return null;
+  if (paused) return "waitPaused";
+  if (running > 0) return "waitBusy";
+  return "waitSlot";
+}
+
+/** Only the owner's own messages can be changed (not notes from coworkers or the app). */
+function canEdit(delivery: QueueDelivery): boolean {
+  return delivery.sender.kind === "user" && delivery.origin !== "system";
 }
 
 const DONE_STATUSES = new Set(["completed", "failed", "interrupted", "cancelled"]);
@@ -20,6 +40,28 @@ const VISIBLE_DONE = 3;
 /** Queued / running / done tasks for the selected coworker, pinned above the thread. */
 export function TaskQueueStrip(props: TaskQueueStripProps) {
   const [expanded, setExpanded] = createSignal(false);
+  const [editingId, setEditingId] = createSignal<string | null>(null);
+  const [draft, setDraft] = createSignal("");
+  const [saving, setSaving] = createSignal(false);
+  // The message being changed may start meanwhile; then the editor closes by itself.
+  const editing = () => {
+    const id = editingId();
+    return id ? queued().some((delivery) => delivery.id === id) : false;
+  };
+  function startEdit(delivery: QueueDelivery) {
+    setDraft(delivery.text);
+    setEditingId(delivery.id);
+  }
+  async function saveEdit() {
+    const id = editingId();
+    if (!id || !props.onEdit || saving()) return;
+    setSaving(true);
+    try {
+      if (await props.onEdit(id, draft())) setEditingId(null);
+    } finally {
+      setSaving(false);
+    }
+  }
   const deliveries = () => props.queue?.deliveries ?? [];
   const queued = createMemo(() =>
     deliveries()
@@ -92,7 +134,54 @@ export function TaskQueueStrip(props: TaskQueueStripProps) {
           </button>
         </Show>
       </div>
+      <Show when={waitReason(queued().length, running().length, paused())}>
+        {(reason) => (
+          <p class="task-strip-hint task-wait-reason" data-testid="task-wait-reason">
+            {t(reason())}
+          </p>
+        )}
+      </Show>
       <Show when={!isEmpty()} fallback={<p class="task-strip-hint">{t("queueEmpty")}</p>}>
+        <Show when={editing()}>
+          <form
+            class="task-edit"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void saveEdit();
+            }}
+          >
+            <label class="task-edit-label" for="task-edit-text">
+              {t("queueEditTitle")}
+            </label>
+            <textarea
+              id="task-edit-text"
+              class="task-edit-text"
+              rows={3}
+              value={draft()}
+              onInput={(event) => setDraft(event.currentTarget.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setEditingId(null);
+                if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+                  event.preventDefault();
+                  void saveEdit();
+                }
+              }}
+              ref={(element) => queueMicrotask(() => element.focus())}
+            />
+            <div class="task-edit-buttons">
+              <button type="button" class="task-strip-button" onClick={() => setEditingId(null)}>
+                {t("queueEditKeep")}
+              </button>
+              <button
+                type="submit"
+                class="task-strip-button task-strip-button-primary"
+                disabled={saving() || !draft().trim()}
+              >
+                {t("queueEditSave")}
+              </button>
+            </div>
+          </form>
+        </Show>
         <ol class="task-chips" classList={{ "task-chips-expanded": expanded() }}>
           <For each={running()}>
             {(delivery) => (
@@ -111,8 +200,40 @@ export function TaskQueueStrip(props: TaskQueueStripProps) {
             )}
           </For>
           <For each={queued()}>
-            {(delivery) => (
+            {(delivery, index) => (
               <TaskChip delivery={delivery} state="queued">
+                <Show when={props.onMove && queued().length > 1}>
+                  <button
+                    type="button"
+                    class="task-chip-move"
+                    disabled={index() === 0}
+                    onClick={() => props.onMove?.(delivery.id, "up")}
+                    aria-label={`${t("queueMoveUp")}: ${taskTitle(delivery)}`}
+                    title={t("queueMoveUp")}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    class="task-chip-move"
+                    disabled={index() === queued().length - 1}
+                    onClick={() => props.onMove?.(delivery.id, "down")}
+                    aria-label={`${t("queueMoveDown")}: ${taskTitle(delivery)}`}
+                    title={t("queueMoveDown")}
+                  >
+                    ↓
+                  </button>
+                </Show>
+                <Show when={props.onEdit && canEdit(delivery)}>
+                  <button
+                    type="button"
+                    onClick={() => startEdit(delivery)}
+                    aria-label={`${t("queueEdit")}: ${taskTitle(delivery)}`}
+                    title={t("queueEditHint")}
+                  >
+                    {t("queueEdit")}
+                  </button>
+                </Show>
                 <Show when={props.activeTurnId && props.onSteer}>
                   <button
                     type="button"

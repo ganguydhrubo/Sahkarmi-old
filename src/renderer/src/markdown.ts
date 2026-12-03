@@ -8,6 +8,8 @@ export type MarkdownBlock =
   | { type: "heading"; level: number; text: string }
   | { type: "paragraph"; text: string }
   | { type: "code"; language: string; code: string; closed: boolean }
+  /** A $$ … $$ formula (closed false while it is still streaming). */
+  | { type: "math"; tex: string; closed: boolean }
   | { type: "list"; list: MarkdownList }
   | {
       type: "table";
@@ -84,6 +86,37 @@ function parseLines(lines: string[]): MarkdownBlock[] {
     if (!line.trim()) {
       flush();
       index += 1;
+      continue;
+    }
+
+    // A formula on its own lines: $$ … $$ or \[ … \]. Prices like "$5" never start a line
+    // with "$$", so ordinary text is not affected.
+    const mathOpen = /^\s{0,3}(\$\$|\\\[)/.exec(line);
+    if (mathOpen) {
+      flush();
+      const close = mathOpen[1] === "$$" ? "$$" : "\\]";
+      const first = line.trim().slice(2);
+      const parts: string[] = [];
+      let closed = false;
+      if (first.trimEnd().endsWith(close)) {
+        parts.push(first.trimEnd().slice(0, -2));
+        closed = true;
+        index += 1;
+      } else {
+        if (first.trim()) parts.push(first);
+        index += 1;
+        while (index < lines.length) {
+          const current = lines[index] ?? "";
+          index += 1;
+          if (current.trimEnd().endsWith(close)) {
+            parts.push(current.trimEnd().slice(0, -2));
+            closed = true;
+            break;
+          }
+          parts.push(current);
+        }
+      }
+      blocks.push({ type: "math", tex: parts.join("\n").trim(), closed });
       continue;
     }
 

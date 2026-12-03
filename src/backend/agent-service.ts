@@ -173,6 +173,7 @@ import {
   desktopPromptLines,
   SAHKARMI_DESKTOP_NAMESPACE,
 } from "./desktop/desktop-tools";
+import { LIST_DEVICES_ALL_HELP, LIST_DEVICES_DESCRIPTION } from "./devices";
 import type { GeminiAccountSource } from "./gemini-accounts";
 import { GeminiRotation, IdleWatch, pickPrewarmBots } from "./gemini-runtime";
 import { HiddenMessageStore } from "./hidden-messages";
@@ -194,10 +195,11 @@ import {
   SEARCH_MEMORY_DESCRIPTION,
   SEARCH_PAST_CHATS_DESCRIPTION,
 } from "./learning-tools";
+import type { LoginVault } from "./login-vault";
 import type { DeliveryContext, MailboxStore } from "./mailbox-store";
 import { codexMcpConfig, type McpServerStore } from "./mcp-servers";
 import { memoryContextLines, SentMemories } from "./memory/memory-context";
-import { HEAVY_RUNTIME_MB, hasRoomFor, readMemory } from "./memory-pressure";
+import { HEAVY_RUNTIME_MB, hasRoomFor, idleCloseMs, readMemory } from "./memory-pressure";
 import { ModelRefreshLoop, mergeProviderCatalog } from "./model-catalog";
 import {
   classifyAcpTool,
@@ -509,6 +511,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #refusedDuringTakeover = new Set<string>();
   /** Password/OTP cards waiting in the chat, with the page field each one fills. */
   readonly #secureInputs = new Map<string, PendingSecureInput>();
+  /** Saved logins: offered on a secure-input card for the same site. */
+  #vault: Pick<LoginVault, "matches" | "valueFor"> | null = null;
+  #deviceReader: (() => ((includeAll: boolean) => Promise<string>) | null) | null = null;
+  #ownAiEnv: (() => Record<string, string>) | null = null;
   readonly #computerUsePrerequisites: (() => ComputerUsePrerequisites) | null;
   readonly #requestTimeoutMs: number;
   readonly #snapshots = new Map<string, ConversationSnapshot>();
@@ -520,6 +526,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #transientRetries = new Map<string, number>();
   /** Messages already sent again after an MCP server was left out (one resend each). */
   readonly #mcpSkipResent = new Set<string>();
+  /** Messages already sent again in a fresh chat after the chat grew too long (once each). */
+  readonly #longChatRescued = new Set<string>();
   /** Coworkers whose queue waits while a re-send is being prepared (model switch, backoff). */
   readonly #heldDrains = new Set<string>();
   /** Coworkers with a queued message waiting for a free turn slot (the concurrent-turn cap). */
@@ -767,6 +775,38 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   }
 
   /** Local usage ledger fed by provider notifications (see UsageService). */
+  /** The owner's own AIs, read each time OpenCode starts. */
+  setOwnAiEnvironment(read: () => Record<string, string>): void {
+    this.#ownAiEnv = read;
+  }
+
+  /** Own AIs changed: OpenCode starts again with them (only if it was running). */
+  async reloadOwnAi(): Promise<void> {
+    if (!this.#clients.has("opencode") && !this.#providerStarts.has("opencode")) return;
+    // Never under a coworker in the middle of its work: wait (up to 10 minutes) for a quiet moment.
+    this.#ownAiReload ??= (async () => {
+      for (let i = 0; i < 300 && this.#providerBusy("opencode") && !this.#stopping; i += 1) {
+        await new Promise<void>((resolve) => {
+          setTimeout(resolve, 2_000).unref?.();
+        });
+      }
+    })().finally(() => {
+      this.#ownAiReload = null;
+    });
+    await this.#ownAiReload;
+    if (this.#stopping || this.#providerBusy("opencode")) return;
+    await this.#restartProvider("opencode");
+  }
+
+  setLoginVault(vault: Pick<LoginVault, "matches" | "valueFor">): void {
+    this.#vault = vault;
+  }
+
+  /** Devices: the read-only summary behind sahkarmi.list_devices; null while switched off. */
+  setDeviceReader(reader: (() => ((includeAll: boolean) => Promise<string>) | null) | null): void {
+    this.#deviceReader = reader;
+  }
+
   setUsageService(usage: UsageService): void {
     this.#usage = usage;
   }
@@ -1110,6 +1150,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     }
     if (!this.#stopping) await this.#refreshModelCatalog();
   }
+
+  #ownAiReload: Promise<void> | null = null;
 
   #providerBusy(provider: AgentProvider): boolean {
     return (
@@ -2038,7 +2080,34 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   }
 
   listSecureInputs(): SecureInputRequest[] {
-    return [...this.#secureInputs.values()].map((pending) => ({ ...pending.request }));
+    return [...this.#secureInputs.values()].map((pending) => {
+      const request = { ...pending.request };
+      const fillable = request.kind === "password" || request.kind === "username";
+      const matches = fillable ? (this.#vault?.matches(request.origin) ?? []) : [];
+      if (matches.length > 0) request.vaultMatches = matches;
+      return request;
+    });
+  }
+
+  /**
+   * Types a saved login's ID or password (whichever the field asks for) into the page. The owner
+   * clicked it on the card; the value goes from the vault to the page and nowhere else.
+   */
+  async fillSecureInputFromVault(id: string, loginId: string): Promise<SecureInputRequest[]> {
+    const pending = this.#secureInputs.get(id);
+    if (!pending) throw new Error("This request is no longer open.");
+    const kind = pending.request.kind;
+    if (kind !== "password" && kind !== "username") {
+      throw new Error("Only a login ID or password can come from the vault.");
+    }
+    // A saved password goes only where the browser itself checks the field is a password box
+    // on the same site. A browser without that check (My Chrome) never gets it.
+    if (kind === "password" && !this.#browser.fillSecureField) {
+      throw new Error("Saved passwords are not filled in your own Chrome. Type it there yourself.");
+    }
+    const value = await this.#vault?.valueFor(loginId, pending.request.origin, kind);
+    if (!value) throw new Error("That saved login is not for this site, or cannot be opened here.");
+    return this.#fillSecureInput(id, value, "vault");
   }
 
   /**
@@ -2046,6 +2115,14 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
    * is never stored, logged or sent to the coworker; it only learns that the field was filled.
    */
   async submitSecureInput(id: string, value: string): Promise<SecureInputRequest[]> {
+    return this.#fillSecureInput(id, value, "typed");
+  }
+
+  async #fillSecureInput(
+    id: string,
+    value: string,
+    from: "typed" | "vault",
+  ): Promise<SecureInputRequest[]> {
     const pending = this.#secureInputs.get(id);
     if (!pending) throw new Error("This request is no longer open.");
     if (!value) throw new Error("Type a value first.");
@@ -2085,7 +2162,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     await this.#notifyBot(
       request.botId,
       [
-        `[Secure input entered] The owner typed the ${secureInputNoun(request.kind)} into the field you asked for on ${request.origin}${pending.submit ? " and pressed Enter" : ""}.`,
+        `[Secure input entered] The owner ${from === "vault" ? "filled in their saved" : "typed the"} ${secureInputNoun(request.kind)} into the field you asked for on ${request.origin}${pending.submit ? " and pressed Enter" : ""}.`,
         "The value was not shared with you. Take a fresh snapshot of the page and continue.",
       ].join("\n"),
     );
@@ -2126,6 +2203,11 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     this.#emitTakeover();
     void this.#browser.activate(request.tabId).catch(() => undefined);
     return this.listSecureInputs();
+  }
+
+  /** A login was saved or removed: open cards show the right "Fill from vault" choices. */
+  refreshSecureInputs(): void {
+    if (this.#secureInputs.size > 0) this.#emitSecureInputs();
   }
 
   #emitSecureInputs(): void {
@@ -2347,7 +2429,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   async #rememberBeforeSwitch(
     bot: BotSummary,
     to: AgentProvider,
-    reason: "owner" | "limit",
+    reason: "owner" | "limit" | "too-long",
   ): Promise<void> {
     try {
       const from = providerForBot(bot);
@@ -2824,6 +2906,22 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     await this.#mailbox.setPaused(botId, false);
     this.#emitQueue(botId);
     this.#scheduleDrain(botId);
+  }
+
+  /** Changes the words of a queued message before it starts. */
+  async editQueuedMessage(botId: string, deliveryId: string, text: string): Promise<void> {
+    await this.#mailbox.editQueued(botId, deliveryId, text);
+    this.#emitQueue(botId);
+  }
+
+  /** Moves a queued message one place up or down in the coworker's queue. */
+  async moveQueuedMessage(
+    botId: string,
+    deliveryId: string,
+    direction: "up" | "down",
+  ): Promise<void> {
+    await this.#mailbox.moveQueued(botId, deliveryId, direction);
+    this.#emitQueue(botId);
   }
 
   async setQueuePaused(botId: string, paused: boolean): Promise<void> {
@@ -3618,7 +3716,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         onIdle: () => this.#sleepProvider(provider),
         delayMs: () =>
           this.#store.list().some((bot) => providerForBot(bot) === provider)
-            ? AgentService.PROVIDER_IDLE_MS
+            ? idleCloseMs(AgentService.PROVIDER_IDLE_MS)
             : AgentService.UNUSED_PROVIDER_IDLE_MS,
       });
       this.#quietWatches.set(provider, watch);
@@ -3768,7 +3866,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     } else {
       const opencode = await resolveOpenCodeCli();
       cli = opencode;
-      client = createOpenCodeClient(opencode, transcripts);
+      client = createOpenCodeClient(opencode, transcripts, this.#ownAiEnv?.() ?? {});
     }
     this.#bindClient(client);
     client.start();
@@ -5239,6 +5337,15 @@ ${carryOver}`
     const senderBotId = this.#threadToBot.get(params.threadId);
     if (!senderBotId) throw new Error("The sending Sahkarmi agent is unknown.");
 
+    if (params.tool === "list_devices") {
+      const read = this.#deviceReader?.();
+      const args = isRecord(params.arguments) ? params.arguments : {};
+      const text = read
+        ? await read(args.includeAll === true)
+        : "Devices is switched off. The owner can switch it on in Settings → Features.";
+      return { success: true, contentItems: [{ type: "inputText", text }] };
+    }
+
     if (params.tool === "list_agents") {
       const senderBot = this.#store.list().find((bot) => bot.id === senderBotId);
       const ceo = this.#ceoOf(senderBot);
@@ -5814,6 +5921,13 @@ ${carryOver}`
       }
       const client = this.#clients.get("claude");
       if (client instanceof ClaudeAgentClient) client.closeIdleRuntimesNow();
+      // The other AI programs that nobody is using go too; each starts again when next needed.
+      for (const [provider, watch] of this.#quietWatches) {
+        if (watch.armed && !this.#providerBusy(provider) && this.#clients.size > 1) {
+          watch.cancel();
+          void this.#sleepProvider(provider);
+        }
+      }
       if (level === "warn" && previous === "over") return;
       const settings = this.#engineSettings();
       const used = monitor.usedMb ?? 0;
@@ -6898,6 +7012,8 @@ ${carryOver}`
         if (!(await this.#moveToBackup(botId, delivery, "usage limit"))) {
           await this.#fallBackToOtherFreeProvider(botId, delivery);
         }
+      } else if (isChatTooLongError(reason)) {
+        await this.#rescueLongChat(botId, delivery);
       } else if (isQuotaError(reason)) {
         await this.#recoverFromLimit(botId, delivery, reason);
       } else if (reason.includes(MCP_SERVER_SKIPPED_HINT)) {
@@ -6908,7 +7024,13 @@ ${carryOver}`
           this.#mcpSkipResent.add(nextId);
         }
       } else if (isTransientError(reason)) {
-        await this.#retryTransient(botId, turnId, delivery);
+        // Two short retries first; an AI still busy after them hands this one message to the
+        // backup AI (or the free model) instead of leaving the job stuck.
+        if (!(await this.#retryTransient(botId, turnId, delivery))) {
+          await this.#coverWhileUnavailable(botId, turnId, delivery, "busy");
+        }
+      } else if (isModelGoneError(reason)) {
+        await this.#coverWhileUnavailable(botId, turnId, delivery, "model-gone");
       }
     }
     this.#lastTurnError.delete(botId);
@@ -7145,6 +7267,57 @@ ${carryOver}`
     this.#leanChats.add(botId);
     this.emit("log", `repeated job of ${botId} starts in a clean chat (was ${oldThreadId})`);
     this.#emit({ type: "bots-changed", bots: this.#store.list() });
+    return true;
+  }
+
+  /**
+   * The AI refused the message because the chat had grown too long for it (too much text or too
+   * many pictures). The coworker gets a fresh chat on the same AI with the hand-over note (goal,
+   * plan, steps, files, latest messages), the owner keeps seeing the whole earlier chat, and the
+   * same message goes again once. A second failure is a real one and is shown as it is.
+   */
+  async #rescueLongChat(botId: string, delivery: DeliveryContext): Promise<boolean> {
+    if (!this.#canResend(delivery) || this.#longChatRescued.has(delivery.delivery.id)) {
+      return false;
+    }
+    const bot = this.#store.list().find((candidate) => candidate.id === botId);
+    if (!bot?.threadId || this.#snapshots.get(botId)?.activeTurnId) return false;
+    const provider = providerForBot(bot);
+    const oldThreadId = bot.threadId;
+    const live = this.#snapshots.get(botId);
+    // The hand-over note and the earlier chat on screen come from what the owner sees now.
+    await this.#rememberBeforeSwitch(bot, provider, "too-long");
+    if (live?.messages.length) await this.#aiSwitch.remember(botId, oldThreadId, live.messages);
+    await this.#store.clearThread(botId);
+    this.#threadToBot.delete(oldThreadId);
+    this.#loadedThreads.delete(oldThreadId);
+    this.#freshReads.delete(botId);
+    this.#sentMemories.forget(oldThreadId);
+    this.#contextBudgets.delete(oldThreadId);
+    this.#snapshots.set(botId, {
+      botId,
+      threadId: null,
+      activeTurnId: null,
+      revision: (live?.revision ?? 0) + 1,
+      messages: [],
+    });
+    this.emit(
+      "log",
+      `chat of ${botId} was too long; fresh chat on ${provider} (was ${oldThreadId})`,
+    );
+    this.#emit({ type: "bots-changed", bots: this.#store.list() });
+    try {
+      const nextId = await this.#resend(botId, delivery);
+      this.#longChatRescued.add(nextId);
+    } catch {
+      return false;
+    }
+    this.#emit({
+      type: "notice",
+      botId,
+      code: "chat_renewed",
+      message: `This chat had grown too long for ${friendlyAiName(provider)} to read, so ${bot.name} carries on in a fresh chat with a note of the work so far. The earlier messages stay here.`,
+    });
     return true;
   }
 
@@ -7852,7 +8025,7 @@ ${carryOver}`
         message.turnId === turnId && (message.itemType === "toolCall" || Boolean(message.tool)),
     );
     if (usedTools) return false;
-    const delayMs = TRANSIENT_RETRY_DELAYS_MS[attempts] ?? 8_000;
+    const delayMs = transientRetryDelaysMs[attempts] ?? 8_000;
     this.#emitError(
       "transient_retry",
       `The AI service had a brief problem, so this message is being sent again in ${Math.round(delayMs / 1000)} s (try ${attempts + 1} of ${MAX_TRANSIENT_RETRIES}).`,
@@ -7861,6 +8034,53 @@ ${carryOver}`
     const nextId = await this.#resend(botId, delivery, { delayMs });
     this.#transientRetries.set(nextId, attempts + 1);
     return true;
+  }
+
+  /**
+   * The coworker's AI is still busy after the short retries, or says its model is gone: this one
+   * message goes to the next ready AI in the owner's backup order, else to the free model. The
+   * coworker's own AI is not marked as limited and the next message goes back to it, so a short
+   * outage never moves anyone for long. Never after the turn used a tool: running those steps
+   * again on another AI could do them twice.
+   */
+  async #coverWhileUnavailable(
+    botId: string,
+    turnId: string,
+    delivery: DeliveryContext,
+    why: "busy" | "model-gone",
+  ): Promise<boolean> {
+    if (!this.#canResend(delivery)) return false;
+    const bot = this.#store.list().find((candidate) => candidate.id === botId);
+    if (!bot) return false;
+    const usedTools = this.#snapshots
+      .get(botId)
+      ?.messages.some(
+        (message) =>
+          message.turnId === turnId && (message.itemType === "toolCall" || Boolean(message.tool)),
+      );
+    if (usedTools) return false;
+    const from = providerForBot(bot);
+    const fromName = friendlyAiName(from);
+    const what =
+      why === "busy"
+        ? `${sentenceStart(fromName)} is busy right now`
+        : `${sentenceStart(fromName)} says this coworker's model is no longer available`;
+    const target = this.#backupFor(from);
+    const covered = target
+      ? await this.#fallBackTo(
+          botId,
+          delivery,
+          DEFAULT_MODEL_FOR_PROVIDER[target],
+          (name) =>
+            `${what}, so ${name} is answering this message on ${friendlyAiName(target)}. Your next message goes back to ${fromName}.`,
+        )
+      : await this.#fallBackToFreeModel(
+          botId,
+          delivery,
+          why === "busy" ? "is busy right now" : "says this model is no longer available",
+        );
+    if (covered) this.emit("log", `${botId}: ${from} ${why}; one message covered`);
+    return covered;
   }
 
   /**
@@ -8346,6 +8566,16 @@ const SAHKARMI_DYNAMIC_TOOLS = {
       name: "list_agents",
       description: "List Sahkarmi agents that can receive local messages.",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    },
+    {
+      type: "function",
+      name: "list_devices",
+      description: LIST_DEVICES_DESCRIPTION,
+      inputSchema: {
+        type: "object",
+        properties: { includeAll: { type: "boolean", description: LIST_DEVICES_ALL_HELP } },
+        additionalProperties: false,
+      },
     },
     {
       type: "function",
@@ -9199,7 +9429,35 @@ const WATCHDOG_TICK_MS = 60_000;
 
 /** At most this many brief-fault retries per message, after these waits. */
 const MAX_TRANSIENT_RETRIES = 2;
-const TRANSIENT_RETRY_DELAYS_MS = [2_000, 8_000] as const;
+const TRANSIENT_RETRY_DELAYS_MS: readonly number[] = [2_000, 8_000];
+let transientRetryDelaysMs: readonly number[] = TRANSIENT_RETRY_DELAYS_MS;
+
+/** Tests only: shorter waits between brief-fault retries. No argument restores the real ones. */
+export function setTransientRetryDelaysForTests(delays?: readonly number[]): void {
+  transientRetryDelaysMs = delays ?? TRANSIENT_RETRY_DELAYS_MS;
+}
+
+/**
+ * The AI says the chosen model is gone or unknown (removed, renamed, retired), so a backup can
+ * still answer. Needs a model word next to a "gone" word, so an ordinary 404 page never counts.
+ */
+export function isModelGoneError(reason: string): boolean {
+  if (isQuotaError(reason) || isTransientError(reason)) return false;
+  return /\bmodel_not_found\b|\b(?:model|engine)\b[^\n]{0,80}?\b(?:not found|does not exist|doesn't exist|is not available|no longer (?:available|supported)|has been (?:deprecated|removed|retired|shut down)|is deprecated|was removed)\b|\b(?:unknown|invalid|unsupported) model\b|\b(?:HTTP|status(?: code)?|error|code)\b[\s:=#(]*410\b/i.test(
+    reason,
+  );
+}
+
+/**
+ * The chat has grown past what the AI can read in one go (too many words, too many or too big
+ * pictures). A token-per-minute rate limit ("Request too large … per min") is a limit, not this.
+ */
+export function isChatTooLongError(reason: string): boolean {
+  if (/per min|\bTPM\b|rate.?limit|quota/i.test(reason)) return false;
+  return /prompt is too long|context_length_exceeded|context[ _-]?window[^\n.]{0,40}?(?:exceed|full)|exceeds? (?:the )?(?:model'?s? )?(?:maximum )?context|maximum context length|input length and [`']?max_tokens[`']? exceed|input (?:token count|tokens?)[^\n.]{0,60}?exceeds?|too many (?:images|tokens)|request_too_large|request too large|\b(?:HTTP|status(?: code)?|error|code)\b[\s:=#(]*413\b|payload too large|conversation (?:is )?too long/i.test(
+    reason,
+  );
+}
 
 /** Google's harness logs pages of startup chatter at ERROR level that mean nothing to the owner. */
 export function isNoisyDiagnostic(provider: AgentProvider, message: string): boolean {

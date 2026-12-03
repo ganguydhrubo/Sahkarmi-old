@@ -74,8 +74,8 @@
 
   <main class="wrap">
     <h1>Privacy policy</h1>
-    <p class="lead">Sahkarmi is a free, open-source desktop app for Windows. It keeps your coworkers, chats and files on your own computer. There is no Sahkarmi account, no Sahkarmi cloud and no analytics in the app; the only thing the app can tell the Sahkarmi Team is an anonymous daily "used today" count, and only if you say yes. This page explains exactly what is stored, what leaves your computer, and where it goes.</p>
-    <p><strong>Last updated: 25 November 2026.</strong> This policy covers the current Sahkarmi Windows app (version 0.26) and the website sahkarmi.site.</p>
+    <p class="lead">Sahkarmi is a free, open-source desktop app for Windows. It keeps your coworkers, chats and files on your own computer. There is no Sahkarmi account, no Sahkarmi cloud and no analytics in the app; the only thing the app can tell the Sahkarmi Team is an anonymous daily "used today" count and, from version 0.38.0, a few anonymous app health numbers, each only if you say yes. This page explains exactly what is stored, what leaves your computer, and where it goes.</p>
+    <p><strong>Last updated: 3 December 2026.</strong> This policy covers the current Sahkarmi Windows app (version 0.38) and the website sahkarmi.site.</p>
     <ul class="toc">
       <li><a href="#short">In short</a></li>
       <li><a href="#stored">Stored on your PC</a></li>
@@ -133,10 +133,13 @@
         <tr><td>Daily user count, only if you said yes</td><td>A Google Apps Script web app run by the Sahkarmi Team</td><td>See <a href="#daily-count">Daily user count</a>.</td></tr>
       </tbody>
     </table>
-    <p>Apart from the daily user count you can say yes to, nothing in this list goes to the Sahkarmi Team. The app sends no crash reports or analytics.</p>
+    <p>Apart from the daily user count you can say yes to, nothing in this list goes to the Sahkarmi Team. The app sends no crash reports and no analytics by itself. From version 0.38.0 you can also say yes to sharing anonymous <a href="#app-health">app health</a> numbers; they are counts only, never the content of a crash.</p>
 
     <h3 id="daily-count">Daily user count</h3>
     <p>From version 0.26.0 the app asks once, in the coworker list, whether it may help count how many people use Sahkarmi each day. If you say yes, once a day it sends one small message with: a random number made for this copy of the app (not linked to you, your PC or any account), the app version, how it was installed (installer, Microsoft Store or Scoop), whether this is its first day, and your time zone (to estimate the country). Your name, chats, files, coworkers, accounts and IP-derived data are never included. The message goes to the same Google Apps Script web app that counts download clicks; it counts each copy once per day, keeps only a short scrambled form of the random number for 31 days (so that the people using Sahkarmi in a week or a month are counted once each), and emails the Sahkarmi Team the totals. If you say no, nothing is sent. You can change your answer any time in Settings, About; deleting <code>%APPDATA%\Sahkarmi\usage-count.json</code> makes the app ask again with a new random number.</p>
+
+    <h3 id="app-health">App health (from version 0.38.0)</h3>
+    <p>This is a second, separate question, asked only after you said yes to the daily user count. It is off until you say yes. If you say yes, the once-a-day message also carries these numbers, and nothing else: your Windows version, the app language, how much memory this PC has as a range (for example "16 GB"), how long the app took to open, how many times it was opened, how many times a part of the app crashed (a number for each kind: window, graphics, helper, update), which of the app's own screens were opened and how many times (for example "Settings: 2"), and the version you updated from. The app can only store a number or a word from a fixed list here; it has no way to put in a chat, file, prompt, name, email, phone number, password, key, device name or serial number, website address, or location. Your IP address is not stored. The Sahkarmi Team uses these numbers only to find crashes, slow starts and screens nobody uses. You can turn it off any time in Settings, About; turning it off deletes what was counted so far on your PC, and deleting <code>%APPDATA%\Sahkarmi\usage-signals.json</code> does the same. If the daily user count is off, app health is never sent.</p>
 
     <h2 id="providers">AI providers</h2>
     <p>Each coworker uses one AI provider: OpenCode's free models (built in), Claude, ChatGPT (Codex), Google Antigravity or Gemini, or another agent you connect. When a coworker thinks, the text and files it needs are sent to that provider. The provider handles them under its own terms and privacy policy, and with your own account where you signed in. Sahkarmi does not control what the provider stores or how long it keeps it. Read the provider's policy before you give a coworker private or customer data.</p>

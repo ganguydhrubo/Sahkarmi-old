@@ -1,11 +1,16 @@
 import { createSignal, For, type JSX, Show } from "solid-js";
 import { type MessageKey, t } from "../i18n";
-import { chooseUsageCount, usageCountChoice } from "../usage-count";
+import {
+  chooseUsageCount,
+  chooseUsageSignals,
+  usageCountChoice,
+  usageSignalsChoice,
+} from "../usage-count";
 import { LogoMark } from "./Logo";
 import { OpenSourceCredits } from "./OpenSourceCredits";
 
 const FOUNDER_LINKEDIN = "https://www.linkedin.com/in/dhrubojyoti-gangopadhyay";
-const FOUNDER_TELEGRAM = "https://t.me/dhruboG";
+const FOUNDER_TELEGRAM = "https://t.me/druboG";
 const FOUNDER_EMAIL = "gangulydhrubo@gmail.com";
 
 interface LinkItem {
@@ -89,7 +94,7 @@ const CONTACT: LinkItem[] = [
     id: "telegram",
     href: FOUNDER_TELEGRAM,
     label: "Telegram",
-    detail: "@dhruboG",
+    detail: "@druboG",
     icon: TelegramIcon,
   },
   {
@@ -140,6 +145,7 @@ const label = (item: LinkItem) =>
 /** The anonymous daily user number; hidden in copies that never count. */
 function UsageCountSwitch() {
   const [failed, setFailed] = createSignal(false);
+  const [healthFailed, setHealthFailed] = createSignal(false);
   return (
     <Show when={usageCountChoice() !== null}>
       <label class="about-usage">
@@ -166,6 +172,34 @@ function UsageCountSwitch() {
           </Show>
         </span>
       </label>
+      <Show when={usageSignalsChoice() !== null}>
+        <label class="about-usage">
+          <input
+            type="checkbox"
+            checked={usageSignalsChoice() === "on"}
+            // App health only ever goes out with the daily count.
+            disabled={usageCountChoice() !== "on"}
+            onChange={(event) => {
+              const input = event.currentTarget;
+              const next = input.checked;
+              setHealthFailed(false);
+              chooseUsageSignals(next).catch(() => {
+                input.checked = !next;
+                setHealthFailed(true);
+              });
+            }}
+          />
+          <span>
+            <strong>{t("signalsLabel")}</strong>
+            <span class="settings-meta">{t("signalsHelp")}</span>
+            <Show when={healthFailed()}>
+              <span class="settings-meta" role="alert">
+                {t("usageCountSaveFailed")}
+              </span>
+            </Show>
+          </span>
+        </label>
+      </Show>
     </Show>
   );
 }
@@ -244,7 +278,8 @@ export function AboutCard(props: { version: string | null }) {
                 <span class="about-chip-logo">{item.icon()}</span>
                 <span class="about-chip-text">
                   <strong>{label(item)}</strong>
-                  <span>{item.detail}</span>
+                  {/* Names, @handles and emails always read left to right, also in Arabic. */}
+                  <span dir="ltr">{item.detail}</span>
                 </span>
               </button>
             )}
@@ -279,10 +314,6 @@ export function AboutCard(props: { version: string | null }) {
               🌍
             </span>
             <strong>{t("aboutWorldTitle")}</strong>
-            <span class="about-world-made">
-              <span class="about-world-dot" aria-hidden="true" />
-              Made in India
-            </span>
           </div>
           <div class="about-world-track">
             <ul class="about-world-row">

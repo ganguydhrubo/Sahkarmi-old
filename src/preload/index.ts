@@ -80,9 +80,38 @@ const sahkarmiApi: SahkarmiDesktopApi = {
     ipcRenderer.invoke(IPC_CHANNELS.requestMacPermission, permission),
   openExternal: (destination) => ipcRenderer.invoke(IPC_CHANNELS.openExternal, destination),
   openUrl: (url) => ipcRenderer.invoke(IPC_CHANNELS.openUrl, url),
+  vault: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.vaultList),
+    save: (input) => ipcRenderer.invoke(IPC_CHANNELS.vaultSave, input),
+    remove: (id) => ipcRenderer.invoke(IPC_CHANNELS.vaultRemove, id),
+    importCsv: (text) => ipcRenderer.invoke(IPC_CHANNELS.vaultImport, text),
+  },
+  ownAi: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.ownAiList),
+    save: (input) => ipcRenderer.invoke(IPC_CHANNELS.ownAiSave, input),
+    remove: (id) => ipcRenderer.invoke(IPC_CHANNELS.ownAiRemove, id),
+    findModels: (input) => ipcRenderer.invoke(IPC_CHANNELS.ownAiFindModels, input),
+    detect: () => ipcRenderer.invoke(IPC_CHANNELS.ownAiDetect),
+  },
+  devices: {
+    state: () => ipcRenderer.invoke(IPC_CHANNELS.devicesState),
+    refresh: () => ipcRenderer.invoke(IPC_CHANNELS.devicesRefresh),
+  },
+  browserProfiles: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.browserProfilesList),
+    save: (input) => ipcRenderer.invoke(IPC_CHANNELS.browserProfilesSave, input),
+    remove: (id) => ipcRenderer.invoke(IPC_CHANNELS.browserProfilesRemove, id),
+    assign: (botId, profileId) =>
+      ipcRenderer.invoke(IPC_CHANNELS.browserProfilesAssign, { botId, profileId }),
+  },
   usageCount: {
     get: () => ipcRenderer.invoke(IPC_CHANNELS.usageCountGet),
     set: (enabled) => ipcRenderer.invoke(IPC_CHANNELS.usageCountSet, enabled),
+  },
+  usageSignals: {
+    get: () => ipcRenderer.invoke(IPC_CHANNELS.usageSignalsGet),
+    set: (enabled) => ipcRenderer.invoke(IPC_CHANNELS.usageSignalsSet, enabled),
+    note: (kind, value) => ipcRenderer.invoke(IPC_CHANNELS.usageSignalsNote, kind, value),
   },
   agent: {
     getStatus: () => ipcRenderer.invoke(IPC_CHANNELS.agentGetStatus),
@@ -119,6 +148,8 @@ const sahkarmiApi: SahkarmiDesktopApi = {
     cancelQueuedMessage: (input) =>
       ipcRenderer.invoke(IPC_CHANNELS.agentCancelQueuedMessage, input),
     sendQueuedNow: (input) => ipcRenderer.invoke(IPC_CHANNELS.agentSendQueuedNow, input),
+    editQueuedMessage: (input) => ipcRenderer.invoke(IPC_CHANNELS.agentEditQueuedMessage, input),
+    moveQueuedMessage: (input) => ipcRenderer.invoke(IPC_CHANNELS.agentMoveQueuedMessage, input),
     rerunInterrupted: (input) => ipcRenderer.invoke(IPC_CHANNELS.agentRerunInterrupted, input),
     dismissInterrupted: (input) => ipcRenderer.invoke(IPC_CHANNELS.agentDismissInterrupted, input),
     setQueuePaused: (input) => ipcRenderer.invoke(IPC_CHANNELS.agentSetQueuePaused, input),
@@ -152,6 +183,8 @@ const sahkarmiApi: SahkarmiDesktopApi = {
     submitSecureInput: (input) => ipcRenderer.invoke(IPC_CHANNELS.secureInputSubmit, input),
     dismissSecureInput: (id) => ipcRenderer.invoke(IPC_CHANNELS.secureInputDismiss, id),
     takeOverSecureInput: (id) => ipcRenderer.invoke(IPC_CHANNELS.secureInputTakeOver, id),
+    fillSecureInputFromVault: (input) =>
+      ipcRenderer.invoke(IPC_CHANNELS.secureInputFillFromVault, input),
   },
   team: {
     listWorkspaces: () => ipcRenderer.invoke(IPC_CHANNELS.teamListWorkspaces),
@@ -242,6 +275,10 @@ const sahkarmiApi: SahkarmiDesktopApi = {
       ipcRenderer.invoke(IPC_CHANNELS.routinesRerunFrom, { runId, stepId }),
     design: (input) => ipcRenderer.invoke(IPC_CHANNELS.routinesDesign, input),
     pickFolder: () => ipcRenderer.invoke(IPC_CHANNELS.routinesPickFolder),
+    versions: (routineId) => ipcRenderer.invoke(IPC_CHANNELS.routinesVersions, routineId),
+    restoreVersion: (input) => ipcRenderer.invoke(IPC_CHANNELS.routinesRestoreVersion, input),
+    webhook: (routineId) => ipcRenderer.invoke(IPC_CHANNELS.routinesWebhook, routineId),
+    newWebhookKey: (routineId) => ipcRenderer.invoke(IPC_CHANNELS.routinesNewWebhookKey, routineId),
   },
   files: {
     list: (directory) => ipcRenderer.invoke(IPC_CHANNELS.filesList, directory ?? ""),
@@ -307,6 +344,7 @@ const sahkarmiApi: SahkarmiDesktopApi = {
     exportData: () => ipcRenderer.invoke(IPC_CHANNELS.maintenanceExportData),
     exportDiagnostics: () => ipcRenderer.invoke(IPC_CHANNELS.maintenanceExportDiagnostics),
     storageUsage: () => ipcRenderer.invoke(IPC_CHANNELS.maintenanceStorageUsage),
+    diskFree: () => ipcRenderer.invoke(IPC_CHANNELS.maintenanceDiskFree),
     cleanStorage: (input) => ipcRenderer.invoke(IPC_CHANNELS.maintenanceStorageClean, input),
   },
   orchestrator: {
@@ -418,6 +456,13 @@ const sahkarmiApi: SahkarmiDesktopApi = {
     unpair: () => ipcRenderer.invoke(IPC_CHANNELS.telegramUnpair),
     setAllowPasswords: (allow: boolean) =>
       ipcRenderer.invoke(IPC_CHANNELS.telegramSetAllowPasswords, { allow }),
+  },
+  myChrome: {
+    status: () => ipcRenderer.invoke(IPC_CHANNELS.myChromeStatus),
+    setEnabled: (enabled: boolean) =>
+      ipcRenderer.invoke(IPC_CHANNELS.myChromeSetEnabled, { enabled }),
+    newCode: () => ipcRenderer.invoke(IPC_CHANNELS.myChromeNewCode),
+    openFolder: () => ipcRenderer.invoke(IPC_CHANNELS.myChromeOpenFolder),
   },
   host: {
     status: (options?: { refresh?: boolean }) =>

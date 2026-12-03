@@ -8,6 +8,7 @@ import type {
 import type { BotProfile } from "../data";
 import { type MessageKey, t } from "../i18n";
 import { AgentAvatar } from "./AgentAvatar";
+import { EmptyState } from "./EmptyState";
 
 const CATEGORY_LABELS: Record<ApprovalCategory, MessageKey> = {
   payment: "categoryPayment",
@@ -139,11 +140,17 @@ export function ApprovalsView(props: ApprovalsViewProps) {
         </Show>
       </header>
       <div class="center-view-body">
-        <AskLevel />
         <h2 class="center-view-subheading">{t("pending")}</h2>
         <Show
           when={pending().length > 0}
-          fallback={<p class="center-view-empty">{t("approvalsEmpty")}</p>}
+          fallback={
+            <EmptyState
+              lead={t("emptyApprovalsLead")}
+              promise={t("emptyApprovalsPromise")}
+              body={t("approvalsEmpty")}
+              compact={decided().length > 0}
+            />
+          }
         >
           <ul class="approval-list">
             <For each={pending()}>
@@ -158,6 +165,7 @@ export function ApprovalsView(props: ApprovalsViewProps) {
             </For>
           </ul>
         </Show>
+        <AskLevel />
         <Show when={decided().length > 0}>
           <h2 class="center-view-subheading">{t("history")}</h2>
           <ul class="approval-list approval-history">
@@ -202,6 +210,10 @@ export function ApprovalCard(props: {
   const [busy, setBusy] = createSignal(false);
   const [error, setError] = createSignal<string | null>(null);
   const pending = () => props.approval.status === "pending";
+  // A decided request is one line until the owner opens it: history is for looking back.
+  const [open, setOpen] = createSignal(false);
+  // In the chat the card is short too (what it wants and why), so it never covers the chat.
+  const full = () => (pending() && !props.inline) || open();
 
   async function decide(decision: "approved" | "rejected") {
     if (busy()) return;
@@ -264,9 +276,25 @@ export function ApprovalCard(props: {
           <span class="approval-amount">{props.approval.amount}</span>
         </Show>
       </h3>
-      <Show when={props.approval.details}>
+      <Show when={!pending() || props.inline}>
+        <button
+          type="button"
+          class="approval-toggle"
+          aria-expanded={open()}
+          onClick={() => setOpen(!open())}
+        >
+          {open() ? t("showLess") : t("marketDetails")}
+        </button>
+      </Show>
+      <Show when={(full() || (pending() && props.inline)) && props.approval.details}>
         <div class="approval-details">
-          <For each={detailLines(props.approval.details)}>
+          <For
+            each={
+              full()
+                ? detailLines(props.approval.details)
+                : detailLines(props.approval.details).slice(0, 2)
+            }
+          >
             {(line) => (
               <p>
                 <Show when={line.label}>
@@ -278,7 +306,7 @@ export function ApprovalCard(props: {
           </For>
         </div>
       </Show>
-      <Show when={provenanceText(props.approval.provenance)}>
+      <Show when={full() && provenanceText(props.approval.provenance)}>
         {(text) => (
           <p class="approval-provenance">
             <span>{t("provenanceLabel")}</span> {text()}
@@ -288,7 +316,7 @@ export function ApprovalCard(props: {
       <Show when={pending() && props.approval.routedToBotId}>
         <p class="approval-routed">{t("approvalRouted")}</p>
       </Show>
-      <Show when={props.approval.technical}>
+      <Show when={full() && props.approval.technical}>
         {(technical) => (
           <details class="approval-technical">
             <summary>{t("approvalTechnical")}</summary>
@@ -314,14 +342,16 @@ export function ApprovalCard(props: {
           </p>
         }
       >
-        <label class="approval-note">
-          <span class="sr-only">{t("addNote")}</span>
-          <input
-            value={note()}
-            placeholder={t("addNote")}
-            onInput={(event) => setNote(event.currentTarget.value)}
-          />
-        </label>
+        <Show when={full() || props.inline}>
+          <label class="approval-note">
+            <span class="sr-only">{t("addNote")}</span>
+            <input
+              value={note()}
+              placeholder={t("addNote")}
+              onInput={(event) => setNote(event.currentTarget.value)}
+            />
+          </label>
+        </Show>
         <div class="approval-actions">
           <button
             type="button"

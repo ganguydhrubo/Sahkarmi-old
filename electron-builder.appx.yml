@@ -45,6 +45,9 @@ extraResources:
     to: bin
   - from: resources/licenses
     to: licenses
+  # My Chrome: the Sahkarmi extension, loaded by the owner with Chrome's "Load unpacked".
+  - from: resources/chrome-extension
+    to: chrome-extension
   # Window and taskbar icon, set at runtime so the taskbar never falls back to a generic icon.
   - from: build/icon.ico
     to: icons/icon.ico
