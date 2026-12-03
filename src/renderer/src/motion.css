@@ -536,3 +536,83 @@
     opacity: 1;
   }
 }
+
+/* Support strip: a little taller, the reason first, then one clear button to support, then the
+   star as a quiet link. The heart beats once in a long while; nothing slides or flashes. */
+.support-ticker {
+  height: 34px;
+  flex: 0 0 34px;
+  font-size: 13px;
+}
+
+.support-ticker-run {
+  align-items: center;
+}
+
+.support-ticker-item:nth-child(3) {
+  order: -1;
+  margin-inline: 14px;
+  color: var(--text-primary);
+}
+
+.support-ticker-item:nth-child(1) {
+  margin-inline: 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b, #f0476a);
+  box-shadow: 0 1px 6px rgb(240 71 106 / 0.28);
+  padding: 4px 14px;
+  color: #fff;
+}
+
+.support-ticker-item:nth-child(1) .support-ticker-mark {
+  display: inline-block;
+  color: #fff;
+}
+
+.support-ticker-item:nth-child(1):hover,
+.support-ticker-item:nth-child(1):focus-visible {
+  color: #fff;
+  text-decoration: none;
+  filter: brightness(1.06);
+}
+
+.support-ticker-item:nth-child(2) {
+  margin-inline: 14px;
+}
+
+.support-ticker-close {
+  height: 34px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .support-ticker-item:nth-child(1) {
+    transition:
+      transform 160ms var(--motion-out),
+      box-shadow 160ms var(--motion-out);
+  }
+
+  .support-ticker-item:nth-child(1):hover {
+    box-shadow: 0 3px 12px rgb(240 71 106 / 0.38);
+    transform: translateY(-1px);
+  }
+
+  .support-ticker-item:nth-child(1) .support-ticker-mark {
+    animation: support-beat 14s ease-in-out 4s infinite;
+  }
+}
+
+@keyframes support-beat {
+  0%,
+  6%,
+  100% {
+    transform: scale(1);
+  }
+
+  2% {
+    transform: scale(1.35);
+  }
+
+  4% {
+    transform: scale(1.15);
+  }
+}

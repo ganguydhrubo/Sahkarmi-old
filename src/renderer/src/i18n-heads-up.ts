@@ -29,6 +29,10 @@ export const headsUpEn = {
   emptyApprovalsLead: "Nothing is waiting for you.",
   emptyApprovalsPromise: "Coworkers ask before anything risky.",
   startsWhen: "Starts when",
+  emptyMemoryLead: "Tell it once.",
+  emptyMemoryPromise: "Every coworker remembers.",
+  emptyKnowledgeLead: "Your own papers.",
+  emptyKnowledgePromise: "Answers with the page shown.",
 };
 
 export type HeadsUpDictionary = Record<keyof typeof headsUpEn, string>;
@@ -63,6 +67,10 @@ export const headsUpHi: HeadsUpDictionary = {
   emptyApprovalsLead: "आपके लिए कुछ रुका नहीं है।",
   emptyApprovalsPromise: "जोखिम वाले काम से पहले सहकर्मी पूछते हैं।",
   startsWhen: "कब शुरू होगा",
+  emptyMemoryLead: "एक बार बताइए।",
+  emptyMemoryPromise: "हर सहकर्मी याद रखता है।",
+  emptyKnowledgeLead: "आपके अपने काग़ज़।",
+  emptyKnowledgePromise: "जवाब के साथ पन्ना भी दिखता है।",
 };
 
 export const headsUpBn: HeadsUpDictionary = {
@@ -95,6 +103,10 @@ export const headsUpBn: HeadsUpDictionary = {
   emptyApprovalsLead: "আপনার জন্য কিছু আটকে নেই।",
   emptyApprovalsPromise: "ঝুঁকির কাজের আগে সহকর্মীরা জিজ্ঞেস করে।",
   startsWhen: "কখন শুরু হবে",
+  emptyMemoryLead: "একবার বলুন।",
+  emptyMemoryPromise: "সব সহকর্মী মনে রাখে।",
+  emptyKnowledgeLead: "আপনার নিজের কাগজপত্র।",
+  emptyKnowledgePromise: "উত্তরের সঙ্গে পাতাও দেখায়।",
 };
 
 /** The 14 world languages (merged into each world pack when it loads). */
@@ -129,6 +141,10 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyApprovalsLead: "لا شيء ينتظرك.",
     emptyApprovalsPromise: "الزملاء يسألون قبل أي شيء فيه مخاطرة.",
     startsWhen: "يبدأ عندما",
+    emptyMemoryLead: "قلها مرة واحدة.",
+    emptyMemoryPromise: "كل زميل يتذكرها.",
+    emptyKnowledgeLead: "مستنداتك أنت.",
+    emptyKnowledgePromise: "إجابات مع عرض الصفحة.",
   },
   de: {
     headsTitle: "Hinweis",
@@ -161,6 +177,10 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyApprovalsLead: "Nichts wartet auf Sie.",
     emptyApprovalsPromise: "Mitarbeiter fragen vor allem Riskanten.",
     startsWhen: "Startet, wenn",
+    emptyMemoryLead: "Einmal sagen.",
+    emptyMemoryPromise: "Jeder Kollege merkt es sich.",
+    emptyKnowledgeLead: "Ihre eigenen Unterlagen.",
+    emptyKnowledgePromise: "Antworten mit Seitenangabe.",
   },
   es: {
     headsTitle: "Aviso",
@@ -193,6 +213,10 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyApprovalsLead: "Nada le espera.",
     emptyApprovalsPromise: "Los compañeros preguntan antes de algo arriesgado.",
     startsWhen: "Empieza cuando",
+    emptyMemoryLead: "Dígalo una vez.",
+    emptyMemoryPromise: "Todos los compañeros lo recuerdan.",
+    emptyKnowledgeLead: "Sus propios documentos.",
+    emptyKnowledgePromise: "Respuestas con la página a la vista.",
   },
   fr: {
     headsTitle: "À noter",
@@ -225,6 +249,10 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyApprovalsLead: "Rien ne vous attend.",
     emptyApprovalsPromise: "Les collègues demandent avant toute action risquée.",
     startsWhen: "Démarre quand",
+    emptyMemoryLead: "Dites-le une fois.",
+    emptyMemoryPromise: "Chaque collègue s'en souvient.",
+    emptyKnowledgeLead: "Vos propres documents.",
+    emptyKnowledgePromise: "Des réponses avec la page indiquée.",
   },
   he: {
     headsTitle: "שימו לב",
@@ -256,6 +284,10 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyApprovalsLead: "שום דבר לא מחכה לכם.",
     emptyApprovalsPromise: "העמיתים שואלים לפני כל דבר מסוכן.",
     startsWhen: "מתחיל כאשר",
+    emptyMemoryLead: "אמרו פעם אחת.",
+    emptyMemoryPromise: "כל עמית זוכר.",
+    emptyKnowledgeLead: "המסמכים שלכם.",
+    emptyKnowledgePromise: "תשובות עם העמוד המדויק.",
   },
   it: {
     headsTitle: "Avviso",
@@ -288,6 +320,10 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyApprovalsLead: "Niente ti aspetta.",
     emptyApprovalsPromise: "I colleghi chiedono prima di ogni azione rischiosa.",
     startsWhen: "Parte quando",
+    emptyMemoryLead: "Ditelo una volta.",
+    emptyMemoryPromise: "Ogni collega lo ricorda.",
+    emptyKnowledgeLead: "I vostri documenti.",
+    emptyKnowledgePromise: "Risposte con la pagina indicata.",
   },
   ja: {
     headsTitle: "お知らせ",
@@ -319,6 +355,10 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyApprovalsLead: "お待たせしている確認はありません。",
     emptyApprovalsPromise: "危険な操作の前に、同僚が必ず確認します。",
     startsWhen: "開始のきっかけ",
+    emptyMemoryLead: "一度伝えるだけ。",
+    emptyMemoryPromise: "すべての同僚が覚えます。",
+    emptyKnowledgeLead: "あなた自身の書類。",
+    emptyKnowledgePromise: "ページを示して答えます。",
   },
   ko: {
     headsTitle: "알림",
@@ -350,6 +390,10 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyApprovalsLead: "기다리는 승인이 없습니다.",
     emptyApprovalsPromise: "위험한 일은 동료가 먼저 물어봅니다.",
     startsWhen: "시작 조건",
+    emptyMemoryLead: "한 번만 말하세요.",
+    emptyMemoryPromise: "모든 동료가 기억합니다.",
+    emptyKnowledgeLead: "내 문서.",
+    emptyKnowledgePromise: "쪽 번호와 함께 답합니다.",
   },
   nl: {
     headsTitle: "Let op",
@@ -381,6 +425,10 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyApprovalsLead: "Er wacht niets op u.",
     emptyApprovalsPromise: "Collega's vragen het eerst bij iets riskants.",
     startsWhen: "Start wanneer",
+    emptyMemoryLead: "Zeg het één keer.",
+    emptyMemoryPromise: "Elke collega onthoudt het.",
+    emptyKnowledgeLead: "Uw eigen documenten.",
+    emptyKnowledgePromise: "Antwoorden met de pagina erbij.",
   },
   pl: {
     headsTitle: "Uwaga",
@@ -412,6 +460,10 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyApprovalsLead: "Nic na Ciebie nie czeka.",
     emptyApprovalsPromise: "Współpracownicy pytają przed czymś ryzykownym.",
     startsWhen: "Zaczyna się, gdy",
+    emptyMemoryLead: "Powiedz raz.",
+    emptyMemoryPromise: "Każdy współpracownik pamięta.",
+    emptyKnowledgeLead: "Twoje własne dokumenty.",
+    emptyKnowledgePromise: "Odpowiedzi ze wskazaną stroną.",
   },
   pt: {
     headsTitle: "Atenção",
@@ -443,6 +495,10 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyApprovalsLead: "Nada está à sua espera.",
     emptyApprovalsPromise: "Os colegas perguntam antes de algo arriscado.",
     startsWhen: "Começa quando",
+    emptyMemoryLead: "Diga uma vez.",
+    emptyMemoryPromise: "Todos os colegas lembram.",
+    emptyKnowledgeLead: "Os seus próprios documentos.",
+    emptyKnowledgePromise: "Respostas com a página indicada.",
   },
   ru: {
     headsTitle: "Обратите внимание",
@@ -474,6 +530,10 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyApprovalsLead: "Вас ничего не ждёт.",
     emptyApprovalsPromise: "Коллеги спрашивают перед рискованным действием.",
     startsWhen: "Запускается, когда",
+    emptyMemoryLead: "Скажите один раз.",
+    emptyMemoryPromise: "Каждый коллега запомнит.",
+    emptyKnowledgeLead: "Ваши собственные документы.",
+    emptyKnowledgePromise: "Ответы с указанием страницы.",
   },
   tr: {
     headsTitle: "Dikkat",
@@ -505,6 +565,10 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyApprovalsLead: "Sizi bekleyen bir şey yok.",
     emptyApprovalsPromise: "Çalışma arkadaşları riskli işlerden önce sorar.",
     startsWhen: "Şu olduğunda başlar",
+    emptyMemoryLead: "Bir kez söyleyin.",
+    emptyMemoryPromise: "Her çalışma arkadaşı hatırlar.",
+    emptyKnowledgeLead: "Kendi belgeleriniz.",
+    emptyKnowledgePromise: "Sayfası gösterilen yanıtlar.",
   },
   zh: {
     headsTitle: "提醒",
@@ -536,5 +600,9 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyApprovalsLead: "没有等您处理的事。",
     emptyApprovalsPromise: "有风险的操作，同事会先问您。",
     startsWhen: "开始条件",
+    emptyMemoryLead: "只说一次。",
+    emptyMemoryPromise: "每位同事都会记住。",
+    emptyKnowledgeLead: "您自己的文件。",
+    emptyKnowledgePromise: "回答时标明页码。",
   },
 };

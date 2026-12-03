@@ -10,6 +10,7 @@ import type {
 import type { BotProfile } from "../data";
 import { type MessageKey, t } from "../i18n";
 import { speechLocale } from "../preferences";
+import { EmptyState } from "./EmptyState";
 import { Tip } from "./Tip";
 
 const STATUS_LABELS: Record<KnowledgeSourceStatus, MessageKey> = {
@@ -381,7 +382,20 @@ export function KnowledgeView(props: { workspaceId: string; bots: BotProfile[] }
 
         <Show
           when={workspaceBases().length > 0}
-          fallback={<p class="center-view-empty">{t("knowledgeEmpty")}</p>}
+          fallback={
+            <Show when={!creating()}>
+              <EmptyState
+                lead={t("emptyKnowledgeLead")}
+                promise={t("emptyKnowledgePromise")}
+                body={t("knowledgeEmpty")}
+                action={
+                  <button type="button" class="button-primary" onClick={() => setCreating(true)}>
+                    {t("knowledgeNew")}
+                  </button>
+                }
+              />
+            </Show>
+          }
         >
           <div class="knowledge-layout">
             <nav class="knowledge-list" aria-label={t("knowledgeTitle")}>

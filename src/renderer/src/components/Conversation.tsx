@@ -229,6 +229,15 @@ const BROWSER_PREVIEW_UNCHANGED_MS = 30_000;
 const BROWSER_BACKGROUND_PREVIEW_EVERY = 3;
 const BROWSER_FIRST_PREVIEWS = 6;
 const BROWSER_PANEL_DEFAULT = 380;
+/**
+ * The browser pane's first width follows the window: about a third of it, never under the old
+ * 380 and never over 640, so a page is not squeezed on a wide screen. A width the owner dragged
+ * to is kept as before.
+ */
+function browserPanelDefault(): number {
+  const wide = typeof window === "undefined" ? 0 : window.innerWidth;
+  return Math.min(640, Math.max(BROWSER_PANEL_DEFAULT, Math.round(wide * 0.36)));
+}
 const BROWSER_PANEL_MIN = 220;
 const BROWSER_PANEL_MAX = 1600;
 const CONVERSATION_PANEL_MIN = 96;
@@ -1539,7 +1548,7 @@ export function Conversation(props: ConversationProps) {
   const [browserPanelWidth, setBrowserPanelWidth] = createSignal(
     readPanelWidth(
       BROWSER_PANEL_STORAGE_KEY,
-      BROWSER_PANEL_DEFAULT,
+      browserPanelDefault(),
       BROWSER_PANEL_MIN,
       BROWSER_PANEL_MAX,
     ),
@@ -3908,7 +3917,7 @@ export function Conversation(props: ConversationProps) {
             controls="browser-side-panel"
             direction="right"
             value={browserPanelWidth()}
-            defaultValue={BROWSER_PANEL_DEFAULT}
+            defaultValue={browserPanelDefault()}
             min={BROWSER_PANEL_MIN}
             max={maxBrowserPanelWidth}
             onResize={setBrowserPanelWidth}
