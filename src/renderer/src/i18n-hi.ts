@@ -15,6 +15,7 @@ import { mcpHi } from "./i18n-mcp";
 import { memoryHi } from "./i18n-memory";
 import { myChromeHi } from "./i18n-my-chrome";
 import { onboardingHi } from "./i18n-onboarding";
+import { queueEditHi } from "./i18n-queue-edit";
 import { revampHi } from "./i18n-revamp";
 import { safetyHi } from "./i18n-safety";
 import { securityHi } from "./i18n-security";
@@ -325,4 +326,5 @@ export const hi: Dictionary = {
   ...onboardingHi,
   ...hostHi,
   ...myChromeHi,
+  ...queueEditHi,
 };

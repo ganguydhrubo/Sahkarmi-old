@@ -1002,6 +1002,70 @@ export class MailboxStore {
     await this.#persist();
   }
 
+  /**
+   * Changes the words of a message that has not started yet. A message sent to several coworkers
+   * can only be changed while none of them has started it, so they all get the same words.
+   */
+  async editQueued(botId: string, deliveryId: string, text: string): Promise<void> {
+    const delivery = this.#state.deliveries.find(
+      (candidate) => candidate.id === deliveryId && candidate.recipientBotId === botId,
+    );
+    if (!delivery) throw new Error("Queued message was not found.");
+    if (delivery.status !== "queued") throw new Error("This message has already started.");
+    const message = this.#requireMessage(delivery.messageId);
+    if (message.sender.kind !== "user" || message.origin === "system") {
+      throw new Error("Only your own messages can be changed.");
+    }
+    const started = this.#state.deliveries.some(
+      (candidate) =>
+        candidate.messageId === message.id &&
+        candidate.status !== "queued" &&
+        candidate.status !== "cancelled",
+    );
+    if (started) {
+      throw new Error(
+        "Another coworker has already started this message, so it can no longer be changed.",
+      );
+    }
+    const trimmed = text.trim();
+    if (trimmed.length > 100_000) throw new Error("Message is too long.");
+    if (!trimmed && message.attachments.length === 0) throw new Error("Message cannot be empty.");
+    if (trimmed === message.text) return;
+    message.text = trimmed;
+    await this.#persist();
+  }
+
+  /** Moves a queued message one place earlier or later among the coworker's queued messages. */
+  async moveQueued(botId: string, deliveryId: string, direction: "up" | "down"): Promise<void> {
+    const deliveries = this.#state.deliveries;
+    const index = deliveries.findIndex(
+      (candidate) => candidate.id === deliveryId && candidate.recipientBotId === botId,
+    );
+    const delivery = deliveries[index];
+    if (!delivery) throw new Error("Queued message was not found.");
+    if (delivery.status !== "queued") throw new Error("Only queued messages can be moved.");
+    const isNeighbour = (candidate: StoredDelivery) =>
+      candidate.recipientBotId === botId && candidate.status === "queued";
+    let other = -1;
+    if (direction === "up") {
+      for (let at = index - 1; at >= 0; at -= 1)
+        if (isNeighbour(deliveries[at])) {
+          other = at;
+          break;
+        }
+    } else {
+      for (let at = index + 1; at < deliveries.length; at += 1)
+        if (isNeighbour(deliveries[at])) {
+          other = at;
+          break;
+        }
+    }
+    if (other < 0) return;
+    deliveries[index] = deliveries[other];
+    deliveries[other] = delivery;
+    await this.#persist();
+  }
+
   async setPaused(botId: string, paused: boolean): Promise<void> {
     const current = new Set(this.#state.pausedBotIds);
     if (paused) current.add(botId);

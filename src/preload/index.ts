@@ -119,6 +119,8 @@ const sahkarmiApi: SahkarmiDesktopApi = {
     cancelQueuedMessage: (input) =>
       ipcRenderer.invoke(IPC_CHANNELS.agentCancelQueuedMessage, input),
     sendQueuedNow: (input) => ipcRenderer.invoke(IPC_CHANNELS.agentSendQueuedNow, input),
+    editQueuedMessage: (input) => ipcRenderer.invoke(IPC_CHANNELS.agentEditQueuedMessage, input),
+    moveQueuedMessage: (input) => ipcRenderer.invoke(IPC_CHANNELS.agentMoveQueuedMessage, input),
     rerunInterrupted: (input) => ipcRenderer.invoke(IPC_CHANNELS.agentRerunInterrupted, input),
     dismissInterrupted: (input) => ipcRenderer.invoke(IPC_CHANNELS.agentDismissInterrupted, input),
     setQueuePaused: (input) => ipcRenderer.invoke(IPC_CHANNELS.agentSetQueuePaused, input),

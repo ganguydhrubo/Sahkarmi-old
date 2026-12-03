@@ -2828,6 +2828,22 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     this.#scheduleDrain(botId);
   }
 
+  /** Changes the words of a queued message before it starts. */
+  async editQueuedMessage(botId: string, deliveryId: string, text: string): Promise<void> {
+    await this.#mailbox.editQueued(botId, deliveryId, text);
+    this.#emitQueue(botId);
+  }
+
+  /** Moves a queued message one place up or down in the coworker's queue. */
+  async moveQueuedMessage(
+    botId: string,
+    deliveryId: string,
+    direction: "up" | "down",
+  ): Promise<void> {
+    await this.#mailbox.moveQueued(botId, deliveryId, direction);
+    this.#emitQueue(botId);
+  }
+
   async setQueuePaused(botId: string, paused: boolean): Promise<void> {
     await this.#store.getOrCreate(botId);
     await this.#mailbox.setPaused(botId, paused);

@@ -13,6 +13,7 @@ import { mcpEn } from "./i18n-mcp";
 import { memoryEn } from "./i18n-memory";
 import { myChromeEn } from "./i18n-my-chrome";
 import { onboardingEn } from "./i18n-onboarding";
+import { queueEditEn } from "./i18n-queue-edit";
 import { revampEn } from "./i18n-revamp";
 import { safetyEn } from "./i18n-safety";
 import { securityEn } from "./i18n-security";
@@ -325,6 +326,7 @@ const en = {
   ...onboardingEn,
   ...hostEn,
   ...myChromeEn,
+  ...queueEditEn,
   ...revampEn,
 };
 

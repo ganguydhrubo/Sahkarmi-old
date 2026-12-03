@@ -1001,6 +1001,18 @@ function registerIpcHandlers(
     const parsed = parseCancelQueuedMessage(input);
     return service.sendQueuedNow(parsed.botId, parsed.deliveryId);
   });
+  handleTrusted(IPC_CHANNELS.agentEditQueuedMessage, (input: unknown) => {
+    const parsed = parseCancelQueuedMessage(input);
+    const text = isObject(input) && typeof input.text === "string" ? input.text : null;
+    if (text === null) throw new Error("Invalid queued message edit.");
+    return service.editQueuedMessage(parsed.botId, parsed.deliveryId, text);
+  });
+  handleTrusted(IPC_CHANNELS.agentMoveQueuedMessage, (input: unknown) => {
+    const parsed = parseCancelQueuedMessage(input);
+    const direction = isObject(input) ? input.direction : null;
+    if (direction !== "up" && direction !== "down") throw new Error("Invalid queued message move.");
+    return service.moveQueuedMessage(parsed.botId, parsed.deliveryId, direction);
+  });
   handleTrusted(IPC_CHANNELS.agentSetQueuePaused, (input: unknown) => {
     const parsed = parseSetQueuePaused(input);
     return service.setQueuePaused(parsed.botId, parsed.paused);

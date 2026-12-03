@@ -66,6 +66,8 @@ export const IPC_CHANNELS = {
   agentListQueue: "agent:list-queue",
   agentCancelQueuedMessage: "agent:cancel-queued-message",
   agentSendQueuedNow: "agent:send-queued-now",
+  agentEditQueuedMessage: "agent:edit-queued-message",
+  agentMoveQueuedMessage: "agent:move-queued-message",
   agentSetQueuePaused: "agent:set-queue-paused",
   agentInterrupt: "agent:interrupt",
   agentRespondToPrompt: "agent:respond-to-prompt",
@@ -1724,6 +1726,14 @@ export interface CancelQueuedMessageInput {
   deliveryId: string;
 }
 
+export interface EditQueuedMessageInput extends CancelQueuedMessageInput {
+  text: string;
+}
+
+export interface MoveQueuedMessageInput extends CancelQueuedMessageInput {
+  direction: "up" | "down";
+}
+
 export interface SetQueuePausedInput {
   botId: string;
   paused: boolean;
@@ -2108,6 +2118,10 @@ export interface AgentDesktopApi {
   /** Hides the "run again" offer for an interrupted task. */
   dismissInterrupted: (input: CancelQueuedMessageInput) => Promise<void>;
   sendQueuedNow: (input: CancelQueuedMessageInput) => Promise<void>;
+  /** Changes the words of a queued message before it starts. */
+  editQueuedMessage?: (input: EditQueuedMessageInput) => Promise<void>;
+  /** Moves a queued message one place up or down. */
+  moveQueuedMessage?: (input: MoveQueuedMessageInput) => Promise<void>;
   setQueuePaused: (input: SetQueuePausedInput) => Promise<void>;
   interrupt: (input: InterruptTurnInput) => Promise<void>;
   respondToPrompt: (input: RespondToPromptInput) => Promise<void>;

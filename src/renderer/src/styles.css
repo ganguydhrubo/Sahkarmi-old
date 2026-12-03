@@ -17399,3 +17399,44 @@ button.orch-instance:hover {
   display: flex;
   gap: 16px;
 }
+
+/* Waiting messages: move up/down and change the words before they start. */
+.task-chip .task-chip-move {
+  min-width: 22px;
+  padding: 1px 5px;
+}
+
+.task-chip .task-chip-move:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.task-edit {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+
+.task-edit-label {
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.task-edit-text {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  border: 1px solid var(--sahkarmi-line);
+  border-radius: 10px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font: inherit;
+  padding: 8px 10px;
+}
+
+.task-edit-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

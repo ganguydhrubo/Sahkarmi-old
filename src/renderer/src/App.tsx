@@ -1227,6 +1227,28 @@ export function App() {
       .catch((error) => appendUiError(bot.id, error, vocab().ERROR_TITLES.send));
   }
 
+  async function editQueuedMessage(deliveryId: string, text: string): Promise<boolean> {
+    const bot = activeBot();
+    const edit = window.sahkarmi.agent.editQueuedMessage;
+    if (!bot || !edit) return false;
+    try {
+      await edit({ botId: bot.id, deliveryId, text });
+      return true;
+    } catch (error) {
+      appendUiError(bot.id, error, vocab().ERROR_TITLES.send);
+      return false;
+    }
+  }
+
+  function moveQueuedMessage(deliveryId: string, direction: "up" | "down") {
+    const bot = activeBot();
+    const move = window.sahkarmi.agent.moveQueuedMessage;
+    if (!bot || !move) return;
+    void move({ botId: bot.id, deliveryId, direction }).catch((error) =>
+      appendUiError(bot.id, error, vocab().ERROR_TITLES.send),
+    );
+  }
+
   function setQueuePaused(paused: boolean) {
     const bot = activeBot();
     if (!bot) return;
@@ -1916,6 +1938,8 @@ export function App() {
                     onAnswerPrompt={answerPrompt}
                     onCancelQueuedMessage={cancelQueuedMessage}
                     onSendQueuedNow={sendQueuedNow}
+                    onEditQueuedMessage={editQueuedMessage}
+                    onMoveQueuedMessage={moveQueuedMessage}
                     onPauseQueue={() => setQueuePaused(true)}
                     onResumeQueue={resumeQueue}
                     onActivateBrowserTab={activateBrowserTab}

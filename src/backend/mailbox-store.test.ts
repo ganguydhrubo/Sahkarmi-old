@@ -40,6 +40,90 @@ describe("MailboxStore", () => {
     await expect(access(first?.managedAttachments[0]?.path ?? "missing")).resolves.toBeUndefined();
   });
 
+  it("moves a waiting message one place up or down, only among the same coworker's", async () => {
+    const send = (text: string, recipient = "chief") =>
+      store.enqueue({ sender: { kind: "user" }, recipientBotIds: [recipient], text });
+    const first = await send("first");
+    await send("other coworker", "sales-outbound");
+    const second = await send("second");
+    const third = await send("third");
+    const order = () =>
+      store
+        .listQueue("chief")
+        .deliveries.filter((item) => item.status === "queued")
+        .sort((left, right) => (left.position ?? 0) - (right.position ?? 0))
+        .map((item) => item.text);
+    await store.moveQueued("chief", third.deliveries[0].id, "up");
+    expect(order()).toEqual(["first", "third", "second"]);
+    await store.moveQueued("chief", first.deliveries[0].id, "down");
+    expect(order()).toEqual(["third", "first", "second"]);
+    // At the ends nothing moves.
+    await store.moveQueued("chief", third.deliveries[0].id, "up");
+    await store.moveQueued("chief", second.deliveries[0].id, "down");
+    expect(order()).toEqual(["third", "first", "second"]);
+    expect(store.nextQueued("chief")?.delivery.text).toBe("third");
+    expect(store.nextQueued("sales-outbound")?.delivery.text).toBe("other coworker");
+    // A started message cannot be moved.
+    await store.markStarting(third.deliveries[0].id);
+    await expect(store.moveQueued("chief", third.deliveries[0].id, "down")).rejects.toThrow(
+      /Only queued/,
+    );
+    await expect(store.moveQueued("sales-outbound", first.deliveries[0].id, "up")).rejects.toThrow(
+      /not found/,
+    );
+  });
+
+  it("changes the words of a waiting message, and only of the owner's own, unstarted ones", async () => {
+    const mine = await store.enqueue({
+      sender: { kind: "user" },
+      recipientBotIds: ["chief"],
+      text: "Send 10 invoices",
+    });
+    const id = mine.deliveries[0].id;
+    await store.editQueued("chief", id, "  Send 12 invoices to Acme  ");
+    expect(store.getDelivery(id)?.delivery.text).toBe("Send 12 invoices to Acme");
+    await expect(store.editQueued("chief", id, "   ")).rejects.toThrow(/empty/);
+    await expect(store.editQueued("chief", id, "x".repeat(100_001))).rejects.toThrow(/too long/);
+
+    // Saved across a restart.
+    const reopened = new MailboxStore(join(root, "user-data"), join(root, "Shared"));
+    await reopened.initialize();
+    expect(reopened.getDelivery(id)?.delivery.text).toBe("Send 12 invoices to Acme");
+
+    // Sent to two coworkers: once one has started, the words stay as they were for both.
+    const shared = await store.enqueue({
+      sender: { kind: "user" },
+      recipientBotIds: ["chief", "sales-outbound"],
+      text: "Plan the week",
+    });
+    await store.markStarting(shared.deliveries[1].id);
+    await expect(store.editQueued("chief", shared.deliveries[0].id, "Plan")).rejects.toThrow(
+      /already started/,
+    );
+
+    // A note from a coworker or from the app is not the owner's to change.
+    const fromBot = await store.enqueue({
+      sender: { kind: "bot", botId: "sales-outbound" },
+      recipientBotIds: ["chief"],
+      text: "Lead list ready",
+    });
+    await expect(store.editQueued("chief", fromBot.deliveries[0].id, "x")).rejects.toThrow(
+      /your own/,
+    );
+    const fromApp = await store.enqueue({
+      sender: { kind: "user" },
+      origin: "system",
+      recipientBotIds: ["chief"],
+      text: "Routine started",
+    });
+    await expect(store.editQueued("chief", fromApp.deliveries[0].id, "x")).rejects.toThrow(
+      /your own/,
+    );
+
+    await store.markStarting(id);
+    await expect(store.editQueued("chief", id, "late")).rejects.toThrow(/already started/);
+  });
+
   it("moves a queued message to the front of its coworker's queue only", async () => {
     const send = (text: string, recipient = "chief") =>
       store.enqueue({ sender: { kind: "user" }, recipientBotIds: [recipient], text });

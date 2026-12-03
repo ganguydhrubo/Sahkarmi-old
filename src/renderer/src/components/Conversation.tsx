@@ -175,6 +175,9 @@ interface ConversationProps {
   onCancelQueuedMessage: (deliveryId: string) => void;
   /** Moves a queued message to the front and stops the current turn so it runs next. */
   onSendQueuedNow?: (deliveryId: string) => void;
+  /** Changes a queued message's words before it starts; true when saved. */
+  onEditQueuedMessage?: (deliveryId: string, text: string) => Promise<boolean>;
+  onMoveQueuedMessage?: (deliveryId: string, direction: "up" | "down") => void;
   onResumeQueue: () => void;
   onActivateBrowserTab: (tabId: string) => void;
   onCloseBrowserTab: (tabId: string) => void;
@@ -2931,6 +2934,8 @@ export function Conversation(props: ConversationProps) {
           onCancel={props.onCancelQueuedMessage}
           onStop={props.onStop}
           onSteer={(deliveryId) => props.onSendQueuedNow?.(deliveryId)}
+          onEdit={props.onEditQueuedMessage}
+          onMove={props.onMoveQueuedMessage}
         />
         <InterruptedTaskCard
           botId={props.bot?.id ?? ""}
