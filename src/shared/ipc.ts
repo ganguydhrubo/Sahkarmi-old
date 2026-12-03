@@ -12,6 +12,9 @@ export const IPC_CHANNELS = {
   openUrl: "app:open-url",
   usageCountGet: "app:usage-count-get",
   usageCountSet: "app:usage-count-set",
+  usageSignalsGet: "app:usage-signals-get",
+  usageSignalsSet: "app:usage-signals-set",
+  usageSignalsNote: "app:usage-signals-note",
   updateGetStatus: "update:get-status",
   updateCheck: "update:check",
   updateDownload: "update:download",
@@ -24,6 +27,7 @@ export const IPC_CHANNELS = {
   maintenanceExportData: "maintenance:export-data",
   maintenanceExportDiagnostics: "maintenance:export-diagnostics",
   maintenanceStorageUsage: "maintenance:storage-usage",
+  maintenanceDiskFree: "maintenance:disk-free",
   maintenanceStorageClean: "maintenance:storage-clean",
   agentGetStatus: "agent:get-status",
   agentGetUsage: "agent:get-usage",
@@ -66,6 +70,8 @@ export const IPC_CHANNELS = {
   agentListQueue: "agent:list-queue",
   agentCancelQueuedMessage: "agent:cancel-queued-message",
   agentSendQueuedNow: "agent:send-queued-now",
+  agentEditQueuedMessage: "agent:edit-queued-message",
+  agentMoveQueuedMessage: "agent:move-queued-message",
   agentSetQueuePaused: "agent:set-queue-paused",
   agentInterrupt: "agent:interrupt",
   agentRespondToPrompt: "agent:respond-to-prompt",
@@ -86,6 +92,22 @@ export const IPC_CHANNELS = {
   secureInputSubmit: "secure-input:submit",
   secureInputDismiss: "secure-input:dismiss",
   secureInputTakeOver: "secure-input:take-over",
+  secureInputFillFromVault: "secure-input:fill-from-vault",
+  vaultList: "vault:list",
+  vaultSave: "vault:save",
+  vaultRemove: "vault:remove",
+  vaultImport: "vault:import",
+  ownAiList: "own-ai:list",
+  ownAiSave: "own-ai:save",
+  ownAiRemove: "own-ai:remove",
+  ownAiFindModels: "own-ai:find-models",
+  ownAiDetect: "own-ai:detect",
+  browserProfilesList: "browser-profiles:list",
+  browserProfilesSave: "browser-profiles:save",
+  browserProfilesRemove: "browser-profiles:remove",
+  browserProfilesAssign: "browser-profiles:assign",
+  devicesState: "devices:state",
+  devicesRefresh: "devices:refresh",
   teamListWorkspaces: "team:list-workspaces",
   teamCreateWorkspace: "team:create-workspace",
   teamRenameWorkspace: "team:rename-workspace",
@@ -115,6 +137,10 @@ export const IPC_CHANNELS = {
   routinesSetEnabled: "routines:set-enabled",
   routinesRunNow: "routines:run-now",
   routinesRerunFrom: "routines:rerun-from",
+  routinesVersions: "routines:versions",
+  routinesRestoreVersion: "routines:restore-version",
+  routinesWebhook: "routines:webhook",
+  routinesNewWebhookKey: "routines:new-webhook-key",
   routinesDesign: "routines:design",
   routinesPickFolder: "routines:pick-folder",
   filesList: "files:list",
@@ -226,6 +252,10 @@ export const IPC_CHANNELS = {
   telegramSetCoworker: "telegram:set-coworker",
   telegramUnpair: "telegram:unpair",
   telegramSetAllowPasswords: "telegram:set-allow-passwords",
+  myChromeStatus: "my-chrome:status",
+  myChromeSetEnabled: "my-chrome:set-enabled",
+  myChromeNewCode: "my-chrome:new-code",
+  myChromeOpenFolder: "my-chrome:open-folder",
   hostStatus: "host:status",
   hostSetEnabled: "host:set-enabled",
   hostSetStartWithWindows: "host:set-start-with-windows",
@@ -1343,7 +1373,33 @@ export interface RoutineFolderTrigger {
   folder: string;
 }
 
-export type RoutineTrigger = RoutineFolderTrigger;
+/**
+ * "When another app calls it": a local address (127.0.0.1 only) with a secret key starts the
+ * routine; what the app sends is the first step's input. The key is kept apart from the routine.
+ */
+export interface RoutineWebhookTrigger {
+  kind: "webhook";
+}
+
+export type RoutineTrigger = RoutineFolderTrigger | RoutineWebhookTrigger;
+
+/** A routine as it was before a change was saved, to look back at or restore. */
+export interface RoutineVersion {
+  id: string;
+  routineId: string;
+  savedAt: string;
+  name: string;
+  steps: RoutineStep[];
+  cadence: RoutineCadence | null;
+  trigger?: RoutineTrigger | null;
+}
+
+/** The address another app calls to start a webhook routine. */
+export interface RoutineWebhookInfo {
+  /** Full address including the key; null while the routine is off or nothing listens. */
+  url: string | null;
+  listening: boolean;
+}
 
 /** A named multi-step automation: each step goes to one coworker, in order. */
 export interface Routine {
@@ -1389,7 +1445,9 @@ export interface RoutineRun {
   routineId: string;
   routineName: string;
   /** "rerun": started from one step of an earlier run, reusing that run's earlier results. */
-  trigger: "schedule" | "manual" | "folder" | "rerun";
+  trigger: "schedule" | "manual" | "folder" | "rerun" | "webhook";
+  /** For webhook runs: what the calling app sent (capped; dropped from older runs). */
+  input?: string;
   /** For reruns: the run whose earlier results were reused. */
   rerunOf?: string;
   /** For folder-triggered runs: the files that were added. */
@@ -1504,6 +1562,173 @@ export interface SecureInputRequest {
   origin: string;
   tabId: string;
   createdAt: string;
+  /** Saved vault logins for this site (login ID or password requests only). */
+  vaultMatches?: VaultMatch[];
+}
+
+/** A saved login as the screen sees it: never the login ID in full, never the password. */
+export interface VaultLogin {
+  id: string;
+  origin: string;
+  label: string;
+  usernameHint: string;
+  /** Locked on another PC or Windows user: kept, but it cannot be used here. */
+  locked: boolean;
+  createdAt: string;
+  lastUsedAt: string | null;
+}
+
+export interface VaultMatch {
+  id: string;
+  label: string;
+  usernameHint: string;
+}
+
+export interface SaveVaultLogin {
+  /** Set to change a saved login; an empty password then keeps the old one. */
+  id?: string;
+  address: string;
+  label?: string;
+  username?: string;
+  password?: string;
+}
+
+export interface VaultImportResult {
+  added: number;
+  skipped: number;
+  logins: VaultLogin[];
+}
+
+export interface VaultState {
+  /** False when Windows cannot lock passwords here: nothing can be saved. */
+  available: boolean;
+  logins: VaultLogin[];
+}
+
+export interface VaultDesktopApi {
+  list: () => Promise<VaultState>;
+  save: (input: SaveVaultLogin) => Promise<VaultState>;
+  remove: (id: string) => Promise<VaultState>;
+  /** A CSV export of Chrome, Edge, Firefox, Bitwarden or 1Password. */
+  importCsv: (text: string) => Promise<VaultImportResult>;
+}
+
+/** Your own AI: a model on this PC, or an OpenAI-compatible service with your own key. */
+export type OwnAiKind = "ollama" | "lmstudio" | "openai-compatible";
+
+export interface OwnAiConnection {
+  id: string;
+  name: string;
+  kind: OwnAiKind;
+  /** OpenAI-style address, for example http://127.0.0.1:11434/v1. */
+  baseUrl: string;
+  models: string[];
+  /** A key is saved (it never comes back to the screen). */
+  hasKey: boolean;
+  /** How OpenCode names it: its models show as "<providerId>/<model>". */
+  providerId: string;
+  createdAt: string;
+}
+
+export interface SaveOwnAiConnection {
+  id?: string;
+  name?: string;
+  kind: OwnAiKind;
+  baseUrl: string;
+  models?: string[];
+  /** Empty while editing keeps the saved key. */
+  key?: string;
+  clearKey?: boolean;
+}
+
+export interface OwnAiFound {
+  kind: OwnAiKind;
+  baseUrl: string;
+  models: string[];
+}
+
+/** A named set of website sign-ins shared by the coworkers in it (one per client or business). */
+export interface BrowserProfile {
+  id: string;
+  name: string;
+  colour: string;
+  createdAt: string;
+}
+
+export interface SaveBrowserProfile {
+  id?: string;
+  name: string;
+  colour?: string;
+}
+
+export interface BrowserProfileState {
+  profiles: BrowserProfile[];
+  /** botId → profile id; a coworker missing here uses its own browser. */
+  members: Record<string, string>;
+}
+
+export interface BrowserProfilesDesktopApi {
+  list: () => Promise<BrowserProfileState>;
+  save: (input: SaveBrowserProfile) => Promise<BrowserProfileState>;
+  remove: (id: string) => Promise<BrowserProfileState>;
+  assign: (botId: string, profileId: string | null) => Promise<BrowserProfileState>;
+}
+
+/** Plain groups of Windows' device problem codes. */
+export type DeviceProblem = "no-driver" | "disabled" | "restart" | "blocked" | "not-working";
+
+export interface DeviceInfo {
+  id: string;
+  name: string;
+  className: string;
+  manufacturer: string | null;
+  /** A device people think of as one (printer, camera, USB...), not system plumbing. */
+  main: boolean;
+  problem: DeviceProblem | null;
+  problemCode: number;
+  driverVersion: string | null;
+  driverDate: string | null;
+  driverProvider: string | null;
+  signed: boolean | null;
+  signer: string | null;
+}
+
+export interface DeviceEvent {
+  at: string;
+  kind: "connected" | "removed" | "problem" | "fixed";
+  name: string;
+  className: string;
+  problem: DeviceProblem | null;
+}
+
+export interface DevicesState {
+  /** False on systems not supported yet (only Windows for now). */
+  supported: boolean;
+  checkedAt: string | null;
+  /** Null until the first reading. */
+  devices: DeviceInfo[] | null;
+  /** Newest first. */
+  history: DeviceEvent[];
+}
+
+export interface DevicesDesktopApi {
+  state: () => Promise<DevicesState>;
+  refresh: () => Promise<DevicesState>;
+}
+
+export interface OwnAiDesktopApi {
+  list: () => Promise<OwnAiConnection[]>;
+  save: (input: SaveOwnAiConnection) => Promise<OwnAiConnection[]>;
+  remove: (id: string) => Promise<OwnAiConnection[]>;
+  /** Asks the server which models it has; uses the saved key of `id` when no key is given. */
+  findModels: (input: {
+    kind: OwnAiKind;
+    baseUrl: string;
+    key?: string;
+    id?: string;
+  }) => Promise<string[]>;
+  /** Ollama and LM Studio running on this PC right now, with their models. */
+  detect: () => Promise<OwnAiFound[]>;
 }
 
 export interface SubmitSecureInput {
@@ -1718,6 +1943,14 @@ export interface QueuedMessageReceipt {
 export interface CancelQueuedMessageInput {
   botId: string;
   deliveryId: string;
+}
+
+export interface EditQueuedMessageInput extends CancelQueuedMessageInput {
+  text: string;
+}
+
+export interface MoveQueuedMessageInput extends CancelQueuedMessageInput {
+  direction: "up" | "down";
 }
 
 export interface SetQueuePausedInput {
@@ -2104,6 +2337,10 @@ export interface AgentDesktopApi {
   /** Hides the "run again" offer for an interrupted task. */
   dismissInterrupted: (input: CancelQueuedMessageInput) => Promise<void>;
   sendQueuedNow: (input: CancelQueuedMessageInput) => Promise<void>;
+  /** Changes the words of a queued message before it starts. */
+  editQueuedMessage?: (input: EditQueuedMessageInput) => Promise<void>;
+  /** Moves a queued message one place up or down. */
+  moveQueuedMessage?: (input: MoveQueuedMessageInput) => Promise<void>;
   setQueuePaused: (input: SetQueuePausedInput) => Promise<void>;
   interrupt: (input: InterruptTurnInput) => Promise<void>;
   respondToPrompt: (input: RespondToPromptInput) => Promise<void>;
@@ -2138,6 +2375,11 @@ export interface BrowserDesktopApi {
   dismissSecureInput: (id: string) => Promise<SecureInputRequest[]>;
   /** The owner would rather type it in the browser themselves. */
   takeOverSecureInput: (id: string) => Promise<SecureInputRequest[]>;
+  /** Types a saved vault login's ID or password into the page; it never reaches the screen. */
+  fillSecureInputFromVault?: (input: {
+    id: string;
+    loginId: string;
+  }) => Promise<SecureInputRequest[]>;
 }
 
 export interface TeamDesktopApi {
@@ -2239,6 +2481,14 @@ export interface RoutinesDesktopApi {
   design: (input: { description: string; botId: string }) => Promise<RoutineDraft>;
   /** Asks the owner to choose a folder for a "file added" trigger; null when cancelled. */
   pickFolder: () => Promise<string | null>;
+  /** Earlier saved versions of a routine, newest first. */
+  versions?: (routineId: string) => Promise<RoutineVersion[]>;
+  /** Puts an earlier version back; the current one is kept as a version too. */
+  restoreVersion?: (input: { routineId: string; versionId: string }) => Promise<RoutinesState>;
+  /** The address another app calls to start this routine. */
+  webhook?: (routineId: string) => Promise<RoutineWebhookInfo>;
+  /** Makes a new key; the old address stops working. */
+  newWebhookKey?: (routineId: string) => Promise<RoutineWebhookInfo>;
 }
 
 export interface SchedulesDesktopApi {
@@ -2275,6 +2525,8 @@ export interface MaintenanceDesktopApi {
   exportDiagnostics: () => Promise<ExportResult>;
   /** Settings > Storage: how much space each kind of data takes. */
   storageUsage: () => Promise<StorageUsage>;
+  /** Free and total space of the drive Sahkarmi keeps its data on; null when it cannot be read. */
+  diskFree: () => Promise<DiskFree | null>;
   /** Removes only data that is safe to remove for that category (see StorageCleanInput). */
   cleanStorage: (input: StorageCleanInput) => Promise<StorageCleanResult>;
 }
@@ -2295,6 +2547,11 @@ export interface StorageCategory {
   bytes: number;
   /** Too many files to count them all: the real size is at least `bytes`. */
   partial: boolean;
+}
+
+export interface DiskFree {
+  freeBytes: number;
+  totalBytes: number;
 }
 
 export interface StorageUsage {
@@ -2512,6 +2769,21 @@ export interface SahkarmiDesktopApi {
     get: () => Promise<"ask" | "on" | "off" | null>;
     set: (enabled: boolean) => Promise<"ask" | "on" | "off">;
   };
+  /**
+   * App health sharing: a second, separate yes on top of the daily count. Only counts from fixed
+   * lists are kept (screens opened, crashes, start time); null in copies that never count.
+   */
+  usageSignals?: {
+    get: () => Promise<"ask" | "on" | "off" | null>;
+    set: (enabled: boolean) => Promise<"ask" | "on" | "off">;
+    note: (kind: "screen" | "language", value: string) => Promise<void>;
+  };
+  /** Saved logins coworkers can use on sign-in pages, one click from the owner each time. */
+  vault?: VaultDesktopApi;
+  /** Local models and your own API keys, run through the bundled OpenCode. */
+  ownAi?: OwnAiDesktopApi;
+  browserProfiles?: BrowserProfilesDesktopApi;
+  devices?: DevicesDesktopApi;
   agent: AgentDesktopApi;
   browser: BrowserDesktopApi;
   team: TeamDesktopApi;
@@ -2544,6 +2816,8 @@ export interface SahkarmiDesktopApi {
   telegram: TelegramDesktopApi;
   /** Sahkarmi Host: use this PC from a phone. Absent in older builds and some tests. */
   host?: HostDesktopApi;
+  /** My Chrome: coworkers in the owner's own Chrome. Absent in older builds and some tests. */
+  myChrome?: MyChromeDesktopApi;
   customSkills: CustomSkillsDesktopApi;
   mcp: McpDesktopApi;
   workflow: WorkflowDesktopApi;
@@ -3087,6 +3361,29 @@ export interface TelegramDesktopApi {
   setCoworker: (botId: string) => Promise<TelegramStatus>;
   unpair: () => Promise<TelegramStatus>;
   setAllowPasswords: (allow: boolean) => Promise<TelegramStatus>;
+}
+
+/** My Chrome, as Settings shows it: coworkers in the owner's own Chrome through the extension. */
+export interface MyChromeStatus {
+  enabled: boolean;
+  /** The extension is connected and gave the right link code. */
+  connected: boolean;
+  /** The link code the owner types into the extension once. */
+  code: string;
+  /** The port the app listens on (127.0.0.1 only); null while it is off. */
+  port: number | null;
+  extensionVersion: string | null;
+  /** On/off changed since the app started: the change applies after a restart. */
+  restartNeeded: boolean;
+  /** The folder with the extension, for Chrome's "Load unpacked". */
+  extensionFolder: string;
+}
+
+export interface MyChromeDesktopApi {
+  status: () => Promise<MyChromeStatus>;
+  setEnabled: (enabled: boolean) => Promise<MyChromeStatus>;
+  newCode: () => Promise<MyChromeStatus>;
+  openFolder: () => Promise<void>;
 }
 
 /** A phone paired with Sahkarmi Host. Its key is stored only as a hash. */

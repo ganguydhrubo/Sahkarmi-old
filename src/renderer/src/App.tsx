@@ -76,9 +76,10 @@ import {
   welcomeEligible,
 } from "./onboarding";
 import { planStatusLine } from "./plan-status";
-import { finishSound } from "./preferences";
+import { finishSound, language } from "./preferences";
 import { rememberSettingsSection } from "./settings-section";
 import { teamWork } from "./team-work";
+import { noteSignal, usageSignalsChoice } from "./usage-count";
 import { loadVoiceState, speakText, voiceState } from "./voice-store";
 
 // Views opened from the rail load on demand, keeping start-up lean.
@@ -248,6 +249,13 @@ export function App() {
   const [setupLoaded, setSetupLoaded] = createSignal(false);
   const [permissionsOpen, setPermissionsOpen] = createSignal(false);
   const [view, setView] = createSignal<CenterView>("coworker");
+  // App health (only after the owner's own yes): which screen was opened, as a count.
+  createEffect(() => {
+    if (usageSignalsChoice() === "on") noteSignal("screen", view());
+  });
+  createEffect(() => {
+    if (usageSignalsChoice() === "on") noteSignal("language", language());
+  });
   // Home is the landing screen once the feature list is known and says so; an owner who has
   // already opened another screen by then stays where they are.
   let landed = false;
@@ -267,6 +275,16 @@ export function App() {
     bot: BotProfile;
     timer: ReturnType<typeof setTimeout>;
   } | null>(null);
+  /** A backup AI answered for a coworker whose chat is not open: why, in a small pop-up. */
+  const [backupNote, setBackupNote] = createSignal<{ botId: string; text: string } | null>(null);
+  let backupNoteTimer: ReturnType<typeof setTimeout> | undefined;
+  function showBackupNote(botId: string, message: string) {
+    if (botId === activeBotId() && view() === "coworker") return;
+    clearTimeout(backupNoteTimer);
+    setBackupNote({ botId, text: message });
+    backupNoteTimer = setTimeout(() => setBackupNote(null), 12_000);
+  }
+  onCleanup(() => clearTimeout(backupNoteTimer));
   const [workspaces, setWorkspaces] = createSignal<WorkspaceState>({
     workspaces: [],
     activeWorkspaceId: "",
@@ -625,9 +643,17 @@ export function App() {
           // A "waits for a slot or memory" note is only true until the turn starts.
           event.code === "waiting_for_turn_slot" ? WAIT_NOTE_PREFIX : "ui-",
         );
+        if (event.code === "ai_switched" && event.botId) showBackupNote(event.botId, event.message);
         return;
       case "error":
-        if (event.botId) appendUiError(event.botId, event.message, vocab().ERROR_TITLES.error);
+        if (!event.botId) return;
+        // A backup AI answering is not a failure: it shows as a note, with the reason.
+        if (event.code === "fallback_model") {
+          appendUiError(event.botId, event.message, vocab().ERROR_TITLES.notice ?? "Note");
+          showBackupNote(event.botId, event.message);
+          return;
+        }
+        appendUiError(event.botId, event.message, vocab().ERROR_TITLES.error);
     }
   }
 
@@ -1227,6 +1253,28 @@ export function App() {
       .catch((error) => appendUiError(bot.id, error, vocab().ERROR_TITLES.send));
   }
 
+  async function editQueuedMessage(deliveryId: string, text: string): Promise<boolean> {
+    const bot = activeBot();
+    const edit = window.sahkarmi.agent.editQueuedMessage;
+    if (!bot || !edit) return false;
+    try {
+      await edit({ botId: bot.id, deliveryId, text });
+      return true;
+    } catch (error) {
+      appendUiError(bot.id, error, vocab().ERROR_TITLES.send);
+      return false;
+    }
+  }
+
+  function moveQueuedMessage(deliveryId: string, direction: "up" | "down") {
+    const bot = activeBot();
+    const move = window.sahkarmi.agent.moveQueuedMessage;
+    if (!bot || !move) return;
+    void move({ botId: bot.id, deliveryId, direction }).catch((error) =>
+      appendUiError(bot.id, error, vocab().ERROR_TITLES.send),
+    );
+  }
+
   function setQueuePaused(paused: boolean) {
     const bot = activeBot();
     if (!bot) return;
@@ -1702,6 +1750,14 @@ export function App() {
                       setView("orchestrator");
                     }}
                     onOpenApprovals={() => setView("approvals")}
+                    onOpenHeadsUp={(kind) => {
+                      if (kind === "limit") {
+                        setView("usage");
+                        return;
+                      }
+                      rememberSettingsSection(kind === "disk" ? "storage" : "devices");
+                      setView("settings");
+                    }}
                   />
                 </Match>
                 <Match when={view() === "tasks"}>
@@ -1844,6 +1900,14 @@ export function App() {
                         await window.sahkarmi.browser.submitSecureInput({ id, value }),
                       );
                     }}
+                    onFillSecureInputFromVault={
+                      window.sahkarmi.browser.fillSecureInputFromVault
+                        ? async (id, loginId) => {
+                            const fill = window.sahkarmi.browser.fillSecureInputFromVault;
+                            if (fill) setSecureInputs(await fill({ id, loginId }));
+                          }
+                        : undefined
+                    }
                     onTakeOverSecureInput={(id) =>
                       void window.sahkarmi.browser.takeOverSecureInput(id).then(setSecureInputs)
                     }
@@ -1916,6 +1980,8 @@ export function App() {
                     onAnswerPrompt={answerPrompt}
                     onCancelQueuedMessage={cancelQueuedMessage}
                     onSendQueuedNow={sendQueuedNow}
+                    onEditQueuedMessage={editQueuedMessage}
+                    onMoveQueuedMessage={moveQueuedMessage}
                     onPauseQueue={() => setQueuePaused(true)}
                     onResumeQueue={resumeQueue}
                     onActivateBrowserTab={activateBrowserTab}
@@ -2008,6 +2074,29 @@ export function App() {
               onClose={() => setSearchOpen(false)}
               onOpenBot={openSearchResult}
             />
+            <Show when={backupNote()}>
+              {(note) => (
+                <div class="undo-toast backup-toast" role="status">
+                  <span>{note().text}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      selectBot(note().botId);
+                      setBackupNote(null);
+                    }}
+                  >
+                    {t("backupToastOpen")}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t("backupToastClose")}
+                    onClick={() => setBackupNote(null)}
+                  >
+                    ×
+                  </button>
+                </div>
+              )}
+            </Show>
             <Show when={pendingDelete()}>
               {(pending) => (
                 <div class="undo-toast" role="status">

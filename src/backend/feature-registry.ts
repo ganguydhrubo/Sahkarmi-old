@@ -428,6 +428,15 @@ export const BUILT_IN_FEATURES: FeatureDefinition[] = [
     true,
   ),
   feature(
+    "devices",
+    "Devices",
+    "Settings > Devices lists what is plugged into this PC, its driver version and date, and devices that are not working, in plain words. Checks now and then for plug-ins and new problems and tells you, on Telegram too when it is paired. Read-only: never installs drivers or firmware, never needs admin. Coworkers can read the list. Off: no checks and no list.",
+    "workspace",
+    [{ type: "platform", platforms: ["win32"] }],
+    true,
+    true,
+  ),
+  feature(
     "skill-linked-files",
     "Skills: keep a plugin's linked files",
     "When you import a skill from a GitHub plugin, files it links to elsewhere in the same repo (like a shared/ folder) come along and the links are fixed. A plugin's suggested MCP servers are listed for you to connect yourself; nothing connects on its own. Off: only the skill's own folder is copied.",

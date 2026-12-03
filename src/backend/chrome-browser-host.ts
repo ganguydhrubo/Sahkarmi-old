@@ -175,10 +175,43 @@ interface ChromeTab {
   ready: Promise<void> | null;
 }
 
-type CdpListener = (method: string, params: Record<string, unknown>, sessionId?: string) => void;
+export type CdpListener = (
+  method: string,
+  params: Record<string, unknown>,
+  sessionId?: string,
+) => void;
+
+/**
+ * A DevTools connection to the coworker browser: Chrome's own pipe (a Chrome that Sahkarmi starts),
+ * or the Sahkarmi extension in the owner's own Chrome (My Chrome).
+ */
+export interface CdpConnection {
+  readonly closed: Promise<void>;
+  readonly isClosed: boolean;
+  on(listener: CdpListener): void;
+  off(listener: CdpListener): void;
+  send<T = Record<string, unknown>>(
+    method: string,
+    params?: Record<string, unknown>,
+    sessionId?: string | null,
+    timeoutMs?: number,
+  ): Promise<T>;
+  /** Ends the connection now: stops the Chrome Sahkarmi started, or lets go of the owner's. */
+  kill(): void;
+}
+
+/**
+ * Where the coworker browser's DevTools connection comes from when it is not a Chrome that
+ * Sahkarmi starts itself (My Chrome: the extension in the owner's own Chrome).
+ */
+export interface CdpConnector {
+  /** Shown in the side panel, for example "your Chrome". */
+  readonly name: string;
+  connect(): Promise<CdpConnection>;
+}
 
 /** The DevTools protocol over Chrome's --remote-debugging-pipe (no network port is opened). */
-class CdpPipe {
+class CdpPipe implements CdpConnection {
   readonly process: ChildProcess;
   readonly closed: Promise<void>;
   #nextId = 0;
@@ -215,6 +248,10 @@ class CdpPipe {
 
   get isClosed(): boolean {
     return this.#isClosed;
+  }
+
+  kill(): void {
+    this.process.kill();
   }
 
   on(listener: CdpListener): void {
@@ -293,8 +330,8 @@ export class ChromeBrowserHost implements CoworkerBrowser {
   readonly #humanClosedListeners = new Set<() => void>();
   readonly #closingTargets = new Set<string>();
   #activeTabId: string | null = null;
-  #pipe: CdpPipe | null = null;
-  #launching: Promise<CdpPipe> | null = null;
+  #pipe: CdpConnection | null = null;
+  #launching: Promise<CdpConnection> | null = null;
   #creatingTargets = 0;
   #humanInControl = false;
   #humanProcess: ChildProcess | null = null;
@@ -308,6 +345,8 @@ export class ChromeBrowserHost implements CoworkerBrowser {
   #screencastSession: string | null = null;
   #framePending = false;
   #fitTimer: NodeJS.Timeout | null = null;
+  /** Set for My Chrome: the owner's own Chrome through the extension, never a Chrome we start. */
+  readonly #connector: CdpConnector | null;
 
   constructor(
     window: BrowserWindow,
@@ -315,16 +354,18 @@ export class ChromeBrowserHost implements CoworkerBrowser {
     profileDir: string,
     downloadsRoot: string,
     statePath: string,
+    connector: CdpConnector | null = null,
   ) {
     this.#window = window;
     this.#browser = browser;
     this.#profileDir = profileDir;
     this.#downloadsRoot = downloadsRoot;
     this.#statePath = statePath;
+    this.#connector = connector;
   }
 
   get browserName(): string {
-    return this.#browser.name;
+    return this.#connector?.name ?? this.#browser.name;
   }
 
   async restore(): Promise<void> {
@@ -579,7 +620,12 @@ export class ChromeBrowserHost implements CoworkerBrowser {
     if (this.#destroyed || humanInControl === this.#humanInControl) return;
     this.#humanInControl = humanInControl;
     this.#syncPreview();
-    if (humanInControl) {
+    if (humanInControl && this.#connector) {
+      // My Chrome: the owner works in the same Sahkarmi window of their own Chrome. Bring it
+      // forward and let go of its tabs (they stay open), so nothing is attached while they work.
+      await this.#focusBrowserWindow().catch(() => undefined);
+      await this.#closeAgent();
+    } else if (humanInControl) {
       await this.#closeAgent();
       await this.#launchHuman();
     } else {
@@ -640,7 +686,7 @@ export class ChromeBrowserHost implements CoworkerBrowser {
   }
 
   /** The tab's page exists in the running controlled browser (launching it if needed). */
-  async #ensureTab(tab: ChromeTab): Promise<CdpPipe> {
+  async #ensureTab(tab: ChromeTab): Promise<CdpConnection> {
     const pipe = await this.#ensureAgent();
     if (tab.targetId && tab.sessionId) return pipe;
     if (!tab.ready) {
@@ -657,7 +703,25 @@ export class ChromeBrowserHost implements CoworkerBrowser {
             this.#creatingTargets -= 1;
           }
         }
-        await this.#attach(pipe, tab);
+        try {
+          await this.#attach(pipe, tab);
+        } catch (error) {
+          // My Chrome keeps its tabs across a takeover; one the owner closed meanwhile is opened
+          // again at the same address.
+          if (!this.#connector || !tab.targetId) throw error;
+          tab.targetId = null;
+          this.#creatingTargets += 1;
+          try {
+            const created = await pipe.send<{ targetId?: string }>("Target.createTarget", {
+              url: tab.url,
+            });
+            if (typeof created.targetId !== "string") throw error;
+            tab.targetId = created.targetId;
+          } finally {
+            this.#creatingTargets -= 1;
+          }
+          await this.#attach(pipe, tab);
+        }
       })().finally(() => {
         tab.ready = null;
       });
@@ -667,7 +731,7 @@ export class ChromeBrowserHost implements CoworkerBrowser {
     return pipe;
   }
 
-  async #attach(pipe: CdpPipe, tab: ChromeTab): Promise<void> {
+  async #attach(pipe: CdpConnection, tab: ChromeTab): Promise<void> {
     const attached = await pipe.send<{ sessionId?: string }>("Target.attachToTarget", {
       targetId: tab.targetId,
       flatten: true,
@@ -680,7 +744,7 @@ export class ChromeBrowserHost implements CoworkerBrowser {
       .catch(() => undefined);
   }
 
-  #ensureAgent(): Promise<CdpPipe> {
+  #ensureAgent(): Promise<CdpConnection> {
     if (this.#destroyed) return Promise.reject(new Error("The browser is shut down."));
     if (this.#humanInControl) {
       return Promise.reject(
@@ -696,9 +760,14 @@ export class ChromeBrowserHost implements CoworkerBrowser {
     return this.#launching;
   }
 
-  async #launchAgent(): Promise<CdpPipe> {
-    await this.#prepareProfile();
-    const pipe = new CdpPipe(this.#browser.executable, agentBrowserArguments(this.#profileDir));
+  async #launchAgent(): Promise<CdpConnection> {
+    let pipe: CdpConnection;
+    if (this.#connector) {
+      pipe = await this.#connector.connect();
+    } else {
+      await this.#prepareProfile();
+      pipe = new CdpPipe(this.#browser.executable, agentBrowserArguments(this.#profileDir));
+    }
     const startupTargets = new Set<string>();
     let ready = false;
     pipe.on((method, params, sessionId) => {
@@ -723,7 +792,12 @@ export class ChromeBrowserHost implements CoworkerBrowser {
         })
         .catch(() => undefined);
     } catch (error) {
-      pipe.process.kill();
+      pipe.kill();
+      if (this.#connector) {
+        throw new Error(
+          `Unable to use ${this.#connector.name}. Check that the Sahkarmi extension is on in Chrome and linked. (${String(error)})`,
+        );
+      }
       throw new Error(
         `Unable to start ${this.#browser.name} for the coworkers. Close any ${this.#browser.name} window of the Sahkarmi profile and try again. (${String(error)})`,
       );
@@ -745,12 +819,13 @@ export class ChromeBrowserHost implements CoworkerBrowser {
     return pipe;
   }
 
-  #agentClosed(pipe: CdpPipe): void {
+  #agentClosed(pipe: CdpConnection): void {
     if (this.#pipe !== pipe) return;
     this.#pipe = null;
     this.#screencastSession = null;
     for (const tab of this.#tabs.values()) {
-      tab.targetId = null;
+      // My Chrome's tabs stay open in the owner's Chrome: keep them to attach again.
+      if (!this.#connector) tab.targetId = null;
       tab.sessionId = null;
       tab.loading = false;
     }
@@ -760,7 +835,7 @@ export class ChromeBrowserHost implements CoworkerBrowser {
   }
 
   #handleEvent(
-    pipe: CdpPipe,
+    pipe: CdpConnection,
     method: string,
     params: Record<string, unknown>,
     sessionId?: string,
@@ -845,7 +920,7 @@ export class ChromeBrowserHost implements CoworkerBrowser {
   }
 
   #adoptTarget(
-    pipe: CdpPipe,
+    pipe: CdpConnection,
     targetId: string,
     info: Record<string, unknown>,
     opener: ChromeTab | null,
@@ -872,7 +947,7 @@ export class ChromeBrowserHost implements CoworkerBrowser {
   }
 
   /** Page titles are not always announced; read the final one when a page finishes loading. */
-  async #refreshTargetInfo(pipe: CdpPipe, tab: ChromeTab, targetId: string): Promise<void> {
+  async #refreshTargetInfo(pipe: CdpConnection, tab: ChromeTab, targetId: string): Promise<void> {
     const result = await pipe
       .send<{ targetInfo?: { title?: unknown; url?: unknown } }>("Target.getTargetInfo", {
         targetId,
@@ -975,9 +1050,15 @@ export class ChromeBrowserHost implements CoworkerBrowser {
     const pipe = this.#pipe ?? (await this.#launching?.catch(() => null)) ?? null;
     if (!pipe) return;
     await this.#persistState().catch(() => undefined);
+    if (this.#connector) {
+      // Never close the owner's own Chrome: only let go of the Sahkarmi tabs.
+      pipe.kill();
+      this.#agentClosed(pipe);
+      return;
+    }
     await pipe.send("Browser.close", {}, null, 5_000).catch(() => undefined);
     await Promise.race([pipe.closed, delay(8_000)]);
-    if (!pipe.isClosed) pipe.process.kill();
+    if (!pipe.isClosed) pipe.kill();
     this.#agentClosed(pipe);
   }
 
@@ -1255,7 +1336,7 @@ export class ChromeBrowserHost implements CoworkerBrowser {
 }
 
 async function evaluate(
-  pipe: CdpPipe,
+  pipe: CdpConnection,
   tab: ChromeTab,
   expression: string,
   timeoutMs: number,
@@ -1280,7 +1361,7 @@ async function evaluate(
 }
 
 /** DevTools access to one Chrome tab. */
-function tabCdp(pipe: CdpPipe, sessionId: string | null): UploadCdp {
+function tabCdp(pipe: CdpConnection, sessionId: string | null): UploadCdp {
   return {
     send: (method, params = {}) => pipe.send(method, params, sessionId),
     subscribe: (listener) => {
@@ -1295,7 +1376,7 @@ function tabCdp(pipe: CdpPipe, sessionId: string | null): UploadCdp {
 
 /** Returns a notice for the coworker when the action needs a follow-up. */
 async function performCdpAction(
-  pipe: CdpPipe,
+  pipe: CdpConnection,
   tab: ChromeTab,
   action: BrowserAction,
 ): Promise<string | undefined> {
@@ -1435,7 +1516,7 @@ async function pasteWithoutClipboard(send: CdpSend, text: string | undefined): P
 }
 
 /** DevTools commands for one Chrome tab, in the shape the shared keyboard code takes. */
-function tabSend(pipe: CdpPipe, sessionId: string | null): CdpSend {
+function tabSend(pipe: CdpConnection, sessionId: string | null): CdpSend {
   return (method, params) => pipe.send(method, params, sessionId);
 }
 

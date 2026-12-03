@@ -59,6 +59,7 @@ import { markdownToPlainText } from "../markdown";
 import { isSystemNote, routineDesignNote, routineNote, systemNoteText } from "../message-display";
 import { activityStyle, language, nextSuggestion, sendKey } from "../preferences";
 import { starterPrompts } from "../starter-prompts";
+import { teamPlanAsk, teamPlanReply } from "../team-run-text";
 import { speakingId, speakText, stopSpeaking } from "../voice-store";
 import { ActivityIndicator } from "./ActivityIndicator";
 import { AgentAvatar } from "./AgentAvatar";
@@ -110,6 +111,7 @@ interface ConversationProps {
   /** The coworker's own task list, shown while the turn it belongs to runs. */
   plan?: TurnPlan | null;
   onSubmitSecureInput?: (id: string, value: string) => Promise<void>;
+  onFillSecureInputFromVault?: (id: string, loginId: string) => Promise<void>;
   onTakeOverSecureInput?: (id: string) => void;
   onDismissSecureInput?: (id: string) => void;
   modelOptions: AgentModelOption[];
@@ -175,6 +177,9 @@ interface ConversationProps {
   onCancelQueuedMessage: (deliveryId: string) => void;
   /** Moves a queued message to the front and stops the current turn so it runs next. */
   onSendQueuedNow?: (deliveryId: string) => void;
+  /** Changes a queued message's words before it starts; true when saved. */
+  onEditQueuedMessage?: (deliveryId: string, text: string) => Promise<boolean>;
+  onMoveQueuedMessage?: (deliveryId: string, direction: "up" | "down") => void;
   onResumeQueue: () => void;
   onActivateBrowserTab: (tabId: string) => void;
   onCloseBrowserTab: (tabId: string) => void;
@@ -224,6 +229,15 @@ const BROWSER_PREVIEW_UNCHANGED_MS = 30_000;
 const BROWSER_BACKGROUND_PREVIEW_EVERY = 3;
 const BROWSER_FIRST_PREVIEWS = 6;
 const BROWSER_PANEL_DEFAULT = 380;
+/**
+ * The browser pane's first width follows the window: about a third of it, never under the old
+ * 380 and never over 640, so a page is not squeezed on a wide screen. A width the owner dragged
+ * to is kept as before.
+ */
+function browserPanelDefault(): number {
+  const wide = typeof window === "undefined" ? 0 : window.innerWidth;
+  return Math.min(640, Math.max(BROWSER_PANEL_DEFAULT, Math.round(wide * 0.36)));
+}
 const BROWSER_PANEL_MIN = 220;
 const BROWSER_PANEL_MAX = 1600;
 const CONVERSATION_PANEL_MIN = 96;
@@ -442,6 +456,16 @@ function CheckIcon() {
       <path d="m4.5 10.5 3.25 3.25L15.5 6" />
     </svg>
   );
+}
+
+const EXTRAS_CHOICE_KEY = "sahkarmi:composer-more";
+function storedExtrasChoice(): boolean | null {
+  try {
+    const saved = window.localStorage.getItem(EXTRAS_CHOICE_KEY);
+    return saved === "open" ? true : saved === "closed" ? false : null;
+  } catch {
+    return null;
+  }
 }
 
 function PaperclipIcon() {
@@ -734,7 +758,16 @@ function MessageBody(props: {
       ? { text: props.message.body, choices: [] as string[] }
       : parseQuickReplies(props.message.body),
   );
-  const body = () => system() ?? design() ?? routine()?.text ?? quietBody() ?? quick().text;
+  // A team run's planning request and the lead's JSON plan read as a goal and a task list.
+  const teamPlan = createMemo(() =>
+    props.message.author === "you"
+      ? teamPlanAsk(props.message.body)
+      : props.message.streaming
+        ? null
+        : teamPlanReply(props.message.body),
+  );
+  const body = () =>
+    teamPlan() ?? system() ?? design() ?? routine()?.text ?? quietBody() ?? quick().text;
   // A routine step carries the earlier step's result, so it folds sooner.
   const collapsible = () =>
     props.message.author === "you" &&
@@ -1385,6 +1418,25 @@ export function Conversation(props: ConversationProps) {
   const [avatarModel, setAvatarModel] = createSignal<CrewAvatar | null>(null);
   const [browserAddress, setBrowserAddress] = createSignal("https://www.google.com");
   const [scheduleMode, setScheduleMode] = createSignal(false);
+  /**
+   * The exact model, effort and "run on schedule" sit behind one "More options" button when the
+   * simple Quick / Careful / Free choice is on screen. The owner's own choice is remembered, and
+   * the row always shows while a schedule is being set or a model change is waiting.
+   */
+  const [extrasChoice, setExtrasChoice] = createSignal<boolean | null>(storedExtrasChoice());
+  const extrasOpen = () =>
+    scheduleMode() ||
+    Boolean(pendingRuntimeDetail()) ||
+    (extrasChoice() ?? !featureOn("simple-home"));
+  function toggleExtras() {
+    const next = !extrasOpen();
+    setExtrasChoice(next);
+    try {
+      window.localStorage.setItem(EXTRAS_CHOICE_KEY, next ? "open" : "closed");
+    } catch {
+      // The choice still holds until the app closes.
+    }
+  }
   const [cadenceDraft, setCadenceDraft] = createSignal<CadenceDraft>(defaultCadenceDraft());
   const [scheduleNotice, setScheduleNotice] = createSignal<string | null>(null);
   const [handBackNote, setHandBackNote] = createSignal("");
@@ -1496,7 +1548,7 @@ export function Conversation(props: ConversationProps) {
   const [browserPanelWidth, setBrowserPanelWidth] = createSignal(
     readPanelWidth(
       BROWSER_PANEL_STORAGE_KEY,
-      BROWSER_PANEL_DEFAULT,
+      browserPanelDefault(),
       BROWSER_PANEL_MIN,
       BROWSER_PANEL_MAX,
     ),
@@ -2931,6 +2983,8 @@ export function Conversation(props: ConversationProps) {
           onCancel={props.onCancelQueuedMessage}
           onStop={props.onStop}
           onSteer={(deliveryId) => props.onSendQueuedNow?.(deliveryId)}
+          onEdit={props.onEditQueuedMessage}
+          onMove={props.onMoveQueuedMessage}
         />
         <InterruptedTaskCard
           botId={props.bot?.id ?? ""}
@@ -3316,6 +3370,31 @@ export function Conversation(props: ConversationProps) {
             now={activityNow()}
             activeSince={activeSince()}
           />
+          <Show when={props.prompt}>
+            {(prompt) => (
+              <PromptCard questions={prompt().questions} onSubmit={props.onAnswerPrompt} />
+            )}
+          </Show>
+          <For each={props.secureInputs ?? []}>
+            {(request) => (
+              <SecureInputCard
+                request={request}
+                onSubmit={(id, value) =>
+                  props.onSubmitSecureInput?.(id, value) ?? Promise.resolve()
+                }
+                onFillFromVault={props.onFillSecureInputFromVault}
+                onTakeOver={(id) => props.onTakeOverSecureInput?.(id)}
+                onDismiss={(id) => props.onDismissSecureInput?.(id)}
+              />
+            )}
+          </For>
+        </Show>
+      </div>
+
+      <div class="composer-wrap">
+        {/* A decision waiting for the owner stays docked above the message box: the chat keeps
+            growing above it while the coworker works, so the buttons never move under the pointer. */}
+        <div class="approval-dock">
           <Show when={props.pendingApprovals?.length && props.onDecideApproval}>
             <Tip id="first-approval" text="tipApproval" />
             <ul class="approval-list inline-approvals" aria-label={t("approvals")}>
@@ -3334,27 +3413,7 @@ export function Conversation(props: ConversationProps) {
               </For>
             </ul>
           </Show>
-          <Show when={props.prompt}>
-            {(prompt) => (
-              <PromptCard questions={prompt().questions} onSubmit={props.onAnswerPrompt} />
-            )}
-          </Show>
-          <For each={props.secureInputs ?? []}>
-            {(request) => (
-              <SecureInputCard
-                request={request}
-                onSubmit={(id, value) =>
-                  props.onSubmitSecureInput?.(id, value) ?? Promise.resolve()
-                }
-                onTakeOver={(id) => props.onTakeOverSecureInput?.(id)}
-                onDismiss={(id) => props.onDismissSecureInput?.(id)}
-              />
-            )}
-          </For>
-        </Show>
-      </div>
-
-      <div class="composer-wrap">
+        </div>
         <Tip
           id="chat-follow-up"
           text="tipChatFollowUp"
@@ -3534,6 +3593,26 @@ export function Conversation(props: ConversationProps) {
             />
           </div>
           <div class="composer-toolbar">
+            <Show when={props.bot && !scheduleMode()}>
+              <button
+                type="button"
+                class="composer-icon-button composer-more"
+                aria-expanded={extrasOpen()}
+                aria-label={t(extrasOpen() ? "composerLess" : "composerMore")}
+                title={t(extrasOpen() ? "composerLess" : "composerMore")}
+                onClick={toggleExtras}
+              >
+                <svg aria-hidden="true" viewBox="0 0 20 20" class="composer-glyph">
+                  <path
+                    d="M10 4.5v11M4.5 10h11"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </Show>
             <button
               type="button"
               class="composer-icon-button"
@@ -3559,38 +3638,40 @@ export function Conversation(props: ConversationProps) {
                   onChange={(model) => void selectAndConfirmModel(model)}
                 />
               </Show>
-              <ProviderModelPicker
-                value={settingsModel()}
-                modelOptions={props.modelOptions}
-                agentStatus={props.agentStatus}
-                disabled={!agentReady()}
-                disabledReason={t("modelConnectHint")}
-                onChange={(model) => void selectAndConfirmModel(model)}
-              />
-              <label
-                class="composer-effort"
-                title={
-                  reasoningOptions().length < 2
-                    ? t("composerEffortSingle")
-                    : t("composerEffortHint")
-                }
-              >
-                <span class="composer-effort-label">{t("composerEffort")}</span>
-                <select
-                  value={settingsReasoning()}
-                  aria-label={t("composerEffort")}
-                  disabled={!agentReady() || reasoningOptions().length < 2}
-                  onChange={(event) => {
-                    const reasoningEffort = event.currentTarget.value as AgentReasoningEffort;
-                    setSettingsReasoning(reasoningEffort);
-                    void saveBotPatch({ reasoningEffort });
-                  }}
+              <Show when={extrasOpen()}>
+                <ProviderModelPicker
+                  value={settingsModel()}
+                  modelOptions={props.modelOptions}
+                  agentStatus={props.agentStatus}
+                  disabled={!agentReady()}
+                  disabledReason={t("modelConnectHint")}
+                  onChange={(model) => void selectAndConfirmModel(model)}
+                />
+                <label
+                  class="composer-effort"
+                  title={
+                    reasoningOptions().length < 2
+                      ? t("composerEffortSingle")
+                      : t("composerEffortHint")
+                  }
                 >
-                  <For each={reasoningOptions()}>
-                    {(effort) => <option value={effort}>{reasoningLabel(effort)}</option>}
-                  </For>
-                </select>
-              </label>
+                  <span class="composer-effort-label">{t("composerEffort")}</span>
+                  <select
+                    value={settingsReasoning()}
+                    aria-label={t("composerEffort")}
+                    disabled={!agentReady() || reasoningOptions().length < 2}
+                    onChange={(event) => {
+                      const reasoningEffort = event.currentTarget.value as AgentReasoningEffort;
+                      setSettingsReasoning(reasoningEffort);
+                      void saveBotPatch({ reasoningEffort });
+                    }}
+                  >
+                    <For each={reasoningOptions()}>
+                      {(effort) => <option value={effort}>{reasoningLabel(effort)}</option>}
+                    </For>
+                  </select>
+                </label>
+              </Show>
               <Show when={pendingRuntimeDetail()}>
                 {(detail) => (
                   <span class="header-model-pending" title={detail()}>
@@ -3624,19 +3705,21 @@ export function Conversation(props: ConversationProps) {
               }}
               onError={setComposerError}
             />
-            <button
-              type="button"
-              role="switch"
-              class="schedule-toggle"
-              classList={{ "schedule-toggle-on": scheduleMode() }}
-              aria-checked={scheduleMode()}
-              onClick={() => setScheduleMode((value) => !value)}
-            >
-              <span class="schedule-toggle-track" aria-hidden="true">
-                <span />
-              </span>
-              {t("runOnSchedule")}
-            </button>
+            <Show when={extrasOpen()}>
+              <button
+                type="button"
+                role="switch"
+                class="schedule-toggle"
+                classList={{ "schedule-toggle-on": scheduleMode() }}
+                aria-checked={scheduleMode()}
+                onClick={() => setScheduleMode((value) => !value)}
+              >
+                <span class="schedule-toggle-track" aria-hidden="true">
+                  <span />
+                </span>
+                {t("runOnSchedule")}
+              </button>
+            </Show>
             <span class="composer-toolbar-spacer" />
             <Show when={props.activeTurnId && !scheduleMode()}>
               <button
@@ -3834,7 +3917,7 @@ export function Conversation(props: ConversationProps) {
             controls="browser-side-panel"
             direction="right"
             value={browserPanelWidth()}
-            defaultValue={BROWSER_PANEL_DEFAULT}
+            defaultValue={browserPanelDefault()}
             min={BROWSER_PANEL_MIN}
             max={maxBrowserPanelWidth}
             onResize={setBrowserPanelWidth}

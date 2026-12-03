@@ -57,6 +57,20 @@ agent workspace files.
 The diagnostics export contains application and CLI versions, capability states, and aggregate queue
 counts. It contains no conversations, visited URLs, account email, file contents, or local file paths.
 
+## Daily count and app health (Windows app)
+
+Both are off until you say yes, and both can be turned off in Settings, About.
+
+- Daily count: a random number made for this copy, the app version, how it was installed, whether
+  it is the first day, and the time zone. Once a day.
+- App health (from 0.38.0, a separate yes, sent only with the daily count): Windows version, app
+  language, memory as a range, time to open, number of opens, number of crashes by kind, which of
+  the app's own screens were opened (counts only), and the version updated from.
+
+Never sent: chats, files, prompts, names, emails, phone numbers, passwords, keys, device names or
+serial numbers, website addresses, location. The IP address is not stored. Turning app health off
+deletes what was counted so far.
+
 ## Delete your data
 
 Quit Sahkarmi, then remove the Sahkarmi folders listed above. Removing

@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { basename, extname, join } from "node:path";
 import type {
   AgentEvent,
   ApprovalRequest,
@@ -79,6 +79,8 @@ export interface TelegramAgent {
   listRoutines?(): Array<{ id: string; name: string; enabled: boolean }>;
   /** Starts a routine now, exactly as "Run now" in the app does. Rejects with the reason. */
   runRoutine?(id: string): Promise<unknown>;
+  /** /stop: stops the coworker's current run, as the Stop button does. False: nothing running. */
+  stopCoworker?(botId: string): Promise<boolean>;
 }
 
 export interface TelegramBridgeOptions {
@@ -103,14 +105,29 @@ export interface TelegramBridgeOptions {
   now?: () => number;
   /** Encrypts the bot token in telegram.json (DPAPI). Without one it is stored as before. */
   codec?: SecretCodec;
+  /** Where photos, files and voice notes sent from Telegram are saved for the coworker. */
+  inboxFolder?: string;
+}
+
+interface TelegramFile {
+  file_id: string;
+  file_size?: number;
+  file_name?: string;
+  mime_type?: string;
 }
 
 interface TelegramUpdate {
   update_id: number;
   message?: {
     message_id?: number;
-    reply_to_message?: { message_id: number };
+    reply_to_message?: { message_id: number; text?: string; caption?: string };
     text?: string;
+    caption?: string;
+    photo?: TelegramFile[];
+    document?: TelegramFile;
+    voice?: TelegramFile;
+    audio?: TelegramFile;
+    video?: TelegramFile;
     from?: { id: number; username?: string; first_name?: string; is_bot?: boolean };
     chat: { id: number; type: string; first_name?: string; title?: string; username?: string };
   };
@@ -143,6 +160,117 @@ export function telegramChunks(text: string, limit = TELEGRAM_MESSAGE_LIMIT): st
   return chunks;
 }
 
+/** Telegram serves bot downloads up to this size. */
+export const TELEGRAM_DOWNLOAD_LIMIT = 20 * 1024 * 1024;
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/** Inline code is kept aside while the rest is formatted, so nothing inside it changes. */
+const CODE_MARK = "\u0001";
+
+function inlineHtml(text: string): string {
+  const codes: string[] = [];
+  let out = escapeHtml(text).replace(/`([^`\n]+)`/g, (_all, code: string) => {
+    codes.push(`<code>${code}</code>`);
+    return `${CODE_MARK}${codes.length - 1}${CODE_MARK}`;
+  });
+  out = out
+    .replace(/^#{1,6}\s+(.+)$/gm, "<b>$1</b>")
+    .replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>")
+    .replace(/^(\s*)[-*]\s+/gm, "$1• ")
+    .replace(
+      /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      (_all, label: string, url: string) => `<a href="${url.replace(/"/g, "&quot;")}">${label}</a>`,
+    );
+  return out.replace(
+    new RegExp(`${CODE_MARK}(\\d+)${CODE_MARK}`, "g"),
+    (_all, index: string) => codes[Number(index)] ?? "",
+  );
+}
+
+/**
+ * A coworker's Markdown as Telegram HTML: bold, headings, lists, links, inline code and code
+ * blocks. Everything else is escaped, so the text can never break the message.
+ */
+export function telegramHtml(markdown: string): string {
+  const parts = markdown.split(/^```[^\n]*$/m);
+  return parts
+    .map((part, index) =>
+      index % 2 === 1 ? `<pre>${escapeHtml(part.replace(/^\n|\n$/g, ""))}</pre>` : inlineHtml(part),
+    )
+    .join("");
+}
+
+/** What the coworker is told about a file the owner sent from Telegram. */
+export function telegramFileNote(kind: string, path: string, caption: string): string {
+  const note = `[The owner sent a ${kind} from Telegram. It is saved at: ${path}]`;
+  return caption ? `${note}\n\n${caption}` : note;
+}
+
+/** The message the owner replied to, quoted so the coworker knows what "this" means. */
+export function withReplyQuote(text: string, quoted: string | undefined): string {
+  const source = (quoted ?? "").trim();
+  if (!source) return text;
+  const short = source.length > 600 ? `${source.slice(0, 600)}…` : source;
+  const quote = short
+    .split("\n")
+    .map((line) => `> ${line}`)
+    .join("\n");
+  return `${quote}\n\n${text}`;
+}
+
+interface TelegramAttachment {
+  id: string;
+  kind: "photo" | "file" | "voice note" | "audio file" | "video";
+  size: number;
+  name?: string;
+  extension: string;
+}
+
+/** The photo, file or voice note in a message, if any (the largest size of a photo). */
+export function telegramAttachment(
+  message: NonNullable<TelegramUpdate["message"]>,
+): TelegramAttachment | null {
+  const photo = message.photo?.at(-1);
+  if (photo)
+    return { id: photo.file_id, kind: "photo", size: photo.file_size ?? 0, extension: ".jpg" };
+  const pick = (
+    file: TelegramFile | undefined,
+    kind: TelegramAttachment["kind"],
+    extension: string,
+  ) =>
+    file
+      ? { id: file.file_id, kind, size: file.file_size ?? 0, name: file.file_name, extension }
+      : null;
+  return (
+    pick(message.document, "file", "") ??
+    pick(message.voice, "voice note", ".ogg") ??
+    pick(message.audio, "audio file", ".mp3") ??
+    pick(message.video, "video", ".mp4")
+  );
+}
+
+function safeFileName(name: string): string {
+  return (
+    name
+      .replace(/[^\p{L}\p{N}._ -]+/gu, "_")
+      .trim()
+      .slice(0, 60) || "file"
+  );
+}
+
+const BOT_COMMANDS = [
+  { command: "coworkers", description: "Pick the coworker to talk to" },
+  { command: "status", description: "Who you are talking to and what is waiting" },
+  { command: "stop", description: "Stop what the coworker is doing now" },
+  { command: "pending", description: "Approvals waiting for you" },
+  { command: "routines", description: "Your routines" },
+  { command: "ceo", description: "Talk to your workspace CEO" },
+  { command: "help", description: "Show all commands" },
+];
+
 function newPairingCode(): string {
   return String(randomInt(100_000, 1_000_000));
 }
@@ -160,8 +288,11 @@ export const PAIRING_MAX_ATTEMPTS = 5;
 export const PAIRING_COOLDOWN_MS = 10 * 60_000;
 
 const HELP = [
-  "Write to your Sahkarmi coworker here, as in the app.",
+  "Write to your Sahkarmi coworker here, as in the app. Photos, files and voice notes reach",
+  "the coworker too; reply to one of its messages to ask about that message.",
   "/coworkers - pick the coworker to talk to",
+  "/status - who you are talking to, and what is waiting for you",
+  "/stop - stop what the coworker is doing now",
   "/use <name or number> - talk to another coworker",
   "/ceo - talk to the CEO of your workspace",
   "",
@@ -248,6 +379,28 @@ function expiryOf(approval: ApprovalRequest, now = Date.now()): string {
 }
 
 /**
+ * Saves a received file under a name not yet used. Photos of one album arrive in the same
+ * second with the same name, so a taken name gets -2, -3 and so on; nothing is overwritten.
+ */
+export async function saveWithoutOverwrite(
+  folder: string,
+  name: string,
+  ext: string,
+  data: Buffer,
+): Promise<string | null> {
+  for (let copy = 1; copy <= 50; copy += 1) {
+    const target = join(folder, `${name}${copy > 1 ? `-${copy}` : ""}${ext}`);
+    try {
+      await writeFile(target, data, { flag: "wx" });
+      return target;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+    }
+  }
+  return null;
+}
+
+/**
  * Lets the owner chat with their coworkers from Telegram. The owner makes a bot with
  * @BotFather and pastes its token in Settings; then one chat is paired with a 6-digit code, and
  * only that chat is ever answered. Messages go into the coworker's normal queue, and the
@@ -294,6 +447,9 @@ export class TelegramBridge {
   readonly #codec: SecretCodec | null;
   /** The file still holds the token in plain text: sealed on the next save. */
   #plainTokenOnDisk = false;
+  readonly #inboxFolder: string | null;
+  /** The command menu is set once per token, not at every start. */
+  #commandsSetFor: string | null = null;
 
   constructor(options: TelegramBridgeOptions) {
     this.#now = options.now ?? (() => Date.now());
@@ -308,6 +464,7 @@ export class TelegramBridge {
       ? (options.envOwnerUserId as number)
       : null;
     this.#approvalsEnabled = options.approvalsEnabled !== false;
+    this.#inboxFolder = options.inboxFolder ?? null;
   }
 
   async initialize(): Promise<void> {
@@ -451,6 +608,7 @@ export class TelegramBridge {
     this.#startedAt = new Date().toISOString();
     this.#unsubscribe = this.#agent.subscribe((event) => void this.#onAgentEvent(event));
     this.#loop = this.#poll();
+    void this.#setCommandMenu();
     if (this.#agent.sweepExpiredApprovals) {
       // Deadlines must pass even when no one touches Telegram for hours.
       this.#sweepTimer = setInterval(
@@ -588,10 +746,13 @@ export class TelegramBridge {
     }
     const message = update.message;
     const state = this.#state;
-    if (!message || !state || typeof message.text !== "string") return;
+    if (!message || !state) return;
+    const file = telegramAttachment(message);
+    // Text, or a photo, file or voice note (its caption is the text).
+    if (typeof message.text !== "string" && !file) return;
     const chat = message.chat;
     const from = message.from;
-    const text = message.text.trim();
+    const text = (message.text ?? message.caption ?? "").trim();
     if (state.chatId == null) {
       // Only a private chat that sends the code shown in Settings can pair.
       if (chat.type !== "private") return;
@@ -646,8 +807,17 @@ export class TelegramBridge {
     // Everyone else is ignored: answering would tell a stranger this bot is alive.
     if (chat.id !== state.chatId) return;
 
-    if (await this.#handleSecureReply(message, text)) return;
+    // A secret is only ever typed: a photo or file is never taken as one.
+    if (!file && (await this.#handleSecureReply(message, text))) return;
 
+    if (/^\/stop(?:@\w+)?\s*$/i.test(text)) {
+      await this.#stopCoworker(chat.id, from);
+      return;
+    }
+    if (/^\/status(?:@\w+)?\s*$/i.test(text)) {
+      await this.#sendStatus(chat.id);
+      return;
+    }
     if (/^\/(help|start)\b/.test(text)) {
       await this.#send(chat.id, HELP);
       return;
@@ -737,8 +907,33 @@ export class TelegramBridge {
       state.coworkerId = coworker.id;
       await this.#save();
     }
+    let body = text;
+    if (file) {
+      const saved = await this.#saveAttachment(file).catch((error: unknown) => {
+        this.#log("warn", "Telegram file not saved", String(error));
+        return null;
+      });
+      if (!saved) {
+        await this.#send(
+          chat.id,
+          file.size > TELEGRAM_DOWNLOAD_LIMIT
+            ? "That file is over 20 MB, the most Telegram lets a bot download. Send it on the computer instead."
+            : "That file could not be saved. Try again, or send it on the computer.",
+        );
+        return;
+      }
+      body = telegramFileNote(file.kind, saved, text);
+    }
+    body = withReplyQuote(
+      body,
+      message.reply_to_message?.text ?? message.reply_to_message?.caption,
+    );
     this.#following.set(coworker.id, Date.now() + PENDING_TTL_MS);
-    const receipt = await this.#agent.sendMessage({ botId: coworker.id, text, remote: true });
+    const receipt = await this.#agent.sendMessage({
+      botId: coworker.id,
+      text: body,
+      remote: true,
+    });
     const deliveryId = receipt.deliveries[0]?.id;
     if (deliveryId) this.#pending.push({ botId: coworker.id, deliveryId, createdAt: Date.now() });
     this.#showTyping();
@@ -1328,7 +1523,7 @@ export class TelegramBridge {
         (status === "completed"
           ? "Done (no written reply). Open Sahkarmi to see what changed."
           : `The coworker could not finish (${status}). Open Sahkarmi to see why.`);
-      for (const chunk of telegramChunks(text)) await this.#send(chatId, chunk);
+      for (const chunk of telegramChunks(text)) await this.#sendFormatted(chatId, chunk);
     }
   }
 
@@ -1358,7 +1553,7 @@ export class TelegramBridge {
     if (replies.length === 0) return;
     const name = this.#agent.listBots().find((bot) => bot.id === botId)?.name ?? "Your coworker";
     for (const chunk of telegramChunks(`${name}: ${replies.join("\n\n")}`)) {
-      await this.#send(chatId, chunk);
+      await this.#sendFormatted(chatId, chunk);
     }
   }
 
@@ -1474,6 +1669,100 @@ export class TelegramBridge {
       throw new Error("Telegram is not connected. Pair it in Settings → Telegram first.");
     }
     for (const chunk of telegramChunks(text)) await this.#send(chatId, chunk);
+  }
+
+  /** A coworker's reply, with its Markdown shown as Telegram formatting; plain text if refused. */
+  async #sendFormatted(chatId: number, text: string): Promise<void> {
+    if (!this.#state) return;
+    const html = telegramHtml(text);
+    if (html.length <= TELEGRAM_MESSAGE_LIMIT && html !== escapeHtml(text)) {
+      try {
+        await this.#call(this.#state.token, "sendMessage", {
+          chat_id: chatId,
+          text: html,
+          parse_mode: "HTML",
+          link_preview_options: { is_disabled: true },
+        });
+        return;
+      } catch {
+        // Telegram could not read the formatting: the words still arrive, as plain text.
+      }
+    }
+    await this.#send(chatId, text);
+  }
+
+  /** The "/" menu in Telegram. A failure only means no menu: commands still work typed. */
+  async #setCommandMenu(): Promise<void> {
+    const token = this.#state?.token;
+    if (!token || this.#commandsSetFor === token) return;
+    try {
+      await this.#call(token, "setMyCommands", { commands: BOT_COMMANDS });
+      this.#commandsSetFor = token;
+    } catch (error) {
+      this.#log("info", "Telegram command menu not set", String(error));
+    }
+  }
+
+  /** /stop: the same as the Stop button, for the coworker this chat talks to. Owner only. */
+  async #stopCoworker(chatId: number, from: { id: number; is_bot?: boolean } | undefined) {
+    const ownerId = this.#ownerUserId();
+    if (ownerId != null && (from?.id !== ownerId || from.is_bot === true)) return;
+    const coworker = this.#coworker();
+    if (!coworker || !this.#agent.stopCoworker) {
+      await this.#send(chatId, "Nothing to stop.");
+      return;
+    }
+    const stopped = await this.#agent.stopCoworker(coworker.id).catch(() => false);
+    await this.#send(
+      chatId,
+      stopped ? `${coworker.name} stopped.` : `${coworker.name} is not working on anything now.`,
+    );
+  }
+
+  /** /status: who this chat talks to, whether it is working, and what waits for the owner. */
+  async #sendStatus(chatId: number): Promise<void> {
+    const coworker = this.#coworker();
+    const lines: string[] = [];
+    if (coworker) {
+      const snapshot = await this.#agent.readConversation(coworker.id).catch(() => null);
+      lines.push(
+        `Talking to ${coworker.name}: ${snapshot?.activeTurnId ? "working now (/stop to stop it)" : "free"}.`,
+      );
+    } else {
+      lines.push("No coworker chosen. Send /coworkers.");
+    }
+    const approvals = (this.#agent.listApprovals?.() ?? []).filter(
+      (approval) => approval.status === "pending",
+    );
+    lines.push(
+      approvals.length
+        ? `${approvals.length} approval(s) waiting: /pending`
+        : "No approvals waiting.",
+    );
+    const secure = this.#agent.listSecureInputs?.() ?? [];
+    if (secure.length) lines.push(`${secure.length} sign-in request(s) waiting for you.`);
+    await this.#send(chatId, lines.join("\n"));
+  }
+
+  /** Downloads a photo, file or voice note into the inbox folder; returns where it went. */
+  async #saveAttachment(file: TelegramAttachment): Promise<string | null> {
+    const token = this.#state?.token;
+    if (!token || !this.#inboxFolder || file.size > TELEGRAM_DOWNLOAD_LIMIT) return null;
+    const info = await this.#call<{ file_path?: string; file_size?: number }>(token, "getFile", {
+      file_id: file.id,
+    });
+    if (!info.file_path || (info.file_size ?? 0) > TELEGRAM_DOWNLOAD_LIMIT) return null;
+    const response = await this.#fetch(`${API}/file/bot${token}/${info.file_path}`, {
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (!response.ok) return null;
+    const data = Buffer.from(await response.arrayBuffer());
+    if (data.length > TELEGRAM_DOWNLOAD_LIMIT) return null;
+    await mkdir(this.#inboxFolder, { recursive: true });
+    const stamp = new Date(this.#now()).toISOString().replace(/[:.]/g, "-").slice(0, 19);
+    const ext = extname(info.file_path) || file.extension;
+    const base = safeFileName(file.name ? basename(file.name, extname(file.name)) : file.kind);
+    return saveWithoutOverwrite(this.#inboxFolder, `${stamp}-${base}`, ext, data);
   }
 
   async #send(chatId: number, text: string): Promise<void> {

@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, onMount, Show } from "solid-js";
+import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import type { SecureInputKind, SecureInputRequest } from "../../../shared/ipc";
 import { type MessageKey, t } from "../i18n";
 
@@ -15,6 +15,8 @@ interface SecureInputCardProps {
   onSubmit: (id: string, value: string) => Promise<void>;
   onTakeOver: (id: string) => void;
   onDismiss: (id: string) => void;
+  /** Types a saved login into the page; it never reaches the screen. */
+  onFillFromVault?: (id: string, loginId: string) => Promise<void>;
 }
 
 /**
@@ -49,6 +51,24 @@ export function SecureInputCard(props: SecureInputCardProps) {
       setValue("");
     });
   });
+
+  async function fillFromVault(loginId: string) {
+    if (busy() || !props.onFillFromVault) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await props.onFillFromVault(props.request.id, loginId);
+    } catch (failure) {
+      setError(
+        String(failure instanceof Error ? failure.message : failure).replace(
+          /^Error invoking remote method '[^']+': (Error: )?/,
+          "",
+        ),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function submit() {
     const typed = value();
@@ -127,6 +147,19 @@ export function SecureInputCard(props: SecureInputCardProps) {
           {revealed() ? t("secureHide") : t("secureShow")}
         </button>
       </form>
+      <Show when={props.onFillFromVault && props.request.vaultMatches?.length}>
+        <div class="secure-input-vault">
+          <span>{t("vaultFillFrom")}</span>
+          <For each={props.request.vaultMatches ?? []}>
+            {(match) => (
+              <button type="button" disabled={busy()} onClick={() => void fillFromVault(match.id)}>
+                {t("vaultFill")}: {match.label}
+                {match.usernameHint ? ` (${match.usernameHint})` : ""}
+              </button>
+            )}
+          </For>
+        </div>
+      </Show>
       <Show when={error()}>
         <p class="secure-input-error" role="alert">
           {error()}

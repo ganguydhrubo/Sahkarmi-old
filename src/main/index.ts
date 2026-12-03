@@ -1,7 +1,7 @@
 import { execFile, spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
-import { homedir } from "node:os";
+import { mkdir, readFile, stat, statfs, writeFile } from "node:fs/promises";
+import { homedir, release as osRelease, totalmem } from "node:os";
 import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
 import {
   app,
@@ -39,6 +39,7 @@ import { BotStore } from "../backend/bot-store";
 import { createCoworkerBrowser } from "../backend/browser-factory";
 import { configureBrowserGuards } from "../backend/browser-guard";
 import type { CoworkerBrowser } from "../backend/browser-host";
+import { BrowserProfileStore } from "../backend/browser-profiles";
 import { browserPagesFromAudit } from "../backend/browser-state";
 import { BudgetStore } from "../backend/budget-store";
 import { BusinessStore } from "../backend/business-store";
@@ -56,6 +57,7 @@ import { CustomSkills, parseSkillMarkdown } from "../backend/custom-skills";
 import { DesktopHost, type DesktopHostLike } from "../backend/desktop/desktop-host";
 import { DesktopMacHost, type MacDesktopPermission } from "../backend/desktop/desktop-mac-host";
 import { desktopControlSupported } from "../backend/desktop/desktop-tools";
+import { DeviceService, devicesForCoworker, windowsDeviceReader } from "../backend/devices";
 import { EngineSettingsStore } from "../backend/engine-settings";
 import { FeatureRegistry } from "../backend/feature-registry";
 import { DEFAULT_GEMINI_ACCOUNT_ID, GeminiAccountStore } from "../backend/gemini-accounts";
@@ -68,6 +70,7 @@ import { onCorruptFileRecovered } from "../backend/json-file";
 import type { KnowledgeApi } from "../backend/knowledge/knowledge-api";
 import { KnowledgeHost } from "../backend/knowledge/knowledge-host";
 import { closeLeftoverEngines, SAHKARMI_LAUNCH_MARKERS } from "../backend/leftover-processes";
+import { LoginVault } from "../backend/login-vault";
 import { useTerminalPathOnMac } from "../backend/mac-path";
 import { MailboxStore } from "../backend/mailbox-store";
 import {
@@ -80,7 +83,15 @@ import { SharedMcpBridge } from "../backend/mcp/shared-bridge";
 import { serverEnvironment } from "../backend/mcp/windows-env";
 import { McpServerStore } from "../backend/mcp-servers";
 import { readMemory, setMemoryBudget } from "../backend/memory-pressure";
+import { MyChromeBridge } from "../backend/my-chrome-bridge";
 import { OrchestratorStore } from "../backend/orchestrator-store";
+import {
+  fetchModelNames,
+  isLocalAddress,
+  normaliseBaseUrl,
+  OWN_AI_DEFAULT_URL,
+  OwnAiStore,
+} from "../backend/own-ai";
 import { classifyCommand } from "../backend/permission-policy";
 import { PermissionService } from "../backend/permission-service";
 import { PinStore } from "../backend/pin-store";
@@ -90,6 +101,7 @@ import { designRoutine } from "../backend/routine-designer";
 import { createRoutineExecutor } from "../backend/routine-executor";
 import { importDesktopRoutinesOnce } from "../backend/routine-import";
 import { parseRoutineCadence, parseRoutineTrigger, RoutineStore } from "../backend/routine-store";
+import { RoutineWebhooks } from "../backend/routine-webhooks";
 import { RunEventStore } from "../backend/run-events";
 import { parseCadence, ScheduleStore } from "../backend/schedule-store";
 import { SecretCodec, SecretStore } from "../backend/secret-store";
@@ -102,6 +114,7 @@ import { ensureTeamMember } from "../backend/team-members";
 import { TelegramBridge } from "../backend/telegram-bridge";
 import { type InstallChannel, UsagePing } from "../backend/usage-ping";
 import { UsageService } from "../backend/usage-service";
+import { ramBand, UsageSignals } from "../backend/usage-signals";
 import { VerificationRepairEngine } from "../backend/verification-repair-engine";
 import { VoiceService } from "../backend/voice/voice-service";
 import {
@@ -149,6 +162,7 @@ import {
   type McpServerInput,
   type OpenAttachmentInput,
   type OpenSharedFileInput,
+  type OwnAiKind,
   PERMISSION_CATEGORIES,
   PERMISSION_LEVELS,
   type PermissionCategory,
@@ -190,8 +204,10 @@ import {
 import { AiRuntimeService } from "./ai-runtime-service";
 import { AppLog } from "./app-log";
 import { BackgroundTray, shouldHideToTray } from "./background-tray";
+import { measureAndNoteCaches, renameNotedCaches } from "./cache-trim";
 import { useOwnClaudeAccount } from "./claude-account";
 import { pruneCrashDumps, redactErrorForLog } from "./crash-dumps";
+import { applyGpuGuard } from "./gpu-guard";
 import {
   cleanStorage,
   exportDiagnostics,
@@ -200,7 +216,11 @@ import {
 } from "./maintenance-service";
 import { cleanUpRuntimes, markRuntimeStarted } from "./runtime-cleanup";
 import { readSetupState, writeSetupState } from "./setup-store";
-import { removeOrphanGeminiHomes, removeOrphanPartitions } from "./storage-cleanup";
+import {
+  removeOrphanGeminiHomes,
+  removeOrphanPartitions,
+  removeOrphanProfilePartitions,
+} from "./storage-cleanup";
 import { handleTrusted } from "./trusted-ipc";
 import { isTrustedRendererUrl } from "./trusted-renderer";
 import {
@@ -209,6 +229,7 @@ import {
   supportsInstalledUpdates,
   UpdateService,
 } from "./update-service";
+import { fitWindow } from "./window-fit";
 import {
   installedByInstaller,
   installFailureReason,
@@ -247,6 +268,18 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 const appLog = new AppLog(app.getPath("userData"));
+
+// Graphics driver resets (Windows) must not close Sahkarmi; see gpu-guard.ts.
+if (
+  applyGpuGuard(app, app.getPath("userData"), (message, details) =>
+    appLog.write("warn", message, details),
+  )
+) {
+  appLog.write(
+    "info",
+    "safe graphics on: hardware graphics is off for a few days after GPU crashes",
+  );
+}
 
 // Crash dumps are written locally only (nothing is uploaded) next to the app data, so a crash
 // can be looked at; pruneCrashDumps keeps the newest few.
@@ -341,6 +374,40 @@ let aiRuntimeService: AiRuntimeService | null = null;
 let scheduleStore: ScheduleStore | null = null;
 let knowledgeService: KnowledgeApi | null = null;
 let routineStore: RoutineStore | null = null;
+let routineWebhooks: RoutineWebhooks | null = null;
+let loginVault: LoginVault | null = null;
+let ownAi: OwnAiStore | null = null;
+let browserProfiles: BrowserProfileStore | null = null;
+let deviceService: DeviceService | null = null;
+let devicesOn: () => boolean = () => false;
+
+function requireDevices(): DeviceService {
+  if (!deviceService) throw new Error("Still starting. Try again in a moment.");
+  return deviceService;
+}
+
+function requireBrowserProfiles(): BrowserProfileStore {
+  if (!browserProfiles) throw new Error("Still starting. Try again in a moment.");
+  return browserProfiles;
+}
+
+function requireOwnAi(): OwnAiStore {
+  if (!ownAi) throw new Error("Still starting. Try again in a moment.");
+  return ownAi;
+}
+
+function ownAiKind(value: unknown): OwnAiKind {
+  return value === "ollama" || value === "lmstudio" ? value : "openai-compatible";
+}
+
+function requireVault(): LoginVault {
+  if (!loginVault) throw new Error("The vault is still starting. Try again in a moment.");
+  return loginVault;
+}
+
+function vaultState(vault: LoginVault) {
+  return { available: vault.available, logins: vault.list() };
+}
 let telegramBridge: TelegramBridge | null = null;
 let hostServer: HostServer | null = null;
 /** Started by Windows at sign-in for Sahkarmi Host: stay in the tray until the owner opens it. */
@@ -722,6 +789,22 @@ function registerTelegramIpc(telegram: TelegramBridge): void {
   );
 }
 
+function registerMyChromeIpc(myChrome: MyChromeBridge | null): void {
+  const need = (): MyChromeBridge => {
+    if (!myChrome) throw new Error("My Chrome is not available in this copy of Sahkarmi.");
+    return myChrome;
+  };
+  handleTrusted(IPC_CHANNELS.myChromeStatus, () => need().status());
+  handleTrusted(IPC_CHANNELS.myChromeSetEnabled, (input: unknown) =>
+    need().setEnabled(isObject(input) && input.enabled === true),
+  );
+  handleTrusted(IPC_CHANNELS.myChromeNewCode, () => need().newCode());
+  handleTrusted(IPC_CHANNELS.myChromeOpenFolder, async () => {
+    const error = await shell.openPath(need().status().extensionFolder);
+    if (error) throw new Error(error);
+  });
+}
+
 function registerHostIpc(host: HostServer): void {
   const refreshTray = <T>(value: T): T => {
     backgroundTray?.refresh();
@@ -839,6 +922,14 @@ function registerIpcHandlers(
     mailbox,
   };
   handleTrusted(IPC_CHANNELS.maintenanceStorageUsage, () => readStorageUsage(storageContext));
+  handleTrusted(IPC_CHANNELS.maintenanceDiskFree, async () => {
+    try {
+      const drive = await statfs(app.getPath("userData"));
+      return { freeBytes: drive.bavail * drive.bsize, totalBytes: drive.blocks * drive.bsize };
+    } catch {
+      return null;
+    }
+  });
   handleTrusted(IPC_CHANNELS.maintenanceStorageClean, (input: unknown) =>
     cleanStorage(storageContext, parseStorageClean(input)),
   );
@@ -866,6 +957,7 @@ function registerIpcHandlers(
     await business.clearBot(id);
     await permissions.deleteBotData(id);
     await pinStore?.deleteBotData(id);
+    await browserProfiles?.forgetBot(id).catch(() => undefined);
   }
 
   handleTrusted(IPC_CHANNELS.agentUpdateBot, (input: unknown) =>
@@ -983,6 +1075,18 @@ function registerIpcHandlers(
     const parsed = parseCancelQueuedMessage(input);
     return service.sendQueuedNow(parsed.botId, parsed.deliveryId);
   });
+  handleTrusted(IPC_CHANNELS.agentEditQueuedMessage, (input: unknown) => {
+    const parsed = parseCancelQueuedMessage(input);
+    const text = isObject(input) && typeof input.text === "string" ? input.text : null;
+    if (text === null) throw new Error("Invalid queued message edit.");
+    return service.editQueuedMessage(parsed.botId, parsed.deliveryId, text);
+  });
+  handleTrusted(IPC_CHANNELS.agentMoveQueuedMessage, (input: unknown) => {
+    const parsed = parseCancelQueuedMessage(input);
+    const direction = isObject(input) ? input.direction : null;
+    if (direction !== "up" && direction !== "down") throw new Error("Invalid queued message move.");
+    return service.moveQueuedMessage(parsed.botId, parsed.deliveryId, direction);
+  });
   handleTrusted(IPC_CHANNELS.agentSetQueuePaused, (input: unknown) => {
     const parsed = parseSetQueuePaused(input);
     return service.setQueuePaused(parsed.botId, parsed.paused);
@@ -1055,6 +1159,124 @@ function registerIpcHandlers(
   handleTrusted(IPC_CHANNELS.secureInputTakeOver, (id: unknown) =>
     service.takeOverSecureInput(requireString(id, "id")),
   );
+  handleTrusted(IPC_CHANNELS.secureInputFillFromVault, (input: unknown) => {
+    if (!isObject(input)) throw new Error("Invalid vault fill.");
+    return service.fillSecureInputFromVault(
+      requireString(input.id, "id"),
+      requireString(input.loginId, "loginId"),
+    );
+  });
+  handleTrusted(IPC_CHANNELS.ownAiList, () => requireOwnAi().list());
+  handleTrusted(IPC_CHANNELS.ownAiSave, async (input: unknown) => {
+    if (!isObject(input)) throw new Error("Invalid connection.");
+    const text = (value: unknown) => (typeof value === "string" ? value : undefined);
+    const list = await requireOwnAi().save({
+      id: text(input.id),
+      name: text(input.name),
+      kind: ownAiKind(input.kind),
+      baseUrl: requireString(input.baseUrl, "baseUrl"),
+      models: Array.isArray(input.models)
+        ? input.models.filter((model): model is string => typeof model === "string")
+        : [],
+      key: text(input.key),
+      clearKey: input.clearKey === true,
+    });
+    void service
+      .reloadOwnAi()
+      .catch((error) => appLog.write("warn", "OpenCode restart for own AI failed", String(error)));
+    return list;
+  });
+  handleTrusted(IPC_CHANNELS.ownAiRemove, async (id: unknown) => {
+    const list = await requireOwnAi().remove(requireString(id, "id"));
+    void service.reloadOwnAi().catch(() => undefined);
+    return list;
+  });
+  handleTrusted(IPC_CHANNELS.ownAiFindModels, async (input: unknown) => {
+    if (!isObject(input)) throw new Error("Invalid address.");
+    const kind = ownAiKind(input.kind);
+    const baseUrl = normaliseBaseUrl(kind, requireString(input.baseUrl, "baseUrl"));
+    if (!baseUrl) throw new Error("Type the address, for example http://127.0.0.1:11434.");
+    const typed = typeof input.key === "string" ? input.key.trim() : "";
+    const saved = typeof input.id === "string" ? requireOwnAi().keyFor(input.id, baseUrl) : null;
+    const key = typed || saved;
+    if (key && !isLocalAddress(baseUrl) && !baseUrl.startsWith("https:")) {
+      throw new Error("A key can only be sent to a service on this PC or one using https://.");
+    }
+    return fetchModelNames(baseUrl, key);
+  });
+  handleTrusted(IPC_CHANNELS.ownAiDetect, async () => {
+    const found: Array<{ kind: OwnAiKind; baseUrl: string; models: string[] }> = [];
+    await Promise.all(
+      (["ollama", "lmstudio"] as const).map(async (kind) => {
+        const baseUrl = OWN_AI_DEFAULT_URL[kind];
+        const models = await fetchModelNames(baseUrl, null, fetch, 1_500).catch(() => null);
+        if (models?.length) found.push({ kind, baseUrl, models });
+      }),
+    );
+    return found;
+  });
+  handleTrusted(IPC_CHANNELS.browserProfilesList, () => requireBrowserProfiles().state());
+  handleTrusted(IPC_CHANNELS.devicesState, () => requireDevices().state());
+  handleTrusted(IPC_CHANNELS.devicesRefresh, () => {
+    if (!devicesOn()) throw new Error("Devices is switched off in Settings → Features.");
+    return requireDevices().refresh();
+  });
+  handleTrusted(IPC_CHANNELS.browserProfilesSave, (input: unknown) => {
+    if (!isObject(input)) throw new Error("Invalid profile.");
+    return requireBrowserProfiles().save({
+      id: typeof input.id === "string" ? input.id : undefined,
+      name: requireString(input.name, "name"),
+      colour: typeof input.colour === "string" ? input.colour : undefined,
+    });
+  });
+  handleTrusted(IPC_CHANNELS.browserProfilesRemove, async (id: unknown) => {
+    const profileId = requireString(id, "id");
+    const profiles = requireBrowserProfiles();
+    // An id that is not a saved profile must not open (and then clear) a browser session.
+    if (!profiles.state().profiles.some((profile) => profile.id === profileId)) {
+      return profiles.state();
+    }
+    const { state, botIds } = await profiles.remove(profileId);
+    await browserHost?.releaseProfile?.(profileId, botIds);
+    return state;
+  });
+  handleTrusted(IPC_CHANNELS.browserProfilesAssign, async (input: unknown) => {
+    if (!isObject(input)) throw new Error("Invalid profile choice.");
+    const botId = requireString(input.botId, "botId");
+    const state = await requireBrowserProfiles().assign(
+      botId,
+      input.profileId === null ? null : requireString(input.profileId, "profileId"),
+    );
+    browserHost?.browserProfileChanged?.(botId);
+    return state;
+  });
+  handleTrusted(IPC_CHANNELS.vaultList, () => vaultState(requireVault()));
+  handleTrusted(IPC_CHANNELS.vaultSave, async (input: unknown) => {
+    if (!isObject(input)) throw new Error("Invalid login.");
+    const vault = requireVault();
+    const text = (value: unknown) => (typeof value === "string" ? value : undefined);
+    await vault.save({
+      id: text(input.id),
+      address: requireString(input.address, "address"),
+      label: text(input.label),
+      username: text(input.username),
+      password: text(input.password),
+    });
+    service.refreshSecureInputs();
+    return vaultState(vault);
+  });
+  handleTrusted(IPC_CHANNELS.vaultRemove, async (id: unknown) => {
+    const vault = requireVault();
+    await vault.remove(requireString(id, "id"));
+    service.refreshSecureInputs();
+    return vaultState(vault);
+  });
+  handleTrusted(IPC_CHANNELS.vaultImport, async (text: unknown) => {
+    if (typeof text !== "string") throw new Error("Invalid file.");
+    const result = await requireVault().importCsv(text);
+    service.refreshSecureInputs();
+    return result;
+  });
 
   handleTrusted(IPC_CHANNELS.teamListWorkspaces, () => service.listWorkspaces());
   handleTrusted(IPC_CHANNELS.teamCreateWorkspace, (name: unknown) =>
@@ -1485,6 +1707,24 @@ function registerIpcHandlers(
     if (!outcome.ok) throw new Error(outcome.error);
     return outcome.draft;
   });
+  handleTrusted(IPC_CHANNELS.routinesVersions, (routineId: unknown) =>
+    routines.versions(requireString(routineId, "routineId")),
+  );
+  handleTrusted(IPC_CHANNELS.routinesRestoreVersion, (input: unknown) => {
+    if (!isObject(input)) throw new Error("Invalid restore.");
+    return routines.restoreVersion(
+      requireString(input.routineId, "routineId"),
+      requireString(input.versionId, "versionId"),
+    );
+  });
+  handleTrusted(IPC_CHANNELS.routinesWebhook, (routineId: unknown) => {
+    const id = requireString(routineId, "routineId");
+    return routineWebhooks?.info(id) ?? { url: null, listening: false };
+  });
+  handleTrusted(IPC_CHANNELS.routinesNewWebhookKey, (routineId: unknown) => {
+    if (!routineWebhooks) throw new Error("Webhooks are not ready yet.");
+    return routineWebhooks.newKey(requireString(routineId, "routineId"));
+  });
   handleTrusted(IPC_CHANNELS.routinesRerunFrom, (input: unknown) => {
     if (!isObject(input)) throw new Error("Invalid rerun.");
     return routines.rerunFrom(
@@ -1684,12 +1924,24 @@ function rememberWindowState(window: BrowserWindow): void {
 function createWindow(): BrowserWindow {
   const icon = windowIcon();
   const saved = readWindowState();
+  // A small or zoomed screen (150% or 200% scaling) can be smaller than the usual window.
+  let workArea: { width: number; height: number } | null = null;
+  try {
+    workArea = (
+      saved?.x !== undefined && saved?.y !== undefined
+        ? screen.getDisplayNearestPoint({ x: saved.x, y: saved.y })
+        : screen.getPrimaryDisplay()
+    ).workAreaSize;
+  } catch {
+    workArea = null;
+  }
+  const fitted = fitWindow(saved, workArea);
   const window = new BrowserWindow({
-    width: saved?.width ?? 1200,
-    height: saved?.height ?? 820,
+    width: fitted.width,
+    height: fitted.height,
     ...(saved?.x !== undefined && saved?.y !== undefined ? { x: saved.x, y: saved.y } : {}),
-    minWidth: 960,
-    minHeight: 640,
+    minWidth: fitted.minWidth,
+    minHeight: fitted.minHeight,
     show: false,
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#0F1220" : "#FBF7F0",
     title: "Sahkarmi",
@@ -1719,6 +1971,10 @@ function createWindow(): BrowserWindow {
   }
 
   window.once("ready-to-show", () => {
+    if (firstWindowReadyMs === null) {
+      firstWindowReadyMs = performance.now();
+      usageSignals?.note("startMs", firstWindowReadyMs);
+    }
     if (startedInBackground && window === mainWindow && !backgroundTray?.visible) {
       // maximize() would show the window on Windows: apply it when the owner opens it.
       if (saved?.maximized) window.once("show", () => window.maximize());
@@ -1782,6 +2038,9 @@ function createWindow(): BrowserWindow {
   const reloads: number[] = [];
   window.webContents.on("render-process-gone", (_event, details) => {
     appLog.write("error", "window page stopped", details);
+    if (details.reason !== "clean-exit" && details.reason !== "killed") {
+      usageSignals?.note("crash", "window");
+    }
     if (details.reason === "clean-exit" || window.isDestroyed()) return;
     const now = Date.now();
     while (reloads.length && now - (reloads[0] ?? 0) > 5 * 60_000) reloads.shift();
@@ -2370,8 +2629,26 @@ if (!hasSingleInstanceLock) {
       await useOwnClaudeAccount(app.getPath("userData")).catch((error) =>
         appLog.write("warn", "claude account folder", String(error)),
       );
+      // Cache trim, step 2: before any coworker browser opens, caches noted last time are moved
+      // out of the way (a rename, a few milliseconds). Never blocks or stops startup.
+      await renameNotedCaches(app.getPath("userData"))
+        .then(({ renamed }) => {
+          if (renamed.length)
+            appLog.write("info", "browser caches set aside to free space", renamed);
+        })
+        .catch(() => undefined);
       const store = new BotStore(app.getPath("userData"), homedir());
       await store.initialize();
+      // Cache trim, step 1: a minute after the window shows, in the background, delete what was
+      // set aside and note browsers whose cache grew too big for the next start.
+      void windowShown
+        .then(() => new Promise((resolve) => setTimeout(resolve, 60_000).unref?.()))
+        .then(() => measureAndNoteCaches(app.getPath("userData")))
+        .then(({ freedBytes, noted }) => {
+          if (freedBytes || noted.length)
+            appLog.write("info", "browser cache trim", { freedBytes, noted: noted.length });
+        })
+        .catch(() => undefined);
       // Browser data of deleted coworkers (their sessions are never opened again).
       void windowShown
         .then(() =>
@@ -2384,18 +2661,50 @@ if (!hasSingleInstanceLock) {
           if (removed.length)
             appLog.write("info", "removed deleted coworkers' browser data", removed);
         })
+        .then(() => removeOrphanProfilePartitions(app.getPath("userData")))
+        .then(({ removed }) => {
+          if (removed.length)
+            appLog.write("info", "removed deleted browser profiles' data", removed);
+        })
         .catch(() => undefined);
       mailboxStore = new MailboxStore(app.getPath("userData"), store.sharedRoot);
       await mailboxStore.initialize();
       timings.mark("keys, coworkers, chats");
       configureApplicationProtocol();
       configureAttachmentProtocol(mailboxStore, store);
+      // My Chrome (off by default): a failure here must never stop the app from starting.
+      let myChrome: MyChromeBridge | null = null;
+      try {
+        myChrome = new MyChromeBridge(app.getPath("userData"), {
+          extensionFolder: app.isPackaged
+            ? join(process.resourcesPath, "chrome-extension")
+            : join(app.getAppPath(), "resources", "chrome-extension"),
+        });
+        await myChrome.initialize();
+        await myChrome.start();
+      } catch (error) {
+        appLog.write("warn", "My Chrome is unavailable", String(error));
+        myChrome = null;
+      }
+      registerMyChromeIpc(myChrome);
       browserHost = createCoworkerBrowser(
         mainWindow,
         store.downloadsRoot,
         join(app.getPath("userData"), BROWSER_STATE_FILE),
         join(app.getPath("userData"), BROWSER_PROFILE_DIR),
+        myChrome,
       );
+      // Browser profiles: an unreadable list must never stop the browser, so it starts empty.
+      const profiles = new BrowserProfileStore(app.getPath("userData"));
+      await profiles.initialize().catch((error) => {
+        appLog.write(
+          "warn",
+          "browser profiles unreadable; every coworker uses its own",
+          String(error),
+        );
+      });
+      browserProfiles = profiles;
+      browserHost.setBrowserProfiles?.((botId) => profiles.profileOf(botId));
       await browserHost.restore({
         botOfThread: (threadId) =>
           store.list().find((bot) => bot.threadId === threadId)?.id ?? null,
@@ -2512,6 +2821,22 @@ if (!hasSingleInstanceLock) {
         appLog.write("error", "MCP server list unreadable; starting with none", String(error));
       });
       service.setMcpServers(mcpServers);
+      if (secretCodec) {
+        const vault = new LoginVault(app.getPath("userData"), secretCodec);
+        await vault.initialize().catch((error) => {
+          appLog.write("error", "saved logins unreadable; starting with none", String(error));
+        });
+        loginVault = vault;
+        service.setLoginVault(vault);
+        const own = new OwnAiStore(app.getPath("userData"), secretCodec);
+        await own.initialize().catch((error) => {
+          appLog.write("error", "own AI list unreadable; starting with none", String(error));
+        });
+        ownAi = own;
+        service.setOwnAiEnvironment(() => own.openCodeEnvironment());
+        // OpenCode may already be up without them: start it again once, only when there are any.
+        if (own.list().length > 0) void service.reloadOwnAi().catch(() => undefined);
+      }
       registerExtensionsIpc(
         new CustomSkills(store.sharedRoot, undefined, (id) => {
           // The feature registry is created a few lines below; until then, the switches are off.
@@ -2690,6 +3015,22 @@ if (!hasSingleInstanceLock) {
       routineStore = routines;
       service.setRoutineHost(routines);
       routines.on("changed", (state) => forwardAgentEvent({ type: "routines-changed", state }));
+      // Webhook routines: a local address another app calls. Never stops the app from starting.
+      try {
+        const webhooks = new RoutineWebhooks(app.getPath("userData"), {
+          run: (routineId, input) => routines.runFromWebhook(routineId, input),
+        });
+        await webhooks.initialize();
+        routineWebhooks = webhooks;
+        const syncWebhooks = () =>
+          void webhooks
+            .sync(routines.state().routines)
+            .catch((error) => appLog.write("warn", "routine webhooks", String(error)));
+        routines.on("changed", syncWebhooks);
+        syncWebhooks();
+      } catch (error) {
+        appLog.write("warn", "routine webhooks did not start", String(error));
+      }
       const sharedFiles = new SharedFiles(store.sharedRoot);
       const { autoUpdater } = electronUpdater;
       autoUpdater.logger = {
@@ -2996,6 +3337,8 @@ if (!hasSingleInstanceLock) {
       const telegram = new TelegramBridge({
         userDataPath: app.getPath("userData"),
         codec: secretCodec ?? undefined,
+        // Photos, files and voice notes from Telegram, saved where coworkers' downloads go.
+        inboxFolder: join(store.downloadsRoot, "Telegram"),
         agent: {
           listBots: () => service.listBots(),
           sendMessage: (input) => service.sendMessage(input),
@@ -3008,6 +3351,13 @@ if (!hasSingleInstanceLock) {
               enabled: routine.enabled,
             })),
           runRoutine: (id) => routines.runNow(id),
+          // /stop from the phone: the same as the Stop button in the app.
+          stopCoworker: async (botId) => {
+            const turnId = (await service.readConversation(botId)).activeTurnId;
+            if (!turnId) return false;
+            await service.interrupt(botId, turnId);
+            return true;
+          },
           subscribe: (listener) => {
             service.on("event", listener);
             return () => service.off("event", listener);
@@ -3043,6 +3393,33 @@ if (!hasSingleInstanceLock) {
       });
       telegramBridge = telegram;
       registerTelegramIpc(telegram);
+      // Devices (Windows): read-only list, a quick check now and then, and a notice on a new problem.
+      const devices = new DeviceService(
+        app.getPath("userData"),
+        process.platform === "win32" ? windowsDeviceReader() : null,
+      );
+      await devices.initialize().catch((error) => {
+        appLog.write("warn", "device history unreadable; starting empty", String(error));
+      });
+      deviceService = devices;
+      devicesOn = () => features.isEnabled("devices");
+      devices.onProblem((events) => {
+        if (!devicesOn()) return;
+        const names = events.map((event) => event.name).join(", ");
+        const body = `Not working now: ${names}. Open Settings → Devices to see what to do.`;
+        if (Notification.isSupported()) {
+          const notice = new Notification({ title: "Sahkarmi: device problem", body });
+          notice.on("click", () => openMainWindow());
+          notice.show();
+        }
+        void telegram.sendToOwner(`⚠️ ${body}`).catch(() => undefined);
+      });
+      service.setDeviceReader(() =>
+        devicesOn() && devices.supported
+          ? async (includeAll) => devicesForCoworker(await devices.refresh(), includeAll)
+          : null,
+      );
+      devices.startWatching(3 * 60_000, 20 * 60_000, devicesOn);
       const host = new HostServer({
         userDataPath: app.getPath("userData"),
         agent: {
@@ -3242,7 +3619,9 @@ async function prepareForShutdown(): Promise<void> {
   providerSetup?.stop();
   scheduleStore?.stop();
   routineStore?.stop();
+  void routineWebhooks?.stop().catch(() => undefined);
   knowledgeService?.close();
+  deviceService?.stopWatching();
   const cleanupTasks = Promise.all([
     browserHost?.destroy().catch(() => {}),
     telegramBridge?.stop().catch(() => {}),
@@ -3466,8 +3845,23 @@ async function resourceOverview(deps: {
  * and then checked every hour for copies left open past midnight. Only the real packaged app
  * counts; development runs and test builds under another name never send anything.
  */
+/** App health counts (backend/usage-signals.ts); null until ready and in copies that never count. */
+let usageSignals: UsageSignals | null = null;
+/** How long the first window took to be ready, kept until app health sharing is ready. */
+let firstWindowReadyMs: number | null = null;
+
 function startDailyUsageCount(): void {
   let usage: UsagePing | null = null;
+  handleTrusted(IPC_CHANNELS.usageSignalsGet, () => usageSignals?.choice() ?? null);
+  handleTrusted(IPC_CHANNELS.usageSignalsSet, (value: unknown) => {
+    if (typeof value !== "boolean") throw new Error("Choose on or off.");
+    if (!usageSignals) throw new Error("App health sharing is not ready yet. Try again soon.");
+    return usageSignals.setEnabled(value);
+  });
+  handleTrusted(IPC_CHANNELS.usageSignalsNote, (kind: unknown, value: unknown) => {
+    // The page may only name a screen or the app language; both are checked against fixed lists.
+    if (kind === "screen" || kind === "language") usageSignals?.note(kind, value);
+  });
   handleTrusted(IPC_CHANNELS.usageCountGet, () => usage?.choice() ?? null);
   handleTrusted(IPC_CHANNELS.usageCountSet, (value: unknown) => {
     if (typeof value !== "boolean") throw new Error("Choose on or off.");
@@ -3486,7 +3880,29 @@ function startDailyUsageCount(): void {
     : installedByInstaller(process.execPath, app.getName())
       ? "installer"
       : "scoop";
-  const ping = new UsagePing(app.getPath("userData"), { version: app.getVersion(), channel });
+  const signals = new UsageSignals(app.getPath("userData"), {
+    platform: process.platform,
+    osVersion: osRelease(),
+    ramBand: ramBand(totalmem()),
+  });
+  const ping = new UsagePing(app.getPath("userData"), {
+    version: app.getVersion(),
+    channel,
+    signals: () => signals.summary(),
+    onSent: () => signals.sent(),
+  });
+  void signals
+    .initialize(app.getVersion())
+    .then(() => {
+      usageSignals = signals;
+      if (firstWindowReadyMs !== null) signals.note("startMs", firstWindowReadyMs);
+      app.on("child-process-gone", (_event, details) => {
+        if (details.reason === "clean-exit" || details.reason === "killed") return;
+        signals.note("crash", details.type === "GPU" ? "gpu" : "helper");
+      });
+      app.on("before-quit", () => void signals.flush());
+    })
+    .catch((error) => appLog.write("warn", "App health sharing unavailable", String(error)));
   void ping
     .initialize()
     .then(() => {

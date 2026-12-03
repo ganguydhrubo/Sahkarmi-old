@@ -364,6 +364,8 @@ export const SEED = {
       setMessageReaction: always(undefined),
       cancelQueuedMessage: always(undefined),
       sendQueuedNow: always(undefined),
+      editQueuedMessage: always(undefined),
+      moveQueuedMessage: always(undefined),
       setQueuePaused: always(undefined),
       interrupt: always(undefined),
       respondToPrompt: always(undefined),

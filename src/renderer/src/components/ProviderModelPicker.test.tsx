@@ -77,4 +77,27 @@ describe("model picker", () => {
     await fireEvent.click(screen.getByRole("option", { name: "Qwen Plus" }));
     expect(change).toHaveBeenCalledWith("opencode:opencode/qwen-plus");
   });
+
+  it("shows the owner's own AI first, without a tick box, and names it as theirs", async () => {
+    const own = model(
+      "opencode:sahkarmi-abcdef12/llama3.1" as AgentModelOption["id"],
+      "My PC/llama3.1",
+    );
+    render(() => (
+      <ProviderModelPicker
+        value={models[0].id}
+        modelOptions={[...models, own]}
+        agentStatus={status}
+        onChange={() => undefined}
+      />
+    ));
+    await fireEvent.click(screen.getByRole("button", { name: /Agent model/ }));
+    const options = screen.getAllByRole("option");
+    // First in the list, though it is neither free nor ticked as an account model.
+    expect(options[0]).toHaveTextContent("llama3.1");
+    expect(options[0]).toHaveTextContent("Your own AI");
+    expect(options[0]).not.toHaveTextContent("Account / credits");
+    // A paid account model stays behind its tick box, as before.
+    expect(options.some((option) => option.textContent?.includes("Qwen Plus"))).toBe(false);
+  });
 });

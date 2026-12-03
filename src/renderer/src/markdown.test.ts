@@ -90,3 +90,26 @@ describe("copy formats", () => {
     );
   });
 });
+
+describe("formulas", () => {
+  it("reads $$ … $$ and \\[ … \\] blocks, on one line or several", () => {
+    expect(parseMarkdown("$$a^2 + b^2 = c^2$$")).toEqual([
+      { type: "math", tex: "a^2 + b^2 = c^2", closed: true },
+    ]);
+    expect(parseMarkdown("Total:\n\n$$\n\\frac{1}{2}\n$$\nDone")).toEqual([
+      { type: "paragraph", text: "Total:" },
+      { type: "math", tex: "\\frac{1}{2}", closed: true },
+      { type: "paragraph", text: "Done" },
+    ]);
+    expect(parseMarkdown("\\[\nx = 1\n\\]")).toEqual([
+      { type: "math", tex: "x = 1", closed: true },
+    ]);
+  });
+
+  it("keeps prices as text and shows a half-streamed formula as open", () => {
+    expect(parseMarkdown("It costs $5 and $10.")).toEqual([
+      { type: "paragraph", text: "It costs $5 and $10." },
+    ]);
+    expect(parseMarkdown("$$\nx = ")).toEqual([{ type: "math", tex: "x =", closed: false }]);
+  });
+});

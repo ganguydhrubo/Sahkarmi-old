@@ -6,7 +6,7 @@ export type WorldDictionary = Partial<Record<MessageKey, string>>;
 export const ar: WorldDictionary = {
   brandName: "Sahkarmi",
   brandNative: "Sahkarmi",
-  tagline: "فريق AI الخاص بك. صُنع في الهند.",
+  tagline: "فريق AI الخاص بك.",
   workspace: "مساحة العمل",
   newWorkspace: "مساحة عمل جديدة",
   renameWorkspace: "إعادة تسمية مساحة العمل",
@@ -151,7 +151,7 @@ export const ar: WorldDictionary = {
 export const de: WorldDictionary = {
   brandName: "Sahkarmi",
   brandNative: "Sahkarmi",
-  tagline: "Dein AI-Team. Hergestellt in Indien.",
+  tagline: "Dein AI-Team.",
   workspace: "Arbeitsbereich",
   newWorkspace: "Neuer Arbeitsbereich",
   renameWorkspace: "Arbeitsbereich umbenennen",
@@ -298,7 +298,7 @@ export const de: WorldDictionary = {
 export const es: WorldDictionary = {
   brandName: "Sahkarmi",
   brandNative: "Sahkarmi",
-  tagline: "Tu equipo de AI. Hecho en India.",
+  tagline: "Tu equipo de AI.",
   workspace: "Espacio de trabajo",
   newWorkspace: "Nuevo espacio de trabajo",
   renameWorkspace: "Cambiar nombre del espacio de trabajo",
@@ -445,7 +445,7 @@ export const es: WorldDictionary = {
 export const fr: WorldDictionary = {
   brandName: "Sahkarmi",
   brandNative: "Sahkarmi",
-  tagline: "Votre équipe AI. Fabriquée en Inde.",
+  tagline: "Votre équipe AI.",
   workspace: "Espace de travail",
   newWorkspace: "Nouvel espace de travail",
   renameWorkspace: "Renommer l’espace de travail",
@@ -593,7 +593,7 @@ export const fr: WorldDictionary = {
 export const he: WorldDictionary = {
   brandName: "Sahkarmi",
   brandNative: "Sahkarmi",
-  tagline: "צוות ה-AI שלך. תוצרת הודו.",
+  tagline: "צוות ה-AI שלך.",
   workspace: "סביבת עבודה",
   newWorkspace: "סביבת עבודה חדשה",
   renameWorkspace: "שינוי שם סביבת העבודה",
@@ -738,7 +738,7 @@ export const he: WorldDictionary = {
 export const it: WorldDictionary = {
   brandName: "Sahkarmi",
   brandNative: "Sahkarmi",
-  tagline: "Il tuo team AI. Fatto in India.",
+  tagline: "Il tuo team AI.",
   workspace: "Area di lavoro",
   newWorkspace: "Nuova area di lavoro",
   renameWorkspace: "Rinomina area di lavoro",
@@ -884,7 +884,7 @@ export const it: WorldDictionary = {
 export const ja: WorldDictionary = {
   brandName: "Sahkarmi",
   brandNative: "Sahkarmi",
-  tagline: "あなたの AI チーム。インド生まれ。",
+  tagline: "あなたの AI チーム。",
   workspace: "ワークスペース",
   newWorkspace: "新しいワークスペース",
   renameWorkspace: "ワークスペース名を変更",
@@ -1030,7 +1030,7 @@ export const ja: WorldDictionary = {
 export const ko: WorldDictionary = {
   brandName: "Sahkarmi",
   brandNative: "Sahkarmi",
-  tagline: "나의 AI 팀. 인도에서 만들었습니다.",
+  tagline: "나의 AI 팀.",
   workspace: "작업 공간",
   newWorkspace: "새 작업 공간",
   renameWorkspace: "작업 공간 이름 변경",
@@ -1175,7 +1175,7 @@ export const ko: WorldDictionary = {
 export const nl: WorldDictionary = {
   brandName: "Sahkarmi",
   brandNative: "Sahkarmi",
-  tagline: "Jouw AI-team. Gemaakt in India.",
+  tagline: "Jouw AI-team.",
   workspace: "Werkruimte",
   newWorkspace: "Nieuwe werkruimte",
   renameWorkspace: "Werkruimte hernoemen",
@@ -1322,7 +1322,7 @@ export const nl: WorldDictionary = {
 export const pl: WorldDictionary = {
   brandName: "Sahkarmi",
   brandNative: "Sahkarmi",
-  tagline: "Twój zespół AI. Stworzony w Indiach.",
+  tagline: "Twój zespół AI.",
   workspace: "Obszar roboczy",
   newWorkspace: "Nowy obszar roboczy",
   renameWorkspace: "Zmień nazwę obszaru roboczego",
@@ -1469,7 +1469,7 @@ export const pl: WorldDictionary = {
 export const pt: WorldDictionary = {
   brandName: "Sahkarmi",
   brandNative: "Sahkarmi",
-  tagline: "Sua equipe de AI. Feita na Índia.",
+  tagline: "Sua equipe de AI.",
   workspace: "Espaço de trabalho",
   newWorkspace: "Novo espaço de trabalho",
   renameWorkspace: "Renomear espaço de trabalho",
@@ -1616,7 +1616,7 @@ export const pt: WorldDictionary = {
 export const ru: WorldDictionary = {
   brandName: "Sahkarmi",
   brandNative: "Sahkarmi",
-  tagline: "Ваша AI-команда. Сделано в Индии.",
+  tagline: "Ваша AI-команда.",
   workspace: "Рабочее пространство",
   newWorkspace: "Новое рабочее пространство",
   renameWorkspace: "Переименовать рабочее пространство",
@@ -1762,7 +1762,7 @@ export const ru: WorldDictionary = {
 export const tr: WorldDictionary = {
   brandName: "Sahkarmi",
   brandNative: "Sahkarmi",
-  tagline: "AI ekibiniz. Hindistan'da yapıldı.",
+  tagline: "AI ekibiniz.",
   workspace: "Çalışma alanı",
   newWorkspace: "Yeni çalışma alanı",
   renameWorkspace: "Çalışma alanını yeniden adlandır",
@@ -1908,7 +1908,7 @@ export const tr: WorldDictionary = {
 export const zh: WorldDictionary = {
   brandName: "Sahkarmi",
   brandNative: "Sahkarmi",
-  tagline: "你的 AI 团队。印度制造。",
+  tagline: "你的 AI 团队。",
   workspace: "工作区",
   newWorkspace: "新建工作区",
   renameWorkspace: "重命名工作区",

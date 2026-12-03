@@ -35,11 +35,15 @@ import { SETTINGS_SECTION_KEY } from "../settings-section";
 import { AboutCard } from "./AboutCard";
 import { AccountHealth, BackupOrder } from "./AiBackupHealth";
 import { AssignmentsSettings } from "./AssignmentsSettings";
+import { BrowserProfilesSettings } from "./BrowserProfilesSettings";
+import { DevicesSettings } from "./DevicesSettings";
 import { FeaturesSettings } from "./FeaturesSettings";
 import { HostSettings } from "./HostSettings";
 import { IntelligenceSettings } from "./IntelligenceSettings";
 import { McpSettings } from "./McpSettings";
 import { ModelSuggestions } from "./ModelSuggestions";
+import { MyChromeSettings } from "./MyChromeSettings";
+import { OwnAiSettings } from "./OwnAiSettings";
 import { PermissionsSettings } from "./PermissionsSettings";
 import { ProviderConnect } from "./ProviderConnect";
 import { SkillsSettings } from "./SkillsSettings";
@@ -48,6 +52,7 @@ import { TelegramSettings } from "./TelegramSettings";
 import { ThemeSelector } from "./ThemeSelector";
 import { Tip } from "./Tip";
 import { UpdateControl } from "./UpdateControl";
+import { VaultSettings } from "./VaultSettings";
 import { VoiceSettings } from "./VoiceSettings";
 
 type SettingsSection =
@@ -60,6 +65,11 @@ type SettingsSection =
   | "intelligence"
   | "voice"
   | "telegram"
+  | "mychrome"
+  | "vault"
+  | "profiles"
+  | "devices"
+  | "ownai"
   | "host"
   | "features"
   | "updates"
@@ -85,6 +95,26 @@ const SECTION_ICONS: Partial<Record<SettingsSection, { tone: string; path: strin
     path: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm3 15h2",
   },
   telegram: { tone: "#2AABEE", path: "M21 4 3 11l6 2.5L11.5 20 21 4zM9 13.5 21 4" },
+  mychrome: {
+    tone: "#1A73E8",
+    path: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-5.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM12 8.5h8.5M9 13.8 4.8 6.5M15 13.8l-4.3 7.1",
+  },
+  ownai: {
+    tone: "#4F46E5",
+    path: "M5 5h14v10H5V5zm4 14h6m-3-4v4M9 9h.01M15 9h.01M9.5 12.5h5",
+  },
+  profiles: {
+    tone: "#0F766E",
+    path: "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zm0 3h18M7 7.5h.01M10 7.5h.01",
+  },
+  devices: {
+    tone: "#0369A1",
+    path: "M4 5h16v10H4V5zm5 14h6m-3-4v4M8 9l2 2 4-4",
+  },
+  vault: {
+    tone: "#B45309",
+    path: "M6 10V7a6 6 0 0 1 12 0v3M5 10h14v11H5V10zm7 4v3",
+  },
   ai: {
     tone: "#7C3AED",
     path: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16z",
@@ -128,12 +158,16 @@ const SECTION_GROUPS: Array<{ label: MessageKey; items: SectionItem[] }> = [
       { id: "voice", label: "setVoice", description: "setDescVoice" },
       { id: "host", label: "setHost", description: "setDescHost" },
       { id: "telegram", label: "setTelegram", description: "setDescTelegram" },
+      { id: "mychrome", label: "setMyChrome", description: "setDescMyChrome" },
+      { id: "vault", label: "setVault", description: "setDescVault" },
+      { id: "profiles", label: "setBrowserProfiles", description: "setDescBrowserProfiles" },
     ],
   },
   {
     label: "setGroupCoworkers",
     items: [
       { id: "ai", label: "setAi", description: "setDescAi" },
+      { id: "ownai", label: "setOwnAi", description: "setDescOwnAi" },
       { id: "permissions", label: "setPermissions", description: "setDescPermissions" },
       { id: "skills", label: "setSkills", description: "setDescSkills" },
       { id: "mcp", label: "setMcp", description: "setDescMcp" },
@@ -145,6 +179,7 @@ const SECTION_GROUPS: Array<{ label: MessageKey; items: SectionItem[] }> = [
     label: "setGroupApp",
     items: [
       { id: "features", label: "setFeatures", description: "setDescFeatures" },
+      { id: "devices", label: "setDevices", description: "setDescDevices" },
       { id: "updates", label: "updates", description: "setDescUpdates" },
       { id: "data", label: "dataPrivacy", description: "setDescData" },
       { id: "storage", label: "setStorage", description: "setDescStorage" },
@@ -159,6 +194,8 @@ const SIMPLE_SECTIONS: SettingsSection[] = [
   "voice",
   "telegram",
   "ai",
+  "ownai",
+  "devices",
   "updates",
   "about",
 ];
@@ -225,13 +262,25 @@ export function SettingsView(props: SettingsViewProps) {
   // every one, and a section opened from elsewhere (for example Permissions) always shows.
   const [showAll, setShowAll] = createSignal(storedShowAll());
   const simple = () => featureOn("simple-home") && !showAll();
+  // Typing in the search box looks through every place, its name and what it holds.
+  const [query, setQuery] = createSignal("");
+  const wanted = () => query().trim().toLocaleLowerCase();
+  const matches = (item: SectionItem) =>
+    `${t(item.label)} ${t(item.description)}`.toLocaleLowerCase().includes(wanted());
   const visibleGroups = () =>
     SECTION_GROUPS.map((group) => ({
       ...group,
-      items: simple()
-        ? group.items.filter((item) => SIMPLE_SECTIONS.includes(item.id) || item.id === section())
-        : group.items,
-    })).filter((group) => group.items.length > 0);
+      items: wanted()
+        ? group.items.filter(matches)
+        : simple()
+          ? group.items.filter((item) => SIMPLE_SECTIONS.includes(item.id) || item.id === section())
+          : group.items,
+    }))
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((item) => item.id !== "devices" || featureOn("devices")),
+      }))
+      .filter((group) => group.items.length > 0);
   function toggleShowAll() {
     const next = !showAll();
     setShowAll(next);
@@ -335,6 +384,24 @@ export function SettingsView(props: SettingsViewProps) {
           aria-orientation="vertical"
           aria-label={t("settings")}
         >
+          <label class="settings-search">
+            <span class="sr-only">{t("settingsSearch")}</span>
+            <input
+              type="search"
+              value={query()}
+              placeholder={t("settingsSearch")}
+              onInput={(event) => setQuery(event.currentTarget.value)}
+              onKeyDown={(event) => {
+                const first = visibleGroups()[0]?.items[0];
+                if (event.key === "Enter" && wanted() && first) select(first.id);
+              }}
+            />
+          </label>
+          <Show when={wanted() && visibleGroups().length === 0}>
+            <p class="settings-search-none" role="status">
+              {t("settingsSearchNone")}
+            </p>
+          </Show>
           <For each={visibleGroups()}>
             {(group) => (
               <div class="settings-nav-group" role="presentation">
@@ -512,6 +579,15 @@ export function SettingsView(props: SettingsViewProps) {
                 </p>
               </section>
               <section class="settings-card">
+                <h2>{t("setOwnAi")}</h2>
+                <p>{t("setDescOwnAi")}</p>
+                <div class="settings-buttons">
+                  <button type="button" class="button-primary" onClick={() => select("ownai")}>
+                    {t("ownAiOpen")}
+                  </button>
+                </div>
+              </section>
+              <section class="settings-card">
                 <h2>{t("suggestTitle")}</h2>
                 <Show
                   when={featureOn("model-suggestions")}
@@ -526,6 +602,30 @@ export function SettingsView(props: SettingsViewProps) {
                 </Show>
               </section>
             </>
+          ))}
+
+          {panel("ownai", () => (
+            <section class="settings-card">
+              <OwnAiSettings />
+            </section>
+          ))}
+
+          {panel("devices", () => (
+            <section class="settings-card">
+              <DevicesSettings />
+            </section>
+          ))}
+
+          {panel("profiles", () => (
+            <section class="settings-card">
+              <BrowserProfilesSettings bots={props.bots} />
+            </section>
+          ))}
+
+          {panel("vault", () => (
+            <section class="settings-card">
+              <VaultSettings />
+            </section>
           ))}
 
           {panel("permissions", () => (
@@ -572,6 +672,12 @@ export function SettingsView(props: SettingsViewProps) {
           {panel("telegram", () => (
             <section class="settings-card">
               <TelegramSettings bots={props.bots} />
+            </section>
+          ))}
+
+          {panel("mychrome", () => (
+            <section class="settings-card">
+              <MyChromeSettings />
             </section>
           ))}
 

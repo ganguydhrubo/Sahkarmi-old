@@ -13,6 +13,7 @@ import {
 import type { BotProfile } from "../data";
 import { type MessageKey, t } from "../i18n";
 import { AgentAvatar } from "./AgentAvatar";
+import { EmptyState } from "./EmptyState";
 import { localeTag, ScheduleList } from "./ScheduleControls";
 import { Tip } from "./Tip";
 
@@ -107,7 +108,13 @@ export function SchedulesView(props: {
         <h2 class="schedules-subheading">{t("calendarAllTasks")}</h2>
         <Show
           when={groups().length > 0}
-          fallback={<p class="center-view-empty">{t("schedulesEmptyAll")}</p>}
+          fallback={
+            <EmptyState
+              lead={t("emptySchedulesLead")}
+              promise={t("emptySchedulesPromise")}
+              body={t("schedulesEmptyAll")}
+            />
+          }
         >
           <For each={groups()}>
             {(group) => (

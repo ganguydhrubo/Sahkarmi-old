@@ -4,21 +4,31 @@ import type { Dictionary } from "./i18n";
 import { apisHi } from "./i18n-apis";
 import { assignHi } from "./i18n-assign";
 import { backgroundHi } from "./i18n-background";
+import { browserProfilesHi } from "./i18n-browser-profiles";
 import { connectorsHi } from "./i18n-connectors";
+import { devicesHi } from "./i18n-devices";
 import { engineHi } from "./i18n-engine";
 import { extensionsHi } from "./i18n-extensions-hi";
 import { extrasHi } from "./i18n-extras";
+import { headsUpHi } from "./i18n-heads-up";
+import { helpNewHi } from "./i18n-help-new";
 import { hostHi } from "./i18n-host";
 import { intelligenceHi } from "./i18n-intelligence";
 import { marketplaceHi } from "./i18n-marketplace-hi";
 import { mcpHi } from "./i18n-mcp";
 import { memoryHi } from "./i18n-memory";
+import { myChromeHi } from "./i18n-my-chrome";
 import { onboardingHi } from "./i18n-onboarding";
+import { ownAiHi } from "./i18n-own-ai";
+import { queueEditHi } from "./i18n-queue-edit";
+import { resilienceHi } from "./i18n-resilience";
 import { revampHi } from "./i18n-revamp";
+import { routineExtrasHi } from "./i18n-routine-extras";
 import { safetyHi } from "./i18n-safety";
 import { securityHi } from "./i18n-security";
 import { skillPacksHi } from "./i18n-skill-packs";
 import { storageHi } from "./i18n-storage";
+import { vaultHi } from "./i18n-vault";
 import { workspaceHi } from "./i18n-workspace-hi";
 
 export const hi: Dictionary = {
@@ -49,7 +59,7 @@ export const hi: Dictionary = {
   deleteWorkspaceConfirm: "हाँ, हटाएँ",
   brandName: "सहकर्मी",
   brandNative: "Sahkarmi",
-  tagline: "आपकी AI टीम. भारत में बनी.",
+  tagline: "आपकी AI टीम.",
   workspace: "वर्कस्पेस",
   newWorkspace: "नया वर्कस्पेस",
   renameWorkspace: "वर्कस्पेस का नाम बदलें",
@@ -289,7 +299,7 @@ export const hi: Dictionary = {
   updateAutomatic: "अपडेट अपने आप डाउनलोड होते हैं और ऐप बंद करने पर इंस्टॉल होते हैं।",
   updateActionFailed: "अपडेट नहीं हो सका। फिर कोशिश करें।",
   about: "परिचय",
-  aboutTagline: "हर कारोबार के लिए मुफ़्त AI टीम, आपका काम चाहे जो हो। भारत में बनी।",
+  aboutTagline: "हर कारोबार के लिए मुफ़्त AI टीम, आपका काम चाहे जो हो।",
   aboutFounder: "संस्थापक",
   aboutFounderLine:
     "सहकर्मी इसलिए बना रहे हैं ताकि एक आइडिया वाला अकेला इंसान भी अपनी भाषा में पूरी टीम की तरह काम कर सके।",
@@ -298,7 +308,7 @@ export const hi: Dictionary = {
   aboutFollow: "सहकर्मी को फ़ॉलो करें",
   aboutBody:
     "सहकर्मी आपके कंप्यूटर पर चलता है। सहकर्मी आपके लोकल Codex या Claude साइन-इन का उपयोग करते हैं; कोई Sahkarmi क्लाउड खाता नहीं है।",
-  attribution: "सहकर्मी — आपकी स्वायत्त AI टीम। भारत में निर्मित।",
+  attribution: "सहकर्मी — आपकी स्वायत्त AI टीम।",
   stopAll: "सभी सहकर्मियों को रोकें",
   role: "भूमिका",
   messagePlaceholder: "{name} को संदेश",
@@ -323,4 +333,14 @@ export const hi: Dictionary = {
   ...skillPacksHi,
   ...onboardingHi,
   ...hostHi,
+  ...myChromeHi,
+  ...queueEditHi,
+  ...resilienceHi,
+  ...vaultHi,
+  ...ownAiHi,
+  ...helpNewHi,
+  ...browserProfilesHi,
+  ...devicesHi,
+  ...headsUpHi,
+  ...routineExtrasHi,
 };

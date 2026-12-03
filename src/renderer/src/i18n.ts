@@ -2,21 +2,31 @@ import { createSignal } from "solid-js";
 import { apisEn } from "./i18n-apis";
 import { assignEn } from "./i18n-assign";
 import { backgroundEn } from "./i18n-background";
+import { browserProfilesEn } from "./i18n-browser-profiles";
 import { connectorsEn } from "./i18n-connectors";
+import { devicesEn } from "./i18n-devices";
 import { engineEn } from "./i18n-engine";
 import { extensionsEn } from "./i18n-extensions";
 import { extrasEn } from "./i18n-extras";
+import { headsUpEn } from "./i18n-heads-up";
+import { helpNewEn } from "./i18n-help-new";
 import { hostEn } from "./i18n-host";
 import { intelligenceEn } from "./i18n-intelligence";
 import { marketplaceEn } from "./i18n-marketplace";
 import { mcpEn } from "./i18n-mcp";
 import { memoryEn } from "./i18n-memory";
+import { myChromeEn } from "./i18n-my-chrome";
 import { onboardingEn } from "./i18n-onboarding";
+import { ownAiEn } from "./i18n-own-ai";
+import { queueEditEn } from "./i18n-queue-edit";
+import { resilienceEn } from "./i18n-resilience";
 import { revampEn } from "./i18n-revamp";
+import { routineExtrasEn } from "./i18n-routine-extras";
 import { safetyEn } from "./i18n-safety";
 import { securityEn } from "./i18n-security";
 import { skillPacksEn } from "./i18n-skill-packs";
 import { storageEn } from "./i18n-storage";
+import { vaultEn } from "./i18n-vault";
 import { workspaceEn } from "./i18n-workspace";
 import { type LanguageCode, language } from "./preferences";
 
@@ -48,7 +58,7 @@ const en = {
   deleteWorkspaceConfirm: "Yes, delete",
   brandName: "Sahkarmi",
   brandNative: "सहकर्मी",
-  tagline: "Your AI team. Made in India.",
+  tagline: "Your AI team.",
   workspace: "Workspace",
   newWorkspace: "New workspace",
   renameWorkspace: "Rename workspace",
@@ -290,7 +300,7 @@ const en = {
   updateAutomatic: "Updates download in the background and install when you quit.",
   updateActionFailed: "Could not update. Please try again.",
   about: "About",
-  aboutTagline: "A free AI team for every business, whatever your work. Made in India.",
+  aboutTagline: "A free AI team for every business, whatever your work.",
   aboutFounder: "Founder",
   aboutFounderLine:
     "Building Sahkarmi so one person with an idea can run like a full team, in their own language.",
@@ -299,7 +309,7 @@ const en = {
   aboutFollow: "Follow Sahkarmi",
   aboutBody:
     "Sahkarmi runs on your computer. Coworkers use your local Codex or Claude sign-in; there is no Sahkarmi cloud account.",
-  attribution: "Sahkarmi — Your autonomous AI coworker team. Made with pride in India.",
+  attribution: "Sahkarmi — Your autonomous AI coworker team.",
   stopAll: "Stop all coworkers",
   role: "Role",
   messagePlaceholder: "Message {name}",
@@ -323,6 +333,16 @@ const en = {
   ...skillPacksEn,
   ...onboardingEn,
   ...hostEn,
+  ...myChromeEn,
+  ...queueEditEn,
+  ...resilienceEn,
+  ...vaultEn,
+  ...ownAiEn,
+  ...helpNewEn,
+  ...browserProfilesEn,
+  ...devicesEn,
+  ...headsUpEn,
+  ...routineExtrasEn,
   ...revampEn,
 };
 
@@ -352,22 +372,22 @@ export const LANGUAGE_OPTIONS: Array<{ code: LanguageCode; label: string }> = [
 /** Kept as plain text so the splash line never waits for a language pack. */
 export const TAGLINES: Record<LanguageCode, string> = {
   en: en.tagline,
-  hi: "आपकी AI टीम. भारत में बनी.",
-  bn: "আপনার AI টিম. ভারতে তৈরি.",
-  ar: "فريقك من الذكاء الاصطناعي. صُنع في الهند.",
-  de: "Dein KI-Team. Made in India.",
-  es: "Tu equipo de IA. Hecho en India.",
-  fr: "Votre équipe IA. Conçue en Inde.",
-  he: "צוות ה-AI שלך. נבנה בהודו.",
-  it: "Il tuo team di IA. Fatto in India.",
-  ja: "あなたのAIチーム。インド生まれ。",
-  ko: "당신의 AI 팀. 인도에서 만들었습니다.",
-  nl: "Jouw AI-team. Gemaakt in India.",
-  pl: "Twój zespół AI. Stworzony w Indiach.",
-  pt: "Sua equipe de IA. Feita na Índia.",
-  ru: "Ваша команда ИИ. Сделано в Индии.",
-  tr: "Yapay zekâ ekibin. Hindistan'da yapıldı.",
-  zh: "你的 AI 团队。印度制造。",
+  hi: "आपकी AI टीम.",
+  bn: "আপনার AI টিম.",
+  ar: "فريقك من الذكاء الاصطناعي.",
+  de: "Dein KI-Team.",
+  es: "Tu equipo de IA.",
+  fr: "Votre équipe IA.",
+  he: "צוות ה-AI שלך.",
+  it: "Il tuo team di IA.",
+  ja: "あなたのAIチーム。",
+  ko: "당신의 AI 팀.",
+  nl: "Jouw AI-team.",
+  pl: "Twój zespół AI.",
+  pt: "Sua equipe de IA.",
+  ru: "Ваша команда ИИ.",
+  tr: "Yapay zekâ ekibin.",
+  zh: "你的 AI 团队。",
 };
 
 type Pack = Partial<Dictionary>;
@@ -376,23 +396,38 @@ type Pack = Partial<Dictionary>;
  * Only English ships in the first renderer bundle. Every other language is its own chunk,
  * fetched when it becomes the app language (index.tsx waits for it before the first render).
  */
+type WorldCode = Exclude<LanguageCode, "en" | "hi" | "bn">;
+
+/** A world language: its main pack, plus the text of newer features kept in a file of its own. */
+function worldPack(code: WorldCode): Promise<Pack> {
+  return Promise.all([
+    import("./i18n-world"),
+    import("./i18n-world-features"),
+    import("./i18n-heads-up"),
+  ]).then(([main, features, headsUp]) => ({
+    ...main[code],
+    ...features.worldFeatures[code],
+    ...headsUp.headsUpWorld[code],
+  }));
+}
+
 const LOADERS: Record<Exclude<LanguageCode, "en">, () => Promise<Pack>> = {
   hi: () => import("./i18n-hi").then((pack) => pack.hi),
   bn: () => import("./i18n-bn").then((pack) => pack.bn),
-  ar: () => import("./i18n-world").then((pack) => pack.ar),
-  de: () => import("./i18n-world").then((pack) => pack.de),
-  es: () => import("./i18n-world").then((pack) => pack.es),
-  fr: () => import("./i18n-world").then((pack) => pack.fr),
-  he: () => import("./i18n-world").then((pack) => pack.he),
-  it: () => import("./i18n-world").then((pack) => pack.it),
-  ja: () => import("./i18n-world").then((pack) => pack.ja),
-  ko: () => import("./i18n-world").then((pack) => pack.ko),
-  nl: () => import("./i18n-world").then((pack) => pack.nl),
-  pl: () => import("./i18n-world").then((pack) => pack.pl),
-  pt: () => import("./i18n-world").then((pack) => pack.pt),
-  ru: () => import("./i18n-world").then((pack) => pack.ru),
-  tr: () => import("./i18n-world").then((pack) => pack.tr),
-  zh: () => import("./i18n-world").then((pack) => pack.zh),
+  ar: () => worldPack("ar"),
+  de: () => worldPack("de"),
+  es: () => worldPack("es"),
+  fr: () => worldPack("fr"),
+  he: () => worldPack("he"),
+  it: () => worldPack("it"),
+  ja: () => worldPack("ja"),
+  ko: () => worldPack("ko"),
+  nl: () => worldPack("nl"),
+  pl: () => worldPack("pl"),
+  pt: () => worldPack("pt"),
+  ru: () => worldPack("ru"),
+  tr: () => worldPack("tr"),
+  zh: () => worldPack("zh"),
 };
 
 const [packs, setPacks] = createSignal<Partial<Record<LanguageCode, Pack>>>({ en });

@@ -35,6 +35,10 @@ export interface UsagePingOptions {
   fetch?: (url: string, init: RequestInit) => Promise<Response>;
   now?: () => Date;
   timeZone?: () => string;
+  /** App health (usage-signals.ts): its summary when the person agreed to that too, else null. */
+  signals?: () => Record<string, unknown> | null;
+  /** Called after a note went out, so the counted numbers start again from zero. */
+  onSent?: () => unknown;
 }
 
 export type UsagePingResult = "sent" | "already-sent" | "off" | "failed";
@@ -121,6 +125,12 @@ export class UsagePing {
     } catch {
       // An unknown zone only costs the country estimate.
     }
+    let signals: Record<string, unknown> | null = null;
+    try {
+      signals = this.#options.signals?.() ?? null;
+    } catch {
+      // App health is an extra; the daily count goes without it.
+    }
     const body = {
       v: 1,
       event: "app_active",
@@ -131,6 +141,7 @@ export class UsagePing {
       firstDay: state.firstDay,
       day: today,
       timeZone,
+      ...(signals ? { signals } : {}),
     };
     try {
       const send = this.#options.fetch ?? fetch;
@@ -149,6 +160,13 @@ export class UsagePing {
     // Read the state again: the switch may have moved while the note was on its way.
     this.#state = { ...(this.#state ?? state), lastSentDay: today };
     await this.#file.write(this.#state).catch(() => undefined);
+    if (signals) {
+      try {
+        await this.#options.onSent?.();
+      } catch {
+        // Counting again from zero is retried with the next note.
+      }
+    }
     return "sent";
   }
 }

@@ -2,6 +2,7 @@ import { createEffect, createSignal, For, on, onCleanup, onMount, Show } from "s
 import type { AgentMemory } from "../../../shared/ipc";
 import { t } from "../i18n";
 import { speechLocale } from "../preferences";
+import { EmptyState } from "./EmptyState";
 
 type MemoryKind = "fact" | "decision" | "preference" | "architecture";
 
@@ -255,9 +256,25 @@ export function MemoryView(props: {
         <Show
           when={filteredMemories().length > 0}
           fallback={
-            <p class="center-view-empty">
-              {searchQuery().trim() ? t("memoryNoMatch") : t("memoryEmpty")}
-            </p>
+            <Show
+              when={!searchQuery().trim() && memories().length === 0}
+              fallback={
+                <p class="center-view-empty">
+                  {searchQuery().trim() ? t("memoryNoMatch") : t("memoryEmpty")}
+                </p>
+              }
+            >
+              <EmptyState
+                lead={t("emptyMemoryLead")}
+                promise={t("emptyMemoryPromise")}
+                body={t("memoryEmpty")}
+                action={
+                  <button type="button" class="button-primary" onClick={openNew}>
+                    {t("memoryAdd")}
+                  </button>
+                }
+              />
+            </Show>
           }
         >
           <ul class="memory-grid">

@@ -636,6 +636,39 @@ describe("Sahkarmi connected desktop shell", () => {
     expect(screen.getByText("Weekly")).toBeInTheDocument();
   });
 
+  it("finds a settings place by typing a word", async () => {
+    render(() => <App />);
+    await screen.findByRole("heading", { name: "Chief" });
+    await fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    const search = await screen.findByRole("searchbox", { name: "Search settings" });
+    expect(screen.getByRole("tab", { name: "Voice" })).toBeInTheDocument();
+
+    await fireEvent.input(search, { target: { value: "telegram" } });
+    expect(screen.getByRole("tab", { name: "Telegram" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Voice" })).toBeNull();
+    await fireEvent.keyDown(search, { key: "Enter" });
+    expect(screen.getByRole("tab", { name: "Telegram" })).toHaveAttribute("aria-selected", "true");
+
+    await fireEvent.input(search, { target: { value: "zzzz" } });
+    expect(screen.getByText("No setting matches. Try another word.")).toBeInTheDocument();
+    await fireEvent.input(search, { target: { value: "" } });
+    expect(screen.getByRole("tab", { name: "Voice" })).toBeInTheDocument();
+  });
+
+  it("tucks the model, effort and schedule controls behind one button and remembers it", async () => {
+    render(() => <App />);
+    await screen.findByRole("heading", { name: "Chief" });
+    expect(screen.getByRole("switch", { name: "Run on schedule" })).toBeInTheDocument();
+    await fireEvent.click(screen.getByRole("button", { name: "Fewer options" }));
+    expect(screen.queryByRole("switch", { name: "Run on schedule" })).toBeNull();
+    expect(window.localStorage.getItem("sahkarmi:composer-more")).toBe("closed");
+    // The message box itself never goes away.
+    expect(screen.getByRole("button", { name: "Attach file" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send message" })).toBeInTheDocument();
+    await fireEvent.click(screen.getByRole("button", { name: "More options" }));
+    expect(screen.getByRole("switch", { name: "Run on schedule" })).toBeInTheDocument();
+  });
+
   it("lets the user review providers and permissions from Settings", async () => {
     render(() => <App />);
     await screen.findByRole("heading", { name: "Chief" });
@@ -872,14 +905,12 @@ describe("Sahkarmi connected desktop shell", () => {
     await fireEvent.click(screen.getByRole("button", { name: "हिन्दी" }));
     expect(document.documentElement.lang).toBe("hi");
     expect(await screen.findByRole("heading", { name: "सेटिंग्स" })).toBeInTheDocument();
-    expect(
-      screen.getByText("आपकी AI टीम. भारत में बनी.", { selector: ".rail-tagline" }),
-    ).toBeInTheDocument();
+    expect(screen.getByText("आपकी AI टीम.", { selector: ".rail-tagline" })).toBeInTheDocument();
 
     await fireEvent.click(screen.getByRole("button", { name: "বাংলা" }));
     // Language packs load on demand, so the Bengali text arrives a moment after the click.
     expect(
-      await screen.findByText("আপনার AI টিম. ভারতে তৈরি.", { selector: ".rail-tagline" }),
+      await screen.findByText("আপনার AI টিম.", { selector: ".rail-tagline" }),
     ).toBeInTheDocument();
     await fireEvent.click(screen.getByRole("button", { name: "English" }));
     await fireEvent.click(screen.getByRole("button", { name: "System" }));
@@ -1040,6 +1071,9 @@ describe("Sahkarmi connected desktop shell", () => {
     await screen.findByRole("heading", { name: "Chief" });
     const card = await screen.findByText("Allow: npm install");
     expect(card.closest(".inline-approvals")).not.toBeNull();
+    // Docked above the message box, never inside the scrolling chat where streaming moves it.
+    expect(card.closest(".approval-dock")).not.toBeNull();
+    expect(card.closest(".composer-wrap")).not.toBeNull();
     await fireEvent.click(screen.getByRole("button", { name: "Allow once" }));
     await waitFor(() =>
       expect(window.sahkarmi.approvals.decide).toHaveBeenCalledWith({
@@ -1389,6 +1423,28 @@ describe("Sahkarmi connected desktop shell", () => {
     const stored = await screen.findByText("Already in history");
     expect(stored.closest(".message-entry")).not.toHaveClass("message-entry-animated");
   });
+
+  it("opens a chat of 1,200 messages by drawing only the newest ones", async () => {
+    vi.mocked(window.sahkarmi.agent.readConversation).mockResolvedValueOnce({
+      botId: "chief",
+      threadId: "thread-chief",
+      activeTurnId: null,
+      revision: 1,
+      messages: Array.from({ length: 1200 }, (_, index) => ({
+        id: `long-${index}`,
+        author: index % 2 === 0 ? ("user" as const) : ("assistant" as const),
+        text: `Long chat message ${index}`,
+        createdAt: "2026-08-12T09:00:00.000Z",
+        status: "completed" as const,
+      })),
+    });
+    render(() => <App />);
+    expect(await screen.findByText("Long chat message 1199")).toBeInTheDocument();
+    // The page holds a screenful, not 1,200 bubbles: memory and typing stay light.
+    expect(document.querySelectorAll(".message-entry").length).toBeLessThanOrEqual(60);
+    expect(screen.queryByText("Long chat message 0")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /earlier messages/ })).toBeInTheDocument();
+  }, 20_000);
 
   it("renders message links and opens them in the embedded browser", async () => {
     vi.mocked(window.sahkarmi.agent.readConversation).mockResolvedValueOnce({

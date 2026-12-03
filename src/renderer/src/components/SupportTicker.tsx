@@ -20,9 +20,8 @@ function hiddenNow(): boolean {
 }
 
 /**
- * A thin, quiet strip under the title bar that keeps sliding slowly: "Support us on GitHub",
- * "Give a star". It stops while the mouse is on it, stands still for owners who asked their
- * computer for less motion, and the × puts it away for two weeks.
+ * A thin, quiet strip under the title bar: "Support us on GitHub", "Give a star". It stands
+ * still (a moving line beside the work pulled the eye), and the × puts it away for two weeks.
  */
 export function SupportTicker() {
   const [hidden, setHidden] = createSignal(hiddenNow());
@@ -50,13 +49,17 @@ export function SupportTicker() {
     <Show when={!hidden()}>
       <section class="support-ticker" aria-label={t("railSupportGroup")}>
         <div class="support-ticker-window">
-          <div class="support-ticker-track">
-            {run(false)}
-            {run(true)}
-            {run(true)}
-            {run(true)}
-          </div>
+          <div class="support-ticker-track">{run(false)}</div>
         </div>
+        <button
+          type="button"
+          class="support-ticker-agency"
+          onClick={() => open("https://dhruboai.agency")}
+        >
+          {t("tickerCustom")}
+          <strong>dhruboai.agency</strong>
+          <span aria-hidden="true">→</span>
+        </button>
         <button
           type="button"
           class="support-ticker-close"

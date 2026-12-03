@@ -105,6 +105,7 @@ const FRIENDLY_NAMES: Record<string, string> = {
   screenshot: "Screenshot",
   close_tab: "Close tab",
   list_agents: "Check team",
+  list_devices: "Check devices",
   create_coworker: "Create coworker",
   send_message: "Message coworker",
   request_approval: "Ask for approval",
