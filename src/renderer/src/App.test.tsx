@@ -636,6 +636,39 @@ describe("Sahkarmi connected desktop shell", () => {
     expect(screen.getByText("Weekly")).toBeInTheDocument();
   });
 
+  it("finds a settings place by typing a word", async () => {
+    render(() => <App />);
+    await screen.findByRole("heading", { name: "Chief" });
+    await fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    const search = await screen.findByRole("searchbox", { name: "Search settings" });
+    expect(screen.getByRole("tab", { name: "Voice" })).toBeInTheDocument();
+
+    await fireEvent.input(search, { target: { value: "telegram" } });
+    expect(screen.getByRole("tab", { name: "Telegram" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Voice" })).toBeNull();
+    await fireEvent.keyDown(search, { key: "Enter" });
+    expect(screen.getByRole("tab", { name: "Telegram" })).toHaveAttribute("aria-selected", "true");
+
+    await fireEvent.input(search, { target: { value: "zzzz" } });
+    expect(screen.getByText("No setting matches. Try another word.")).toBeInTheDocument();
+    await fireEvent.input(search, { target: { value: "" } });
+    expect(screen.getByRole("tab", { name: "Voice" })).toBeInTheDocument();
+  });
+
+  it("tucks the model, effort and schedule controls behind one button and remembers it", async () => {
+    render(() => <App />);
+    await screen.findByRole("heading", { name: "Chief" });
+    expect(screen.getByRole("switch", { name: "Run on schedule" })).toBeInTheDocument();
+    await fireEvent.click(screen.getByRole("button", { name: "Fewer options" }));
+    expect(screen.queryByRole("switch", { name: "Run on schedule" })).toBeNull();
+    expect(window.localStorage.getItem("sahkarmi:composer-more")).toBe("closed");
+    // The message box itself never goes away.
+    expect(screen.getByRole("button", { name: "Attach file" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send message" })).toBeInTheDocument();
+    await fireEvent.click(screen.getByRole("button", { name: "More options" }));
+    expect(screen.getByRole("switch", { name: "Run on schedule" })).toBeInTheDocument();
+  });
+
   it("lets the user review providers and permissions from Settings", async () => {
     render(() => <App />);
     await screen.findByRole("heading", { name: "Chief" });

@@ -448,6 +448,16 @@ function CheckIcon() {
   );
 }
 
+const EXTRAS_CHOICE_KEY = "sahkarmi:composer-more";
+function storedExtrasChoice(): boolean | null {
+  try {
+    const saved = window.localStorage.getItem(EXTRAS_CHOICE_KEY);
+    return saved === "open" ? true : saved === "closed" ? false : null;
+  } catch {
+    return null;
+  }
+}
+
 function PaperclipIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 20 20" class="composer-glyph">
@@ -1389,6 +1399,25 @@ export function Conversation(props: ConversationProps) {
   const [avatarModel, setAvatarModel] = createSignal<CrewAvatar | null>(null);
   const [browserAddress, setBrowserAddress] = createSignal("https://www.google.com");
   const [scheduleMode, setScheduleMode] = createSignal(false);
+  /**
+   * The exact model, effort and "run on schedule" sit behind one "More options" button when the
+   * simple Quick / Careful / Free choice is on screen. The owner's own choice is remembered, and
+   * the row always shows while a schedule is being set or a model change is waiting.
+   */
+  const [extrasChoice, setExtrasChoice] = createSignal<boolean | null>(storedExtrasChoice());
+  const extrasOpen = () =>
+    scheduleMode() ||
+    Boolean(pendingRuntimeDetail()) ||
+    (extrasChoice() ?? !featureOn("simple-home"));
+  function toggleExtras() {
+    const next = !extrasOpen();
+    setExtrasChoice(next);
+    try {
+      window.localStorage.setItem(EXTRAS_CHOICE_KEY, next ? "open" : "closed");
+    } catch {
+      // The choice still holds until the app closes.
+    }
+  }
   const [cadenceDraft, setCadenceDraft] = createSignal<CadenceDraft>(defaultCadenceDraft());
   const [scheduleNotice, setScheduleNotice] = createSignal<string | null>(null);
   const [handBackNote, setHandBackNote] = createSignal("");
@@ -3566,38 +3595,40 @@ export function Conversation(props: ConversationProps) {
                   onChange={(model) => void selectAndConfirmModel(model)}
                 />
               </Show>
-              <ProviderModelPicker
-                value={settingsModel()}
-                modelOptions={props.modelOptions}
-                agentStatus={props.agentStatus}
-                disabled={!agentReady()}
-                disabledReason={t("modelConnectHint")}
-                onChange={(model) => void selectAndConfirmModel(model)}
-              />
-              <label
-                class="composer-effort"
-                title={
-                  reasoningOptions().length < 2
-                    ? t("composerEffortSingle")
-                    : t("composerEffortHint")
-                }
-              >
-                <span class="composer-effort-label">{t("composerEffort")}</span>
-                <select
-                  value={settingsReasoning()}
-                  aria-label={t("composerEffort")}
-                  disabled={!agentReady() || reasoningOptions().length < 2}
-                  onChange={(event) => {
-                    const reasoningEffort = event.currentTarget.value as AgentReasoningEffort;
-                    setSettingsReasoning(reasoningEffort);
-                    void saveBotPatch({ reasoningEffort });
-                  }}
+              <Show when={extrasOpen()}>
+                <ProviderModelPicker
+                  value={settingsModel()}
+                  modelOptions={props.modelOptions}
+                  agentStatus={props.agentStatus}
+                  disabled={!agentReady()}
+                  disabledReason={t("modelConnectHint")}
+                  onChange={(model) => void selectAndConfirmModel(model)}
+                />
+                <label
+                  class="composer-effort"
+                  title={
+                    reasoningOptions().length < 2
+                      ? t("composerEffortSingle")
+                      : t("composerEffortHint")
+                  }
                 >
-                  <For each={reasoningOptions()}>
-                    {(effort) => <option value={effort}>{reasoningLabel(effort)}</option>}
-                  </For>
-                </select>
-              </label>
+                  <span class="composer-effort-label">{t("composerEffort")}</span>
+                  <select
+                    value={settingsReasoning()}
+                    aria-label={t("composerEffort")}
+                    disabled={!agentReady() || reasoningOptions().length < 2}
+                    onChange={(event) => {
+                      const reasoningEffort = event.currentTarget.value as AgentReasoningEffort;
+                      setSettingsReasoning(reasoningEffort);
+                      void saveBotPatch({ reasoningEffort });
+                    }}
+                  >
+                    <For each={reasoningOptions()}>
+                      {(effort) => <option value={effort}>{reasoningLabel(effort)}</option>}
+                    </For>
+                  </select>
+                </label>
+              </Show>
               <Show when={pendingRuntimeDetail()}>
                 {(detail) => (
                   <span class="header-model-pending" title={detail()}>
@@ -3631,19 +3662,41 @@ export function Conversation(props: ConversationProps) {
               }}
               onError={setComposerError}
             />
-            <button
-              type="button"
-              role="switch"
-              class="schedule-toggle"
-              classList={{ "schedule-toggle-on": scheduleMode() }}
-              aria-checked={scheduleMode()}
-              onClick={() => setScheduleMode((value) => !value)}
-            >
-              <span class="schedule-toggle-track" aria-hidden="true">
-                <span />
-              </span>
-              {t("runOnSchedule")}
-            </button>
+            <Show when={extrasOpen()}>
+              <button
+                type="button"
+                role="switch"
+                class="schedule-toggle"
+                classList={{ "schedule-toggle-on": scheduleMode() }}
+                aria-checked={scheduleMode()}
+                onClick={() => setScheduleMode((value) => !value)}
+              >
+                <span class="schedule-toggle-track" aria-hidden="true">
+                  <span />
+                </span>
+                {t("runOnSchedule")}
+              </button>
+            </Show>
+            <Show when={props.bot && !scheduleMode()}>
+              <button
+                type="button"
+                class="composer-icon-button composer-more"
+                aria-expanded={extrasOpen()}
+                aria-label={t(extrasOpen() ? "composerLess" : "composerMore")}
+                title={t(extrasOpen() ? "composerLess" : "composerMore")}
+                onClick={toggleExtras}
+              >
+                <svg aria-hidden="true" viewBox="0 0 20 20" class="composer-glyph">
+                  <path
+                    d="M4.5 10h.01M10 10h.01M15.5 10h.01"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </button>
+            </Show>
             <span class="composer-toolbar-spacer" />
             <Show when={props.activeTurnId && !scheduleMode()}>
               <button

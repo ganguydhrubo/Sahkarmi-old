@@ -1311,6 +1311,37 @@
   row-gap: 8px;
 }
 
+.composer-more[aria-expanded="true"] {
+  background: rgb(var(--ink-rgb) / 0.08);
+}
+
+.home-jobs-toggle {
+  align-self: flex-start;
+  margin-top: 14px;
+}
+
+.settings-search {
+  display: block;
+}
+
+.settings-search input {
+  width: 100%;
+  min-height: 36px;
+  border: 1px solid rgb(var(--ink-rgb) / 0.12);
+  border-radius: 12px;
+  background: var(--card-bg);
+  color: var(--text-primary);
+  padding: 0 12px;
+  font: inherit;
+}
+
+.settings-search-none {
+  margin: 0;
+  padding: 4px 8px;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
 /* ---------------------------------------------------------------------------------------- */
 /* Several accounts of one AI, pinned messages and run notes, in the trust theme             */
 /* ---------------------------------------------------------------------------------------- */

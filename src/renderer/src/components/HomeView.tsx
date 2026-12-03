@@ -80,6 +80,16 @@ function roleFor(text: string): JobRole | null {
  * for the owner's trade. Sahkarmi suggests who should do the job and says why; the owner can
  * change it. Nothing is sent until Start is pressed.
  */
+const JOBS_CHOICE_KEY = "sahkarmi:home-jobs";
+function storedJobsChoice(): boolean | null {
+  try {
+    const saved = window.localStorage.getItem(JOBS_CHOICE_KEY);
+    return saved === "open" ? true : saved === "closed" ? false : null;
+  } catch {
+    return null;
+  }
+}
+
 export function HomeView(props: {
   bots: BotProfile[];
   /** The workspace's CEO, when there is one: jobs with no clear owner go to it. */
@@ -110,6 +120,8 @@ export function HomeView(props: {
   const [chosen, setChosen] = createSignal<string | null>(null);
   const [advice, setAdvice] = createSignal<{ botId: string; why: string } | null>(null);
   const [choosingTrade, setChoosingTrade] = createSignal(false);
+  /** The owner's own choice to keep the ready jobs open or closed; null until they choose. */
+  const [jobsChoice, setJobsChoice] = createSignal<boolean | null>(storedJobsChoice());
   const [sending, setSending] = createSignal(false);
   /**
    * The first job, done together: shown until the owner has started one job from Home, and
@@ -286,6 +298,23 @@ export function HomeView(props: {
       .sort((left, right) => (right.updatedAt ?? "").localeCompare(left.updatedAt ?? ""))
       .slice(0, 3),
   );
+
+  /** Something is in the box: only then is it worth saying who will do it and how. */
+  const asking = () => text().trim().length > 0 || files().length > 0;
+  /**
+   * Ready jobs stay open for a new owner. Once there is work to carry on, Home shows that first
+   * and keeps the ready jobs one click away, unless the owner chose otherwise.
+   */
+  const jobsOpen = () => guiding() || (jobsChoice() ?? recent().length === 0);
+  function toggleJobs() {
+    const next = !jobsOpen();
+    setJobsChoice(next);
+    try {
+      window.localStorage.setItem(JOBS_CHOICE_KEY, next ? "open" : "closed");
+    } catch {
+      // The choice still holds until the app closes.
+    }
+  }
 
   function pick(job: StarterJob) {
     setText(job.prompt);
@@ -522,9 +551,9 @@ export function HomeView(props: {
         </Show>
 
         <Show
-          when={autoTeam() ? null : target()}
+          when={autoTeam() || !asking() ? null : target()}
           fallback={
-            <Show when={!autoTeam()}>
+            <Show when={!autoTeam() && !target()}>
               <p class="home-who home-who-none">{t("homeNoCoworker")}</p>
             </Show>
           }
@@ -564,7 +593,7 @@ export function HomeView(props: {
           )}
         </Show>
 
-        <Show when={!autoTeam() && target()}>
+        <Show when={!autoTeam() && asking() && target()}>
           <ol
             class="home-brain"
             classList={{ "home-brain-reading": text().trim().length > 0 && brainStep() === 0 }}
@@ -624,99 +653,6 @@ export function HomeView(props: {
           </div>
         </Show>
 
-        <section class="home-starters home-power" aria-labelledby="home-power-title">
-          <div class="home-starters-head">
-            <h2 id="home-power-title">{t("homePowerTitle")}</h2>
-          </div>
-          <p class="home-power-hint">{t("homePowerHint")}</p>
-          <ul class="home-starter-grid">
-            <For each={power()}>
-              {(job) => (
-                <li>
-                  <button
-                    type="button"
-                    class="home-starter home-power-tile"
-                    classList={{ "home-starter-on": jobId() === job.id }}
-                    onClick={() => pick(job)}
-                  >
-                    <span class={`home-starter-mark home-starter-${job.role}`} aria-hidden="true" />
-                    <span class="home-power-text">
-                      <span class="home-starter-title">{job.title}</span>
-                      <span class={`home-power-where home-power-${job.where}`}>
-                        {t(
-                          job.where === "browser"
-                            ? "homePowerBrowser"
-                            : job.where === "pc"
-                              ? "homePowerPc"
-                              : "homePowerFiles",
-                        )}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              )}
-            </For>
-          </ul>
-        </section>
-
-        <section class="home-starters" aria-labelledby="home-starters-title">
-          <div class="home-starters-head">
-            <h2 id="home-starters-title">
-              <Show when={trade()} fallback={t("homeStartersGeneral")}>
-                {(chosenTrade) =>
-                  t("homeStartersTitle", { trade: tradeName(chosenTrade(), language()) })
-                }
-              </Show>
-            </h2>
-            <button
-              type="button"
-              class="link-button"
-              aria-expanded={choosingTrade()}
-              onClick={() => setChoosingTrade((open) => !open)}
-            >
-              {trade() ? t("homeChangeTrade") : t("homeChooseTrade")}
-            </button>
-          </div>
-          <Show when={choosingTrade()}>
-            <fieldset class="home-trades">
-              <legend class="sr-only">{t("homeChangeTrade")}</legend>
-              <For each={TRADES}>
-                {(id: TradeId) => (
-                  <button
-                    type="button"
-                    class="chip-button"
-                    classList={{ "chip-button-on": (trade() ?? "other") === id }}
-                    aria-pressed={(trade() ?? "other") === id}
-                    onClick={() => {
-                      setTrade(id);
-                      setChoosingTrade(false);
-                    }}
-                  >
-                    {tradeName(id, language())}
-                  </button>
-                )}
-              </For>
-            </fieldset>
-          </Show>
-          <ul class="home-starter-grid">
-            <For each={jobs()}>
-              {(job) => (
-                <li>
-                  <button
-                    type="button"
-                    class="home-starter"
-                    classList={{ "home-starter-on": jobId() === job.id }}
-                    onClick={() => pick(job)}
-                  >
-                    <span class={`home-starter-mark home-starter-${job.role}`} aria-hidden="true" />
-                    <span class="home-starter-title">{job.title}</span>
-                  </button>
-                </li>
-              )}
-            </For>
-          </ul>
-        </section>
-
         <Show when={recent().length > 0}>
           <section class="home-recent" aria-labelledby="home-recent-title">
             <h2 id="home-recent-title">{t("homeRecentTitle")}</h2>
@@ -735,6 +671,118 @@ export function HomeView(props: {
                         <small>{bot.preview}</small>
                       </span>
                       <span class="home-recent-open">{t("homeRecentOpen")}</span>
+                    </button>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </section>
+        </Show>
+
+        <Show when={recent().length > 0 && !guiding()}>
+          <button
+            type="button"
+            class="link-button home-jobs-toggle"
+            aria-expanded={jobsOpen()}
+            onClick={() => toggleJobs()}
+          >
+            {jobsOpen() ? t("homeJobsHide") : t("homeJobsShow")}
+          </button>
+        </Show>
+
+        <Show when={jobsOpen()}>
+          <section class="home-starters home-power" aria-labelledby="home-power-title">
+            <div class="home-starters-head">
+              <h2 id="home-power-title">{t("homePowerTitle")}</h2>
+            </div>
+            <p class="home-power-hint">{t("homePowerHint")}</p>
+            <ul class="home-starter-grid">
+              <For each={power()}>
+                {(job) => (
+                  <li>
+                    <button
+                      type="button"
+                      class="home-starter home-power-tile"
+                      classList={{ "home-starter-on": jobId() === job.id }}
+                      onClick={() => pick(job)}
+                    >
+                      <span
+                        class={`home-starter-mark home-starter-${job.role}`}
+                        aria-hidden="true"
+                      />
+                      <span class="home-power-text">
+                        <span class="home-starter-title">{job.title}</span>
+                        <span class={`home-power-where home-power-${job.where}`}>
+                          {t(
+                            job.where === "browser"
+                              ? "homePowerBrowser"
+                              : job.where === "pc"
+                                ? "homePowerPc"
+                                : "homePowerFiles",
+                          )}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </section>
+
+          <section class="home-starters" aria-labelledby="home-starters-title">
+            <div class="home-starters-head">
+              <h2 id="home-starters-title">
+                <Show when={trade()} fallback={t("homeStartersGeneral")}>
+                  {(chosenTrade) =>
+                    t("homeStartersTitle", { trade: tradeName(chosenTrade(), language()) })
+                  }
+                </Show>
+              </h2>
+              <button
+                type="button"
+                class="link-button"
+                aria-expanded={choosingTrade()}
+                onClick={() => setChoosingTrade((open) => !open)}
+              >
+                {trade() ? t("homeChangeTrade") : t("homeChooseTrade")}
+              </button>
+            </div>
+            <Show when={choosingTrade()}>
+              <fieldset class="home-trades">
+                <legend class="sr-only">{t("homeChangeTrade")}</legend>
+                <For each={TRADES}>
+                  {(id: TradeId) => (
+                    <button
+                      type="button"
+                      class="chip-button"
+                      classList={{ "chip-button-on": (trade() ?? "other") === id }}
+                      aria-pressed={(trade() ?? "other") === id}
+                      onClick={() => {
+                        setTrade(id);
+                        setChoosingTrade(false);
+                      }}
+                    >
+                      {tradeName(id, language())}
+                    </button>
+                  )}
+                </For>
+              </fieldset>
+            </Show>
+            <ul class="home-starter-grid">
+              <For each={jobs()}>
+                {(job) => (
+                  <li>
+                    <button
+                      type="button"
+                      class="home-starter"
+                      classList={{ "home-starter-on": jobId() === job.id }}
+                      onClick={() => pick(job)}
+                    >
+                      <span
+                        class={`home-starter-mark home-starter-${job.role}`}
+                        aria-hidden="true"
+                      />
+                      <span class="home-starter-title">{job.title}</span>
                     </button>
                   </li>
                 )}

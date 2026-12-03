@@ -262,12 +262,19 @@ export function SettingsView(props: SettingsViewProps) {
   // every one, and a section opened from elsewhere (for example Permissions) always shows.
   const [showAll, setShowAll] = createSignal(storedShowAll());
   const simple = () => featureOn("simple-home") && !showAll();
+  // Typing in the search box looks through every place, its name and what it holds.
+  const [query, setQuery] = createSignal("");
+  const wanted = () => query().trim().toLocaleLowerCase();
+  const matches = (item: SectionItem) =>
+    `${t(item.label)} ${t(item.description)}`.toLocaleLowerCase().includes(wanted());
   const visibleGroups = () =>
     SECTION_GROUPS.map((group) => ({
       ...group,
-      items: simple()
-        ? group.items.filter((item) => SIMPLE_SECTIONS.includes(item.id) || item.id === section())
-        : group.items,
+      items: wanted()
+        ? group.items.filter(matches)
+        : simple()
+          ? group.items.filter((item) => SIMPLE_SECTIONS.includes(item.id) || item.id === section())
+          : group.items,
     }))
       .map((group) => ({
         ...group,
@@ -377,6 +384,24 @@ export function SettingsView(props: SettingsViewProps) {
           aria-orientation="vertical"
           aria-label={t("settings")}
         >
+          <label class="settings-search">
+            <span class="sr-only">{t("settingsSearch")}</span>
+            <input
+              type="search"
+              value={query()}
+              placeholder={t("settingsSearch")}
+              onInput={(event) => setQuery(event.currentTarget.value)}
+              onKeyDown={(event) => {
+                const first = visibleGroups()[0]?.items[0];
+                if (event.key === "Enter" && wanted() && first) select(first.id);
+              }}
+            />
+          </label>
+          <Show when={wanted() && visibleGroups().length === 0}>
+            <p class="settings-search-none" role="status">
+              {t("settingsSearchNone")}
+            </p>
+          </Show>
           <For each={visibleGroups()}>
             {(group) => (
               <div class="settings-nav-group" role="presentation">
