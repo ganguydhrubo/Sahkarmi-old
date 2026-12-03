@@ -195,6 +195,7 @@ import { BackgroundTray, shouldHideToTray } from "./background-tray";
 import { measureAndNoteCaches, renameNotedCaches } from "./cache-trim";
 import { useOwnClaudeAccount } from "./claude-account";
 import { pruneCrashDumps, redactErrorForLog } from "./crash-dumps";
+import { applyGpuGuard } from "./gpu-guard";
 import {
   cleanStorage,
   exportDiagnostics,
@@ -250,6 +251,18 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 const appLog = new AppLog(app.getPath("userData"));
+
+// Graphics driver resets (Windows) must not close Sahkarmi; see gpu-guard.ts.
+if (
+  applyGpuGuard(app, app.getPath("userData"), (message, details) =>
+    appLog.write("warn", message, details),
+  )
+) {
+  appLog.write(
+    "info",
+    "safe graphics on: hardware graphics is off for a few days after GPU crashes",
+  );
+}
 
 // Crash dumps are written locally only (nothing is uploaded) next to the app data, so a crash
 // can be looked at; pruneCrashDumps keeps the newest few.
