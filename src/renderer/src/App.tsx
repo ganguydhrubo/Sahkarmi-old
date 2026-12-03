@@ -267,6 +267,16 @@ export function App() {
     bot: BotProfile;
     timer: ReturnType<typeof setTimeout>;
   } | null>(null);
+  /** A backup AI answered for a coworker whose chat is not open: why, in a small pop-up. */
+  const [backupNote, setBackupNote] = createSignal<{ botId: string; text: string } | null>(null);
+  let backupNoteTimer: ReturnType<typeof setTimeout> | undefined;
+  function showBackupNote(botId: string, message: string) {
+    if (botId === activeBotId() && view() === "coworker") return;
+    clearTimeout(backupNoteTimer);
+    setBackupNote({ botId, text: message });
+    backupNoteTimer = setTimeout(() => setBackupNote(null), 12_000);
+  }
+  onCleanup(() => clearTimeout(backupNoteTimer));
   const [workspaces, setWorkspaces] = createSignal<WorkspaceState>({
     workspaces: [],
     activeWorkspaceId: "",
@@ -625,9 +635,17 @@ export function App() {
           // A "waits for a slot or memory" note is only true until the turn starts.
           event.code === "waiting_for_turn_slot" ? WAIT_NOTE_PREFIX : "ui-",
         );
+        if (event.code === "ai_switched" && event.botId) showBackupNote(event.botId, event.message);
         return;
       case "error":
-        if (event.botId) appendUiError(event.botId, event.message, vocab().ERROR_TITLES.error);
+        if (!event.botId) return;
+        // A backup AI answering is not a failure: it shows as a note, with the reason.
+        if (event.code === "fallback_model") {
+          appendUiError(event.botId, event.message, vocab().ERROR_TITLES.notice ?? "Note");
+          showBackupNote(event.botId, event.message);
+          return;
+        }
+        appendUiError(event.botId, event.message, vocab().ERROR_TITLES.error);
     }
   }
 
@@ -2032,6 +2050,29 @@ export function App() {
               onClose={() => setSearchOpen(false)}
               onOpenBot={openSearchResult}
             />
+            <Show when={backupNote()}>
+              {(note) => (
+                <div class="undo-toast backup-toast" role="status">
+                  <span>{note().text}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      selectBot(note().botId);
+                      setBackupNote(null);
+                    }}
+                  >
+                    {t("backupToastOpen")}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={t("backupToastClose")}
+                    onClick={() => setBackupNote(null)}
+                  >
+                    ×
+                  </button>
+                </div>
+              )}
+            </Show>
             <Show when={pendingDelete()}>
               {(pending) => (
                 <div class="undo-toast" role="status">

@@ -705,6 +705,67 @@ fi
     await client.stop();
   });
 
+  it("ends a turn stuck in a tool that will not stop, and reopens on the next message", async () => {
+    const saved = ClaudeAgentClient.STOP_GRACE_MS;
+    ClaudeAgentClient.STOP_GRACE_MS = 40;
+    try {
+      const { client, notifications, threadId } = await createHarness();
+      const turnId = "57575757-5757-4575-8575-575757575757";
+      await startTurn(client, threadId, turnId);
+      const diagnostics: string[] = [];
+      client.on("diagnostic", (text) => diagnostics.push(String(text)));
+      // The harness's interrupt answers, but the CLI never sends the turn's result.
+      await client.request("turn/interrupt", { threadId, turnId });
+      await waitFor(() => notifications.some((event) => event.method === "turn/completed"));
+      const completed = notifications.find((event) => event.method === "turn/completed");
+      expect(completed?.params).toEqual({ threadId, turn: { id: turnId, status: "interrupted" } });
+      expect(diagnostics.join(" ")).toContain("did not stop");
+      await client.stop();
+    } finally {
+      ClaudeAgentClient.STOP_GRACE_MS = saved;
+    }
+  });
+
+  it("does not wait forever when the stop request itself hangs", async () => {
+    const saved = ClaudeAgentClient.STOP_GRACE_MS;
+    ClaudeAgentClient.STOP_GRACE_MS = 40;
+    try {
+      const output = new TestQueue<SDKMessage>();
+      const generator = output[Symbol.asyncIterator]() as Query;
+      Object.assign(generator, {
+        [Symbol.asyncIterator]: () => generator,
+        interrupt: () => new Promise(() => undefined),
+        setModel: async () => undefined,
+        setMaxThinkingTokens: async () => undefined,
+        close: () => output.close(),
+      });
+      root = await mkdtemp(join(tmpdir(), "sahkarmi-claude-stuck-"));
+      const client = new ClaudeAgentClient(
+        { executable: "unused", version: "test" },
+        () => generator,
+        {
+          canResume: async () => true,
+        },
+      );
+      const notifications: Array<{ method: string; params: unknown }> = [];
+      client.on("notification", (event) => notifications.push(event));
+      client.start();
+      const thread = await client.request<{ thread: { id: string } }>("thread/start", {
+        cwd: root,
+        model: "claude-sonnet-5",
+        developerInstructions: "",
+        runtimeWorkspaceRoots: [root],
+      });
+      const turnId = "58585858-5858-4585-8585-585858585858";
+      await startTurn(client, thread.thread.id, turnId);
+      await client.request("turn/interrupt", { threadId: thread.thread.id, turnId });
+      expect(notifications.some((event) => event.method === "turn/completed")).toBe(true);
+      await client.stop();
+    } finally {
+      ClaudeAgentClient.STOP_GRACE_MS = saved;
+    }
+  });
+
   it("lists only this turn's unfinished steps", () => {
     const tasks = new Map([
       ["1", { text: "Old step", status: "pending" }],

@@ -14,6 +14,7 @@ import { memoryEn } from "./i18n-memory";
 import { myChromeEn } from "./i18n-my-chrome";
 import { onboardingEn } from "./i18n-onboarding";
 import { queueEditEn } from "./i18n-queue-edit";
+import { resilienceEn } from "./i18n-resilience";
 import { revampEn } from "./i18n-revamp";
 import { routineExtrasEn } from "./i18n-routine-extras";
 import { safetyEn } from "./i18n-safety";
@@ -328,6 +329,7 @@ const en = {
   ...hostEn,
   ...myChromeEn,
   ...queueEditEn,
+  ...resilienceEn,
   ...routineExtrasEn,
   ...revampEn,
 };

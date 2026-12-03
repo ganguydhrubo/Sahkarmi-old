@@ -17,6 +17,18 @@ interface TaskQueueStripProps {
   onMove?: (deliveryId: string, direction: "up" | "down") => void;
 }
 
+/** Why the first waiting message has not started yet, or null when nothing waits. */
+export function waitReason(
+  queued: number,
+  running: number,
+  paused: boolean,
+): "waitPaused" | "waitBusy" | "waitSlot" | null {
+  if (queued === 0) return null;
+  if (paused) return "waitPaused";
+  if (running > 0) return "waitBusy";
+  return "waitSlot";
+}
+
 /** Only the owner's own messages can be changed (not notes from coworkers or the app). */
 function canEdit(delivery: QueueDelivery): boolean {
   return delivery.sender.kind === "user" && delivery.origin !== "system";
@@ -122,6 +134,13 @@ export function TaskQueueStrip(props: TaskQueueStripProps) {
           </button>
         </Show>
       </div>
+      <Show when={waitReason(queued().length, running().length, paused())}>
+        {(reason) => (
+          <p class="task-strip-hint task-wait-reason" data-testid="task-wait-reason">
+            {t(reason())}
+          </p>
+        )}
+      </Show>
       <Show when={!isEmpty()} fallback={<p class="task-strip-hint">{t("queueEmpty")}</p>}>
         <Show when={editing()}>
           <form

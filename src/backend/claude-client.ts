@@ -249,6 +249,8 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
   /** At most this many Claude processes stay open; the least recently used idle one closes. */
   static MAX_LIVE_RUNTIMES = 3;
   static IDLE_CHECK_MS = 60_000;
+  /** After Stop, a turn still running this long (stuck in a tool) is ended anyway. */
+  static STOP_GRACE_MS = 20_000;
   static CATALOG_MAX_AGE_MS = 24 * 60 * 60_000;
   readonly provider: AgentProvider = "claude";
   readonly #cli: ClaudeCliInfo;
@@ -378,6 +380,31 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
     for (const runtime of candidates) this.#park(runtime, "more than 3 Claude chats open");
   }
 
+  /**
+   * After Stop, a turn stuck in a tool that will not end (a hung MCP server, a shell waiting on
+   * input) is ended after STOP_GRACE_MS: the turn shows as stopped and only this coworker's
+   * Claude process closes; the next message reopens it from the saved chat.
+   */
+  #endIfStillRunning(runtime: ThreadRuntime, turnId: string): { ended: Promise<void> } {
+    let done: () => void = () => undefined;
+    const ended = new Promise<void>((resolve) => {
+      done = resolve;
+    });
+    const timer = setTimeout(() => {
+      done();
+      if (!this.#running || this.#threads.get(runtime.id) !== runtime) return;
+      if (runtime.activeTurn?.id !== turnId) return;
+      this.emit(
+        "diagnostic",
+        `A Claude turn did not stop within ${Math.round(ClaudeAgentClient.STOP_GRACE_MS / 1000)} s of Stop (a tool kept running); it was ended.`,
+      );
+      this.#completeTurn(runtime, "interrupted", null);
+      this.#park(runtime, "a tool did not stop");
+    }, ClaudeAgentClient.STOP_GRACE_MS);
+    timer.unref?.();
+    return { ended };
+  }
+
   #park(runtime: ThreadRuntime, reason: string): void {
     this.#threads.delete(runtime.id);
     this.#parked.set(runtime.id, runtime.config);
@@ -468,7 +495,14 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
         // Closed while idle: nothing is running to stop.
         if (!this.#threads.has(threadId) && this.#parked.has(threadId)) return {} as T;
         const runtime = this.#requireThread(threadId);
-        await runtime.query.interrupt();
+        const stuck = runtime.activeTurn
+          ? this.#endIfStillRunning(runtime, runtime.activeTurn.id)
+          : null;
+        // A tool that hangs can keep the stop request itself waiting: it never waits past the
+        // grace time, when the turn is ended anyway.
+        await (stuck
+          ? Promise.race([runtime.query.interrupt(), stuck.ended])
+          : runtime.query.interrupt());
         if (runtime.activeTurn?.deferred) this.#completeTurn(runtime, "interrupted", null);
         return {} as T;
       }

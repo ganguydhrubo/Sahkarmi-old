@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import type { QueueDelivery, QueueSnapshot } from "../../../shared/ipc";
-import { TaskQueueStrip } from "./TaskQueueStrip";
+import { TaskQueueStrip, waitReason } from "./TaskQueueStrip";
 
 function waiting(id: string, text: string, position: number, extra: Partial<QueueDelivery> = {}) {
   return {
@@ -82,5 +82,23 @@ describe("TaskQueueStrip waiting messages", () => {
     await vi.waitFor(() =>
       expect(screen.queryByLabelText("Change this waiting message")).toBeNull(),
     );
+  });
+
+  it("says why the first message is waiting", () => {
+    expect(waitReason(0, 1, false)).toBeNull();
+    expect(waitReason(2, 1, true)).toBe("waitPaused");
+    expect(waitReason(2, 1, false)).toBe("waitBusy");
+    expect(waitReason(1, 0, false)).toBe("waitSlot");
+    render(() => (
+      <TaskQueueStrip
+        queue={queue([waiting("a", "Send 10 invoices", 1)])}
+        activeTurnId={null}
+        onPause={noop}
+        onResume={noop}
+        onCancel={noop}
+        onStop={noop}
+      />
+    ));
+    expect(screen.getByTestId("task-wait-reason").textContent).toContain("Waiting to start");
   });
 });
