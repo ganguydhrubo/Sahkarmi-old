@@ -625,3 +625,46 @@
 .approval-dock .approval-card > h3 {
   margin-block: 6px 6px;
 }
+
+/* Settings scrolls as one page. A list inside it does not get its own scroller: two scrollers,
+   one inside the other, trap the mouse wheel. */
+.settings-panel .extension-list {
+  max-height: none;
+  overflow-y: visible;
+}
+
+/* Right end of the strip: one small, quiet line for made-to-order agents. */
+.support-ticker-agency {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin-inline: 8px 4px;
+  border: 1px solid rgb(var(--ink-rgb) / 0.12);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.55);
+  padding: 3px 12px;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.support-ticker-agency strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.support-ticker-agency:hover,
+.support-ticker-agency:focus-visible {
+  border-color: rgb(var(--primary-rgb) / 0.5);
+  color: var(--text-primary);
+}
+
+/* A narrow window keeps the support links; the extra line steps aside. */
+@media (max-width: 1100px) {
+  .support-ticker-agency {
+    display: none;
+  }
+}

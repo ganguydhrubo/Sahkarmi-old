@@ -33,6 +33,7 @@ export const headsUpEn = {
   emptyMemoryPromise: "Every coworker remembers.",
   emptyKnowledgeLead: "Your own papers.",
   emptyKnowledgePromise: "Answers with the page shown.",
+  tickerCustom: "Need a custom AI agent?",
 };
 
 export type HeadsUpDictionary = Record<keyof typeof headsUpEn, string>;
@@ -71,6 +72,7 @@ export const headsUpHi: HeadsUpDictionary = {
   emptyMemoryPromise: "हर सहकर्मी याद रखता है।",
   emptyKnowledgeLead: "आपके अपने काग़ज़।",
   emptyKnowledgePromise: "जवाब के साथ पन्ना भी दिखता है।",
+  tickerCustom: "अपने काम के लिए खास AI एजेंट चाहिए?",
 };
 
 export const headsUpBn: HeadsUpDictionary = {
@@ -107,6 +109,7 @@ export const headsUpBn: HeadsUpDictionary = {
   emptyMemoryPromise: "সব সহকর্মী মনে রাখে।",
   emptyKnowledgeLead: "আপনার নিজের কাগজপত্র।",
   emptyKnowledgePromise: "উত্তরের সঙ্গে পাতাও দেখায়।",
+  tickerCustom: "নিজের কাজের জন্য আলাদা AI এজেন্ট চাই?",
 };
 
 /** The 14 world languages (merged into each world pack when it loads). */
@@ -145,6 +148,7 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyMemoryPromise: "كل زميل يتذكرها.",
     emptyKnowledgeLead: "مستنداتك أنت.",
     emptyKnowledgePromise: "إجابات مع عرض الصفحة.",
+    tickerCustom: "تحتاج وكيل ذكاء اصطناعي خاصًا بك؟",
   },
   de: {
     headsTitle: "Hinweis",
@@ -181,6 +185,7 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyMemoryPromise: "Jeder Kollege merkt es sich.",
     emptyKnowledgeLead: "Ihre eigenen Unterlagen.",
     emptyKnowledgePromise: "Antworten mit Seitenangabe.",
+    tickerCustom: "Eigenen KI-Agenten gewünscht?",
   },
   es: {
     headsTitle: "Aviso",
@@ -217,6 +222,7 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyMemoryPromise: "Todos los compañeros lo recuerdan.",
     emptyKnowledgeLead: "Sus propios documentos.",
     emptyKnowledgePromise: "Respuestas con la página a la vista.",
+    tickerCustom: "¿Necesita un agente de IA a medida?",
   },
   fr: {
     headsTitle: "À noter",
@@ -253,6 +259,7 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyMemoryPromise: "Chaque collègue s'en souvient.",
     emptyKnowledgeLead: "Vos propres documents.",
     emptyKnowledgePromise: "Des réponses avec la page indiquée.",
+    tickerCustom: "Besoin d'un agent IA sur mesure ?",
   },
   he: {
     headsTitle: "שימו לב",
@@ -288,6 +295,7 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyMemoryPromise: "כל עמית זוכר.",
     emptyKnowledgeLead: "המסמכים שלכם.",
     emptyKnowledgePromise: "תשובות עם העמוד המדויק.",
+    tickerCustom: "צריכים סוכן AI בהתאמה אישית?",
   },
   it: {
     headsTitle: "Avviso",
@@ -324,6 +332,7 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyMemoryPromise: "Ogni collega lo ricorda.",
     emptyKnowledgeLead: "I vostri documenti.",
     emptyKnowledgePromise: "Risposte con la pagina indicata.",
+    tickerCustom: "Serve un agente AI su misura?",
   },
   ja: {
     headsTitle: "お知らせ",
@@ -359,6 +368,7 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyMemoryPromise: "すべての同僚が覚えます。",
     emptyKnowledgeLead: "あなた自身の書類。",
     emptyKnowledgePromise: "ページを示して答えます。",
+    tickerCustom: "専用のAIエージェントが必要ですか？",
   },
   ko: {
     headsTitle: "알림",
@@ -394,6 +404,7 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyMemoryPromise: "모든 동료가 기억합니다.",
     emptyKnowledgeLead: "내 문서.",
     emptyKnowledgePromise: "쪽 번호와 함께 답합니다.",
+    tickerCustom: "맞춤 AI 에이전트가 필요하신가요?",
   },
   nl: {
     headsTitle: "Let op",
@@ -429,6 +440,7 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyMemoryPromise: "Elke collega onthoudt het.",
     emptyKnowledgeLead: "Uw eigen documenten.",
     emptyKnowledgePromise: "Antwoorden met de pagina erbij.",
+    tickerCustom: "Een AI-agent op maat nodig?",
   },
   pl: {
     headsTitle: "Uwaga",
@@ -464,6 +476,7 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyMemoryPromise: "Każdy współpracownik pamięta.",
     emptyKnowledgeLead: "Twoje własne dokumenty.",
     emptyKnowledgePromise: "Odpowiedzi ze wskazaną stroną.",
+    tickerCustom: "Potrzebujesz agenta AI na zamówienie?",
   },
   pt: {
     headsTitle: "Atenção",
@@ -499,6 +512,7 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyMemoryPromise: "Todos os colegas lembram.",
     emptyKnowledgeLead: "Os seus próprios documentos.",
     emptyKnowledgePromise: "Respostas com a página indicada.",
+    tickerCustom: "Precisa de um agente de IA à medida?",
   },
   ru: {
     headsTitle: "Обратите внимание",
@@ -534,6 +548,7 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyMemoryPromise: "Каждый коллега запомнит.",
     emptyKnowledgeLead: "Ваши собственные документы.",
     emptyKnowledgePromise: "Ответы с указанием страницы.",
+    tickerCustom: "Нужен свой ИИ-агент?",
   },
   tr: {
     headsTitle: "Dikkat",
@@ -569,6 +584,7 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyMemoryPromise: "Her çalışma arkadaşı hatırlar.",
     emptyKnowledgeLead: "Kendi belgeleriniz.",
     emptyKnowledgePromise: "Sayfası gösterilen yanıtlar.",
+    tickerCustom: "Size özel bir yapay zekâ ajanı mı gerek?",
   },
   zh: {
     headsTitle: "提醒",
@@ -604,5 +620,6 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     emptyMemoryPromise: "每位同事都会记住。",
     emptyKnowledgeLead: "您自己的文件。",
     emptyKnowledgePromise: "回答时标明页码。",
+    tickerCustom: "需要定制的AI智能体吗？",
   },
 };

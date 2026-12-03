@@ -53,6 +53,15 @@ export function SupportTicker() {
         </div>
         <button
           type="button"
+          class="support-ticker-agency"
+          onClick={() => open("https://dhruboai.agency")}
+        >
+          {t("tickerCustom")}
+          <strong>dhruboai.agency</strong>
+          <span aria-hidden="true">→</span>
+        </button>
+        <button
+          type="button"
           class="support-ticker-close"
           aria-label={t("tickerHide")}
           title={t("tickerHide")}
