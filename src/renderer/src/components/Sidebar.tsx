@@ -1153,7 +1153,11 @@ export function Sidebar(props: SidebarProps) {
 
       <Show when={ceoNudge()}>
         {(nudge) => (
-          <div class="ceo-nudge" role="note">
+          <div
+            class="ceo-nudge"
+            role="note"
+            title={nudge() === "none" ? t("ceoNoneBody") : undefined}
+          >
             <strong>{t(nudge() === "empty" ? "ceoEmptyTitle" : "ceoNoneTitle")}</strong>
             <p>{t(nudge() === "empty" ? "ceoEmptyBody" : "ceoNoneBody")}</p>
             <Show when={nudge() === "none"}>

@@ -408,3 +408,131 @@
     animation-delay: 280ms;
   }
 }
+
+/* A page with other things to show gets one quiet line, not the big empty picture. */
+.empty-state-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 20px;
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
+  border-radius: 14px;
+  background: rgb(var(--ink-rgb) / 0.025);
+  padding: 12px 16px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm, 14px);
+}
+
+.empty-state-line svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: var(--success-fill, #1f9d61);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.empty-state-line strong {
+  color: var(--text-primary);
+  font-weight: 650;
+}
+
+/* Approvals: every block shares one column, so nothing runs wider than the cards under it. */
+.approvals-view .center-view-body > .ask-level,
+.approvals-view .center-view-body > .approval-list,
+.approvals-view .center-view-body > .empty-state-line {
+  max-width: 820px;
+}
+
+/* History: each decided request is a short card; Details opens the rest. */
+.approval-history .approval-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 12px 16px;
+}
+
+.approval-history .approval-card > :nth-child(n) {
+  grid-column: 1 / -1;
+  margin-block: 0;
+}
+
+.approval-history .approval-card > h3 {
+  grid-column: 1;
+  font-size: var(--fs-md, 15px);
+}
+
+.approval-history .approval-card > .approval-outcome {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.approval-toggle {
+  justify-self: start;
+  width: fit-content;
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-sm, 13px);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.approval-toggle:hover {
+  color: var(--text-primary);
+}
+
+/* "No CEO yet" is one slim row, so the chat list keeps the space; the reason shows on hover and
+   stays in the page for screen readers. */
+.ceo-nudge:has(> .ceo-nudge-action) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.ceo-nudge:has(> .ceo-nudge-action) > strong {
+  font-size: var(--fs-sm, 13px);
+  line-height: 1.3;
+}
+
+.ceo-nudge:has(> .ceo-nudge-action) > p {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ceo-nudge:has(> .ceo-nudge-action) > .ceo-nudge-action {
+  flex: none;
+  margin: 0;
+  padding: 6px 12px;
+  font-size: var(--fs-sm, 13px);
+}
+
+/* Shared files: tighter rows; the row button stays quiet until the row is pointed at. */
+.files-table td {
+  padding-block: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .files-table .files-actions button {
+    opacity: 0.45;
+    transition: opacity 140ms var(--motion-out);
+  }
+
+  .files-table tr:hover .files-actions button,
+  .files-table .files-actions button:focus-visible {
+    opacity: 1;
+  }
+}

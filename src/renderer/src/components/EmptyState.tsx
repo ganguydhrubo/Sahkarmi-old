@@ -10,7 +10,21 @@ export function EmptyState(props: {
   promise: string;
   body: string;
   action?: JSX.Element;
+  /** One quiet line instead of the big picture: for a page that has other things to show. */
+  compact?: boolean;
 }) {
+  if (props.compact) {
+    return (
+      <p class="empty-state-line">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="8" />
+          <path d="M6.5 10.2l2.4 2.4 4.6-5" />
+        </svg>
+        <strong>{props.lead}</strong>
+        <span>{props.promise}</span>
+      </p>
+    );
+  }
   return (
     <div class="empty-state">
       <div class="empty-state-sample" aria-hidden="true">
