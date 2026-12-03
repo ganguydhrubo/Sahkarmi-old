@@ -174,3 +174,28 @@
   .wb-ring > svg.wb-ticks { animation: none !important; }
 }
 @media print { .wb-grain, .wb-rail, .wb-prog, .wb-spec, .wb-matbg { display: none !important; } .wb-page footer::after { display: none; } }
+
+/* ---------------------------------------------------------------- responsive fixes (pre-existing overflow) */
+/* Long words, URLs and code never push the page sideways. */
+main a, main code, main td, main li, main p { overflow-wrap: anywhere; }
+main table:not(.resp) { max-width: 100%; }
+/* Buttons may wrap onto two lines on very small phones. */
+@media (max-width: 400px) {
+  main .btn, footer .btn { white-space: normal; max-width: 100%; text-align: center; justify-content: center; }
+  .wb-page body > header nav { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; }
+  .wb-page body > header .wrap { flex-wrap: wrap; }
+}
+/* Savings tables: between phone card layout and desktop, scroll inside the table. */
+@media (min-width: 721px) and (max-width: 1040px) {
+  table.resp { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+/* Home header on 320–360 px phones: tighter spacing, smaller brand. */
+@media (max-width: 360px) {
+  .site-header .wrap { gap: 6px !important; padding-inline: 10px; }
+  .site-header .header-actions { gap: 6px !important; }
+  .site-header .brand small, .site-header .brand .brand-sub { display: none; }
+  .site-header .site-lang-btn { padding-inline: 8px; min-width: 40px; justify-content: center; }
+  .site-header .site-lang-btn b, .site-header .site-lang-btn svg:last-child { display: none; }
+  .site-header .brand { font-size: 0.92em; }
+}
+.letterbox, .cine-title-card { max-width: 100vw; }
