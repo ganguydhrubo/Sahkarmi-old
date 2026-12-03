@@ -76,9 +76,10 @@ import {
   welcomeEligible,
 } from "./onboarding";
 import { planStatusLine } from "./plan-status";
-import { finishSound } from "./preferences";
+import { finishSound, language } from "./preferences";
 import { rememberSettingsSection } from "./settings-section";
 import { teamWork } from "./team-work";
+import { noteSignal, usageSignalsChoice } from "./usage-count";
 import { loadVoiceState, speakText, voiceState } from "./voice-store";
 
 // Views opened from the rail load on demand, keeping start-up lean.
@@ -248,6 +249,13 @@ export function App() {
   const [setupLoaded, setSetupLoaded] = createSignal(false);
   const [permissionsOpen, setPermissionsOpen] = createSignal(false);
   const [view, setView] = createSignal<CenterView>("coworker");
+  // App health (only after the owner's own yes): which screen was opened, as a count.
+  createEffect(() => {
+    if (usageSignalsChoice() === "on") noteSignal("screen", view());
+  });
+  createEffect(() => {
+    if (usageSignalsChoice() === "on") noteSignal("language", language());
+  });
   // Home is the landing screen once the feature list is known and says so; an owner who has
   // already opened another screen by then stays where they are.
   let landed = false;

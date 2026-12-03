@@ -12,6 +12,9 @@ export const IPC_CHANNELS = {
   openUrl: "app:open-url",
   usageCountGet: "app:usage-count-get",
   usageCountSet: "app:usage-count-set",
+  usageSignalsGet: "app:usage-signals-get",
+  usageSignalsSet: "app:usage-signals-set",
+  usageSignalsNote: "app:usage-signals-note",
   updateGetStatus: "update:get-status",
   updateCheck: "update:check",
   updateDownload: "update:download",
@@ -2765,6 +2768,15 @@ export interface SahkarmiDesktopApi {
   usageCount: {
     get: () => Promise<"ask" | "on" | "off" | null>;
     set: (enabled: boolean) => Promise<"ask" | "on" | "off">;
+  };
+  /**
+   * App health sharing: a second, separate yes on top of the daily count. Only counts from fixed
+   * lists are kept (screens opened, crashes, start time); null in copies that never count.
+   */
+  usageSignals?: {
+    get: () => Promise<"ask" | "on" | "off" | null>;
+    set: (enabled: boolean) => Promise<"ask" | "on" | "off">;
+    note: (kind: "screen" | "language", value: string) => Promise<void>;
   };
   /** Saved logins coworkers can use on sign-in pages, one click from the owner each time. */
   vault?: VaultDesktopApi;

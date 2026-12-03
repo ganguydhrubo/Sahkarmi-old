@@ -1,6 +1,11 @@
 import { createSignal, For, type JSX, Show } from "solid-js";
 import { type MessageKey, t } from "../i18n";
-import { chooseUsageCount, usageCountChoice } from "../usage-count";
+import {
+  chooseUsageCount,
+  chooseUsageSignals,
+  usageCountChoice,
+  usageSignalsChoice,
+} from "../usage-count";
 import { LogoMark } from "./Logo";
 import { OpenSourceCredits } from "./OpenSourceCredits";
 
@@ -140,6 +145,7 @@ const label = (item: LinkItem) =>
 /** The anonymous daily user number; hidden in copies that never count. */
 function UsageCountSwitch() {
   const [failed, setFailed] = createSignal(false);
+  const [healthFailed, setHealthFailed] = createSignal(false);
   return (
     <Show when={usageCountChoice() !== null}>
       <label class="about-usage">
@@ -166,6 +172,34 @@ function UsageCountSwitch() {
           </Show>
         </span>
       </label>
+      <Show when={usageSignalsChoice() !== null}>
+        <label class="about-usage">
+          <input
+            type="checkbox"
+            checked={usageSignalsChoice() === "on"}
+            // App health only ever goes out with the daily count.
+            disabled={usageCountChoice() !== "on"}
+            onChange={(event) => {
+              const input = event.currentTarget;
+              const next = input.checked;
+              setHealthFailed(false);
+              chooseUsageSignals(next).catch(() => {
+                input.checked = !next;
+                setHealthFailed(true);
+              });
+            }}
+          />
+          <span>
+            <strong>{t("signalsLabel")}</strong>
+            <span class="settings-meta">{t("signalsHelp")}</span>
+            <Show when={healthFailed()}>
+              <span class="settings-meta" role="alert">
+                {t("usageCountSaveFailed")}
+              </span>
+            </Show>
+          </span>
+        </label>
+      </Show>
     </Show>
   );
 }

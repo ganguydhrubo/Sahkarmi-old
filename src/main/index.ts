@@ -1,7 +1,7 @@
 import { execFile, spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, readFile, stat, statfs, writeFile } from "node:fs/promises";
-import { homedir } from "node:os";
+import { homedir, release as osRelease, totalmem } from "node:os";
 import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
 import {
   app,
@@ -114,6 +114,7 @@ import { ensureTeamMember } from "../backend/team-members";
 import { TelegramBridge } from "../backend/telegram-bridge";
 import { type InstallChannel, UsagePing } from "../backend/usage-ping";
 import { UsageService } from "../backend/usage-service";
+import { ramBand, UsageSignals } from "../backend/usage-signals";
 import { VerificationRepairEngine } from "../backend/verification-repair-engine";
 import { VoiceService } from "../backend/voice/voice-service";
 import {
@@ -1970,6 +1971,10 @@ function createWindow(): BrowserWindow {
   }
 
   window.once("ready-to-show", () => {
+    if (firstWindowReadyMs === null) {
+      firstWindowReadyMs = performance.now();
+      usageSignals?.note("startMs", firstWindowReadyMs);
+    }
     if (startedInBackground && window === mainWindow && !backgroundTray?.visible) {
       // maximize() would show the window on Windows: apply it when the owner opens it.
       if (saved?.maximized) window.once("show", () => window.maximize());
@@ -2033,6 +2038,9 @@ function createWindow(): BrowserWindow {
   const reloads: number[] = [];
   window.webContents.on("render-process-gone", (_event, details) => {
     appLog.write("error", "window page stopped", details);
+    if (details.reason !== "clean-exit" && details.reason !== "killed") {
+      usageSignals?.note("crash", "window");
+    }
     if (details.reason === "clean-exit" || window.isDestroyed()) return;
     const now = Date.now();
     while (reloads.length && now - (reloads[0] ?? 0) > 5 * 60_000) reloads.shift();
@@ -3837,8 +3845,23 @@ async function resourceOverview(deps: {
  * and then checked every hour for copies left open past midnight. Only the real packaged app
  * counts; development runs and test builds under another name never send anything.
  */
+/** App health counts (backend/usage-signals.ts); null until ready and in copies that never count. */
+let usageSignals: UsageSignals | null = null;
+/** How long the first window took to be ready, kept until app health sharing is ready. */
+let firstWindowReadyMs: number | null = null;
+
 function startDailyUsageCount(): void {
   let usage: UsagePing | null = null;
+  handleTrusted(IPC_CHANNELS.usageSignalsGet, () => usageSignals?.choice() ?? null);
+  handleTrusted(IPC_CHANNELS.usageSignalsSet, (value: unknown) => {
+    if (typeof value !== "boolean") throw new Error("Choose on or off.");
+    if (!usageSignals) throw new Error("App health sharing is not ready yet. Try again soon.");
+    return usageSignals.setEnabled(value);
+  });
+  handleTrusted(IPC_CHANNELS.usageSignalsNote, (kind: unknown, value: unknown) => {
+    // The page may only name a screen or the app language; both are checked against fixed lists.
+    if (kind === "screen" || kind === "language") usageSignals?.note(kind, value);
+  });
   handleTrusted(IPC_CHANNELS.usageCountGet, () => usage?.choice() ?? null);
   handleTrusted(IPC_CHANNELS.usageCountSet, (value: unknown) => {
     if (typeof value !== "boolean") throw new Error("Choose on or off.");
@@ -3857,7 +3880,29 @@ function startDailyUsageCount(): void {
     : installedByInstaller(process.execPath, app.getName())
       ? "installer"
       : "scoop";
-  const ping = new UsagePing(app.getPath("userData"), { version: app.getVersion(), channel });
+  const signals = new UsageSignals(app.getPath("userData"), {
+    platform: process.platform,
+    osVersion: osRelease(),
+    ramBand: ramBand(totalmem()),
+  });
+  const ping = new UsagePing(app.getPath("userData"), {
+    version: app.getVersion(),
+    channel,
+    signals: () => signals.summary(),
+    onSent: () => signals.sent(),
+  });
+  void signals
+    .initialize(app.getVersion())
+    .then(() => {
+      usageSignals = signals;
+      if (firstWindowReadyMs !== null) signals.note("startMs", firstWindowReadyMs);
+      app.on("child-process-gone", (_event, details) => {
+        if (details.reason === "clean-exit" || details.reason === "killed") return;
+        signals.note("crash", details.type === "GPU" ? "gpu" : "helper");
+      });
+      app.on("before-quit", () => void signals.flush());
+    })
+    .catch((error) => appLog.write("warn", "App health sharing unavailable", String(error)));
   void ping
     .initialize()
     .then(() => {

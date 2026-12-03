@@ -9,6 +9,15 @@ All notable changes to Sahkarmi are documented here. The project follows
 
 ### Added
 
+- **Calmer Home**: work to carry on comes first; ready jobs are one click away once you have
+  chats. Who will do the job is shown only after you type it.
+- **One "More options" button** in the message box keeps the exact model, effort and "run on
+  schedule" out of the way when the simple Quick / Careful / Free choice is on.
+- **Search in Settings**: type a word to find the right place.
+- **App health (your choice, off until you say yes)**: a second, separate question after the daily
+  count. Counts only: opens, crashes by kind, start time, screens opened, Windows version, app
+  language, memory range. Never chats, files, names, accounts, websites or location. Switch it
+  off in Settings, About.
 - **Saved logins**: keep website logins in Sahkarmi, locked by Windows. A coworker never sees
   them; it fills a site's login only when you click Fill on the card, and only on that same
   site. Import from Chrome, Edge, Firefox, Bitwarden or 1Password (CSV).

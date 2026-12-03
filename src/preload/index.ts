@@ -108,6 +108,11 @@ const sahkarmiApi: SahkarmiDesktopApi = {
     get: () => ipcRenderer.invoke(IPC_CHANNELS.usageCountGet),
     set: (enabled) => ipcRenderer.invoke(IPC_CHANNELS.usageCountSet, enabled),
   },
+  usageSignals: {
+    get: () => ipcRenderer.invoke(IPC_CHANNELS.usageSignalsGet),
+    set: (enabled) => ipcRenderer.invoke(IPC_CHANNELS.usageSignalsSet, enabled),
+    note: (kind, value) => ipcRenderer.invoke(IPC_CHANNELS.usageSignalsNote, kind, value),
+  },
   agent: {
     getStatus: () => ipcRenderer.invoke(IPC_CHANNELS.agentGetStatus),
     getUsage: () => ipcRenderer.invoke(IPC_CHANNELS.agentGetUsage),
