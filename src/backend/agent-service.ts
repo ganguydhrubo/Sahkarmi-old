@@ -199,7 +199,7 @@ import type { LoginVault } from "./login-vault";
 import type { DeliveryContext, MailboxStore } from "./mailbox-store";
 import { codexMcpConfig, type McpServerStore } from "./mcp-servers";
 import { memoryContextLines, SentMemories } from "./memory/memory-context";
-import { HEAVY_RUNTIME_MB, hasRoomFor, readMemory } from "./memory-pressure";
+import { HEAVY_RUNTIME_MB, hasRoomFor, idleCloseMs, readMemory } from "./memory-pressure";
 import { ModelRefreshLoop, mergeProviderCatalog } from "./model-catalog";
 import {
   classifyAcpTool,
@@ -3716,7 +3716,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
         onIdle: () => this.#sleepProvider(provider),
         delayMs: () =>
           this.#store.list().some((bot) => providerForBot(bot) === provider)
-            ? AgentService.PROVIDER_IDLE_MS
+            ? idleCloseMs(AgentService.PROVIDER_IDLE_MS)
             : AgentService.UNUSED_PROVIDER_IDLE_MS,
       });
       this.#quietWatches.set(provider, watch);
@@ -5921,6 +5921,13 @@ ${carryOver}`
       }
       const client = this.#clients.get("claude");
       if (client instanceof ClaudeAgentClient) client.closeIdleRuntimesNow();
+      // The other AI programs that nobody is using go too; each starts again when next needed.
+      for (const [provider, watch] of this.#quietWatches) {
+        if (watch.armed && !this.#providerBusy(provider) && this.#clients.size > 1) {
+          watch.cancel();
+          void this.#sleepProvider(provider);
+        }
+      }
       if (level === "warn" && previous === "over") return;
       const settings = this.#engineSettings();
       const used = monitor.usedMb ?? 0;

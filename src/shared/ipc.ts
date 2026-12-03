@@ -24,6 +24,7 @@ export const IPC_CHANNELS = {
   maintenanceExportData: "maintenance:export-data",
   maintenanceExportDiagnostics: "maintenance:export-diagnostics",
   maintenanceStorageUsage: "maintenance:storage-usage",
+  maintenanceDiskFree: "maintenance:disk-free",
   maintenanceStorageClean: "maintenance:storage-clean",
   agentGetStatus: "agent:get-status",
   agentGetUsage: "agent:get-usage",
@@ -2521,6 +2522,8 @@ export interface MaintenanceDesktopApi {
   exportDiagnostics: () => Promise<ExportResult>;
   /** Settings > Storage: how much space each kind of data takes. */
   storageUsage: () => Promise<StorageUsage>;
+  /** Free and total space of the drive Sahkarmi keeps its data on; null when it cannot be read. */
+  diskFree: () => Promise<DiskFree | null>;
   /** Removes only data that is safe to remove for that category (see StorageCleanInput). */
   cleanStorage: (input: StorageCleanInput) => Promise<StorageCleanResult>;
 }
@@ -2541,6 +2544,11 @@ export interface StorageCategory {
   bytes: number;
   /** Too many files to count them all: the real size is at least `bytes`. */
   partial: boolean;
+}
+
+export interface DiskFree {
+  freeBytes: number;
+  totalBytes: number;
 }
 
 export interface StorageUsage {

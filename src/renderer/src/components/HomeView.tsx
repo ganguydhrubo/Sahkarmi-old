@@ -3,6 +3,7 @@ import type { DraftAttachment, HomeUnderstanding } from "../../../shared/ipc";
 import { looksBig } from "../big-job";
 import type { BotProfile } from "../data";
 import { featureOn } from "../features";
+import type { HeadsUpKind } from "../heads-up";
 import { notePick, preferredPick } from "../home-picks";
 import { t } from "../i18n";
 import { homeReader, language, setTrade, trade } from "../preferences";
@@ -18,6 +19,7 @@ import {
   starterUseCounts,
 } from "../trades";
 import { AgentAvatar } from "./AgentAvatar";
+import { HeadsUp } from "./HeadsUp";
 import { VoiceRecorder } from "./VoiceRecorder";
 
 /** Words that point to a kind of work, in English, Hindi and Bengali. */
@@ -97,6 +99,8 @@ export function HomeView(props: {
   /** Starts a team project with this goal at once (feature "auto-team"). */
   onStartTeam?: (goal: string) => void | Promise<void>;
   onOpenApprovals: () => void;
+  /** Heads-up: opens the place where the owner can act on a warning. */
+  onOpenHeadsUp?: (kind: HeadsUpKind) => void;
 }) {
   const [text, setText] = createSignal("");
   /** Voice notes (and any other files) recorded here; they go with the job when it starts. */
@@ -357,6 +361,8 @@ export function HomeView(props: {
             <span class="home-needs-open">{t("homeApprovalsOpen")}</span>
           </button>
         </Show>
+
+        <Show when={props.onOpenHeadsUp}>{(open) => <HeadsUp onOpen={open()} />}</Show>
 
         <Show when={guiding()}>
           <section class="home-guide" aria-label={t("guideTitle")}>

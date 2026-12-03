@@ -1742,6 +1742,14 @@ export function App() {
                       setView("orchestrator");
                     }}
                     onOpenApprovals={() => setView("approvals")}
+                    onOpenHeadsUp={(kind) => {
+                      if (kind === "limit") {
+                        setView("usage");
+                        return;
+                      }
+                      rememberSettingsSection(kind === "disk" ? "storage" : "devices");
+                      setView("settings");
+                    }}
                   />
                 </Match>
                 <Match when={view() === "tasks"}>

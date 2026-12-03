@@ -1,6 +1,6 @@
 import { execFile, spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, stat, statfs, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
 import {
@@ -920,6 +920,14 @@ function registerIpcHandlers(
     mailbox,
   };
   handleTrusted(IPC_CHANNELS.maintenanceStorageUsage, () => readStorageUsage(storageContext));
+  handleTrusted(IPC_CHANNELS.maintenanceDiskFree, async () => {
+    try {
+      const drive = await statfs(app.getPath("userData"));
+      return { freeBytes: drive.bavail * drive.bsize, totalBytes: drive.blocks * drive.bsize };
+    } catch {
+      return null;
+    }
+  });
   handleTrusted(IPC_CHANNELS.maintenanceStorageClean, (input: unknown) =>
     cleanStorage(storageContext, parseStorageClean(input)),
   );

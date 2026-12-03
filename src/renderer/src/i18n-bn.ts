@@ -10,6 +10,7 @@ import { devicesBn } from "./i18n-devices";
 import { engineBn } from "./i18n-engine";
 import { extensionsBn } from "./i18n-extensions-bn";
 import { extrasBn } from "./i18n-extras";
+import { headsUpBn } from "./i18n-heads-up";
 import { helpNewBn } from "./i18n-help-new";
 import { hostBn } from "./i18n-host";
 import { intelligenceBn } from "./i18n-intelligence";
@@ -338,5 +339,6 @@ export const bn: Dictionary = {
   ...helpNewBn,
   ...browserProfilesBn,
   ...devicesBn,
+  ...headsUpBn,
   ...routineExtrasBn,
 };

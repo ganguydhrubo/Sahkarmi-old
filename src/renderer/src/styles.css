@@ -44,6 +44,8 @@
   --radius-lg: 16px;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --dur-fast: 120ms;
+  --dur-base: 160ms;
+  --dur-slow: 240ms;
   --rail-width: 260px;
   font-family: var(--font-ui);
   font-synthesis: none;
@@ -6145,9 +6147,13 @@ body {
   background: #8a90a8;
 }
 
-/* Room for the message as well as its Send now and Cancel buttons. */
+/* Room for the message as well as its move, Edit, Send now and Cancel buttons: the words of
+   the message must stay readable beside five buttons. */
 .task-chip-queued {
-  max-width: min(380px, 100%);
+  max-width: min(600px, 100%);
+}
+.task-chip-queued .task-chip-title {
+  min-width: min(14ch, 30%);
 }
 .task-chip-queued .task-chip-dot {
   background: var(--indigo-accent);
@@ -8575,6 +8581,10 @@ body {
   font-size: var(--fs-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+[dir="rtl"] .about-card .about-chip-text span {
+  text-align: right;
 }
 
 .about-follow {
@@ -17645,4 +17655,136 @@ button.orch-instance:hover {
 .bp-colour-active {
   outline: 2px solid var(--text-primary, CanvasText);
   outline-offset: 2px;
+}
+
+/* ---------- Home: heads-up (a problem the owner can still avoid) ---------- */
+.heads-up {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.heads-up-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid rgb(var(--warning-rgb, 196 127 0) / 0.35);
+  border-radius: 14px;
+  background: rgb(var(--warning-rgb, 196 127 0) / 0.08);
+  padding: 10px 12px 10px 14px;
+  animation: heads-up-in 200ms var(--ease-out) both;
+}
+
+.heads-up-critical {
+  border-color: rgb(var(--danger-rgb) / 0.4);
+  background: rgb(var(--danger-rgb) / 0.07);
+}
+
+.heads-up-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: rgb(var(--warning-rgb, 196 127 0));
+}
+
+.heads-up-critical .heads-up-dot {
+  background: rgb(var(--danger-rgb));
+}
+
+.heads-up-text {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.heads-up-text span {
+  color: var(--text-secondary);
+}
+
+.heads-up-text em {
+  font-style: normal;
+  font-weight: 600;
+}
+
+.heads-up-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.heads-up-do,
+.heads-up-hide {
+  min-height: 30px;
+  border: 1px solid var(--sahkarmi-line);
+  border-radius: 999px;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  padding: 4px 12px;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.heads-up-hide {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.heads-up-do:hover,
+.heads-up-hide:hover {
+  background: var(--sahkarmi-hover);
+}
+
+@keyframes heads-up-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (max-width: 1100px) {
+  .heads-up-card {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heads-up-card {
+    animation: none;
+  }
+}
+
+/* ---------- Calm motion: a page arrives, it does not jump ----------
+   Only opacity and transform (drawn by the graphics card, no layout work), short, once.
+   A chat opens at once with no animation: typing must never wait. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-view,
+  .orch-view,
+  .center-view:not([aria-busy="true"]) {
+    animation: view-arrive var(--dur-base) var(--ease-out) backwards;
+  }
+
+  .settings-panel:not([hidden]),
+  [role="tabpanel"]:not([hidden]) {
+    animation: view-arrive var(--dur-fast) var(--ease-out) backwards;
+  }
+}
+
+@keyframes view-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }

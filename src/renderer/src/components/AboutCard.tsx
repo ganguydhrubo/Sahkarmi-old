@@ -244,7 +244,8 @@ export function AboutCard(props: { version: string | null }) {
                 <span class="about-chip-logo">{item.icon()}</span>
                 <span class="about-chip-text">
                   <strong>{label(item)}</strong>
-                  <span>{item.detail}</span>
+                  {/* Names, @handles and emails always read left to right, also in Arabic. */}
+                  <span dir="ltr">{item.detail}</span>
                 </span>
               </button>
             )}

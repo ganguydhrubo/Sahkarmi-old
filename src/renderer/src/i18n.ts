@@ -8,6 +8,7 @@ import { devicesEn } from "./i18n-devices";
 import { engineEn } from "./i18n-engine";
 import { extensionsEn } from "./i18n-extensions";
 import { extrasEn } from "./i18n-extras";
+import { headsUpEn } from "./i18n-heads-up";
 import { helpNewEn } from "./i18n-help-new";
 import { hostEn } from "./i18n-host";
 import { intelligenceEn } from "./i18n-intelligence";
@@ -340,6 +341,7 @@ const en = {
   ...helpNewEn,
   ...browserProfilesEn,
   ...devicesEn,
+  ...headsUpEn,
   ...routineExtrasEn,
   ...revampEn,
 };
@@ -398,9 +400,15 @@ type WorldCode = Exclude<LanguageCode, "en" | "hi" | "bn">;
 
 /** A world language: its main pack, plus the text of newer features kept in a file of its own. */
 function worldPack(code: WorldCode): Promise<Pack> {
-  return Promise.all([import("./i18n-world"), import("./i18n-world-features")]).then(
-    ([main, features]) => ({ ...main[code], ...features.worldFeatures[code] }),
-  );
+  return Promise.all([
+    import("./i18n-world"),
+    import("./i18n-world-features"),
+    import("./i18n-heads-up"),
+  ]).then(([main, features, headsUp]) => ({
+    ...main[code],
+    ...features.worldFeatures[code],
+    ...headsUp.headsUpWorld[code],
+  }));
 }
 
 const LOADERS: Record<Exclude<LanguageCode, "en">, () => Promise<Pack>> = {

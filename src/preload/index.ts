@@ -339,6 +339,7 @@ const sahkarmiApi: SahkarmiDesktopApi = {
     exportData: () => ipcRenderer.invoke(IPC_CHANNELS.maintenanceExportData),
     exportDiagnostics: () => ipcRenderer.invoke(IPC_CHANNELS.maintenanceExportDiagnostics),
     storageUsage: () => ipcRenderer.invoke(IPC_CHANNELS.maintenanceStorageUsage),
+    diskFree: () => ipcRenderer.invoke(IPC_CHANNELS.maintenanceDiskFree),
     cleanStorage: (input) => ipcRenderer.invoke(IPC_CHANNELS.maintenanceStorageClean, input),
   },
   orchestrator: {
