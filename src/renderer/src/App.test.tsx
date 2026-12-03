@@ -872,9 +872,7 @@ describe("Sahkarmi connected desktop shell", () => {
     await fireEvent.click(screen.getByRole("button", { name: "हिन्दी" }));
     expect(document.documentElement.lang).toBe("hi");
     expect(await screen.findByRole("heading", { name: "सेटिंग्स" })).toBeInTheDocument();
-    expect(
-      screen.getByText("आपकी AI टीम.", { selector: ".rail-tagline" }),
-    ).toBeInTheDocument();
+    expect(screen.getByText("आपकी AI टीम.", { selector: ".rail-tagline" })).toBeInTheDocument();
 
     await fireEvent.click(screen.getByRole("button", { name: "বাংলা" }));
     // Language packs load on demand, so the Bengali text arrives a moment after the click.
