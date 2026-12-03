@@ -3,7 +3,7 @@
 // a chapter rail, card spotlight, magnetic buttons, scroll reveals and a ticked logo ring.
 // Never edits text, headings, links or metadata; every element it adds is aria-hidden.
 // Performance: only the page class is set synchronously; everything else runs after the first
-// paint, and nothing forces a synchronous layout (sizes come from ResizeObserver and
+// paint, and nothing forces a synchronous layout (reveals use
 // IntersectionObserver).
 (() => {
   const doc = document.documentElement;
@@ -67,16 +67,8 @@
       if (!home) hero.prepend(deco("div", "wb-matbg"));
       const spec = deco("div", "wb-spec",
         '<i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>' +
-        '<i class="hx"></i><i class="vy"></i><i class="dot d1"></i><b></b>');
+        '<i class="hx"></i><i class="vy"></i><i class="dot d1"></i>');
       hero.appendChild(spec);
-      const label = spec.querySelector("b");
-      if ("ResizeObserver" in window) {
-        new ResizeObserver(([e]) => {
-          const r = e.borderBoxSize && e.borderBoxSize[0];
-          const w = r ? r.inlineSize : e.contentRect.width, h = r ? r.blockSize : e.contentRect.height;
-          label.textContent = `${Math.round(w)} × ${Math.round(h)} · SAHKARMI`;
-        }).observe(hero);
-      }
       if (calm) hero.classList.add("wb-drawn");
       else requestAnimationFrame(() => hero.classList.add("wb-drawn"));
     }

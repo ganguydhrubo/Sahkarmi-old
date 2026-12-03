@@ -64,22 +64,17 @@
 .wb-spec .vy { top: 0; bottom: 0; left: -22px; width: 1px; background: var(--wb-guide); transform-origin: top; }
 .wb-spec .vy::before, .wb-spec .vy::after { content: ""; position: absolute; left: -4px; width: 9px; height: 1px; background: var(--wb-guide); }
 .wb-spec .vy::before { top: 0; } .wb-spec .vy::after { bottom: 0; }
-.wb-spec b {
-  position: absolute; top: -31px; left: 50%; transform: translateX(-50%); padding: 0 8px;
-  font: 600 10.5px/18px var(--wb-mono); letter-spacing: 0.08em; color: var(--wb-guide); white-space: nowrap;
-  background: var(--bg, #fbf7f0); border-radius: 4px;
-}
 .wb-spec .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--wb-guide); box-shadow: 0 0 0 4px rgba(232, 119, 46, 0.18); }
 .wb-spec .d1 { right: 18px; top: -25px; }
-@media (max-width: 720px) { .wb-mat > .wb-matbg { inset: -20px -8px; opacity: 0.6; } .wb-spec .vy, .wb-spec .d1, .wb-spec .hx, .wb-spec b { display: none; } .wb-spec .c { width: 10px; height: 10px; } }
+@media (max-width: 720px) { .wb-mat > .wb-matbg { inset: -20px -8px; opacity: 0.6; } .wb-spec .vy, .wb-spec .d1, .wb-spec .hx { display: none; } .wb-spec .c { width: 10px; height: 10px; } }
 
 /* draw-in */
 .wb-anim .wb-spec .hx { transform: scaleX(0); transition: transform 1.1s var(--wb-ease) 0.2s; }
 .wb-anim .wb-spec .vy { transform: scaleY(0); transition: transform 1.1s var(--wb-ease) 0.35s; }
-.wb-anim .wb-spec .c, .wb-anim .wb-spec b, .wb-anim .wb-spec .dot { opacity: 0; transition: opacity 0.6s ease 0.9s; }
+.wb-anim .wb-spec .c, .wb-anim .wb-spec .dot { opacity: 0; transition: opacity 0.6s ease 0.9s; }
 .wb-anim .wb-drawn .wb-spec .hx { transform: none; }
 .wb-anim .wb-drawn .wb-spec .vy { transform: none; }
-.wb-anim .wb-drawn .wb-spec .c, .wb-anim .wb-drawn .wb-spec b, .wb-anim .wb-drawn .wb-spec .dot { opacity: 1; }
+.wb-anim .wb-drawn .wb-spec .c, .wb-anim .wb-drawn .wb-spec .dot { opacity: 1; }
 
 /* ---------------------------------------------------------------- headings: chapters + measured rule */
 .wb-page main { counter-reset: wb-ch; }
