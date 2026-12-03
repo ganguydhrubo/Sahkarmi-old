@@ -4,6 +4,7 @@ import { assignEn } from "./i18n-assign";
 import { backgroundEn } from "./i18n-background";
 import { browserProfilesEn } from "./i18n-browser-profiles";
 import { connectorsEn } from "./i18n-connectors";
+import { devicesEn } from "./i18n-devices";
 import { engineEn } from "./i18n-engine";
 import { extensionsEn } from "./i18n-extensions";
 import { extrasEn } from "./i18n-extras";
@@ -338,6 +339,7 @@ const en = {
   ...ownAiEn,
   ...helpNewEn,
   ...browserProfilesEn,
+  ...devicesEn,
   ...routineExtrasEn,
   ...revampEn,
 };

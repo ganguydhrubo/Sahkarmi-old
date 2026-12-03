@@ -6,6 +6,7 @@ import { assignHi } from "./i18n-assign";
 import { backgroundHi } from "./i18n-background";
 import { browserProfilesHi } from "./i18n-browser-profiles";
 import { connectorsHi } from "./i18n-connectors";
+import { devicesHi } from "./i18n-devices";
 import { engineHi } from "./i18n-engine";
 import { extensionsHi } from "./i18n-extensions-hi";
 import { extrasHi } from "./i18n-extras";
@@ -338,5 +339,6 @@ export const hi: Dictionary = {
   ...ownAiHi,
   ...helpNewHi,
   ...browserProfilesHi,
+  ...devicesHi,
   ...routineExtrasHi,
 };

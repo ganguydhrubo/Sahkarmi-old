@@ -36,6 +36,7 @@ import { AboutCard } from "./AboutCard";
 import { AccountHealth, BackupOrder } from "./AiBackupHealth";
 import { AssignmentsSettings } from "./AssignmentsSettings";
 import { BrowserProfilesSettings } from "./BrowserProfilesSettings";
+import { DevicesSettings } from "./DevicesSettings";
 import { FeaturesSettings } from "./FeaturesSettings";
 import { HostSettings } from "./HostSettings";
 import { IntelligenceSettings } from "./IntelligenceSettings";
@@ -67,6 +68,7 @@ type SettingsSection =
   | "mychrome"
   | "vault"
   | "profiles"
+  | "devices"
   | "ownai"
   | "host"
   | "features"
@@ -104,6 +106,10 @@ const SECTION_ICONS: Partial<Record<SettingsSection, { tone: string; path: strin
   profiles: {
     tone: "#0F766E",
     path: "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zm0 3h18M7 7.5h.01M10 7.5h.01",
+  },
+  devices: {
+    tone: "#0369A1",
+    path: "M4 5h16v10H4V5zm5 14h6m-3-4v4M8 9l2 2 4-4",
   },
   vault: {
     tone: "#B45309",
@@ -173,6 +179,7 @@ const SECTION_GROUPS: Array<{ label: MessageKey; items: SectionItem[] }> = [
     label: "setGroupApp",
     items: [
       { id: "features", label: "setFeatures", description: "setDescFeatures" },
+      { id: "devices", label: "setDevices", description: "setDescDevices" },
       { id: "updates", label: "updates", description: "setDescUpdates" },
       { id: "data", label: "dataPrivacy", description: "setDescData" },
       { id: "storage", label: "setStorage", description: "setDescStorage" },
@@ -188,6 +195,7 @@ const SIMPLE_SECTIONS: SettingsSection[] = [
   "telegram",
   "ai",
   "ownai",
+  "devices",
   "updates",
   "about",
 ];
@@ -260,7 +268,12 @@ export function SettingsView(props: SettingsViewProps) {
       items: simple()
         ? group.items.filter((item) => SIMPLE_SECTIONS.includes(item.id) || item.id === section())
         : group.items,
-    })).filter((group) => group.items.length > 0);
+    }))
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((item) => item.id !== "devices" || featureOn("devices")),
+      }))
+      .filter((group) => group.items.length > 0);
   function toggleShowAll() {
     const next = !showAll();
     setShowAll(next);
@@ -569,6 +582,12 @@ export function SettingsView(props: SettingsViewProps) {
           {panel("ownai", () => (
             <section class="settings-card">
               <OwnAiSettings />
+            </section>
+          ))}
+
+          {panel("devices", () => (
+            <section class="settings-card">
+              <DevicesSettings />
             </section>
           ))}
 

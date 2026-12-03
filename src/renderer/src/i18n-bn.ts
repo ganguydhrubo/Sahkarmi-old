@@ -6,6 +6,7 @@ import { assignBn } from "./i18n-assign";
 import { backgroundBn } from "./i18n-background";
 import { browserProfilesBn } from "./i18n-browser-profiles";
 import { connectorsBn } from "./i18n-connectors";
+import { devicesBn } from "./i18n-devices";
 import { engineBn } from "./i18n-engine";
 import { extensionsBn } from "./i18n-extensions-bn";
 import { extrasBn } from "./i18n-extras";
@@ -336,5 +337,6 @@ export const bn: Dictionary = {
   ...ownAiBn,
   ...helpNewBn,
   ...browserProfilesBn,
+  ...devicesBn,
   ...routineExtrasBn,
 };

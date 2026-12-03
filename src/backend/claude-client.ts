@@ -35,6 +35,7 @@ import {
 } from "./claude-transcript";
 import type { ClaudeCliInfo } from "./cli";
 import { desktopSdkServers } from "./desktop/desktop-claude-tools";
+import { LIST_DEVICES_ALL_HELP, LIST_DEVICES_DESCRIPTION } from "./devices";
 import {
   LIST_KNOWLEDGE_BASES_DESCRIPTION,
   LIST_MEMORIES_DESCRIPTION,
@@ -1363,6 +1364,12 @@ export class ClaudeAgentClient extends EventEmitter<ClientEvents> {
         tools: [
           tool("list_agents", "List Sahkarmi agents that can receive local messages.", {}, (args) =>
             call("sahkarmi", "list_agents", args),
+          ),
+          tool(
+            "list_devices",
+            LIST_DEVICES_DESCRIPTION,
+            { includeAll: z.boolean().optional().describe(LIST_DEVICES_ALL_HELP) },
+            (args) => call("sahkarmi", "list_devices", args),
           ),
           tool(
             "request_approval",

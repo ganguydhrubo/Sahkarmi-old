@@ -173,6 +173,7 @@ import {
   desktopPromptLines,
   SAHKARMI_DESKTOP_NAMESPACE,
 } from "./desktop/desktop-tools";
+import { LIST_DEVICES_ALL_HELP, LIST_DEVICES_DESCRIPTION } from "./devices";
 import type { GeminiAccountSource } from "./gemini-accounts";
 import { GeminiRotation, IdleWatch, pickPrewarmBots } from "./gemini-runtime";
 import { HiddenMessageStore } from "./hidden-messages";
@@ -512,6 +513,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #secureInputs = new Map<string, PendingSecureInput>();
   /** Saved logins: offered on a secure-input card for the same site. */
   #vault: Pick<LoginVault, "matches" | "valueFor"> | null = null;
+  #deviceReader: (() => ((includeAll: boolean) => Promise<string>) | null) | null = null;
   #ownAiEnv: (() => Record<string, string>) | null = null;
   readonly #computerUsePrerequisites: (() => ComputerUsePrerequisites) | null;
   readonly #requestTimeoutMs: number;
@@ -786,6 +788,11 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
 
   setLoginVault(vault: Pick<LoginVault, "matches" | "valueFor">): void {
     this.#vault = vault;
+  }
+
+  /** Devices: the read-only summary behind sahkarmi.list_devices; null while switched off. */
+  setDeviceReader(reader: (() => ((includeAll: boolean) => Promise<string>) | null) | null): void {
+    this.#deviceReader = reader;
   }
 
   setUsageService(usage: UsageService): void {
@@ -5311,6 +5318,15 @@ ${carryOver}`
     const senderBotId = this.#threadToBot.get(params.threadId);
     if (!senderBotId) throw new Error("The sending Sahkarmi agent is unknown.");
 
+    if (params.tool === "list_devices") {
+      const read = this.#deviceReader?.();
+      const args = isRecord(params.arguments) ? params.arguments : {};
+      const text = read
+        ? await read(args.includeAll === true)
+        : "Devices is switched off. The owner can switch it on in Settings → Features.";
+      return { success: true, contentItems: [{ type: "inputText", text }] };
+    }
+
     if (params.tool === "list_agents") {
       const senderBot = this.#store.list().find((bot) => bot.id === senderBotId);
       const ceo = this.#ceoOf(senderBot);
@@ -8524,6 +8540,16 @@ const SAHKARMI_DYNAMIC_TOOLS = {
       name: "list_agents",
       description: "List Sahkarmi agents that can receive local messages.",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    },
+    {
+      type: "function",
+      name: "list_devices",
+      description: LIST_DEVICES_DESCRIPTION,
+      inputSchema: {
+        type: "object",
+        properties: { includeAll: { type: "boolean", description: LIST_DEVICES_ALL_HELP } },
+        additionalProperties: false,
+      },
     },
     {
       type: "function",

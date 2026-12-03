@@ -102,6 +102,8 @@ export const IPC_CHANNELS = {
   browserProfilesSave: "browser-profiles:save",
   browserProfilesRemove: "browser-profiles:remove",
   browserProfilesAssign: "browser-profiles:assign",
+  devicesState: "devices:state",
+  devicesRefresh: "devices:refresh",
   teamListWorkspaces: "team:list-workspaces",
   teamCreateWorkspace: "team:create-workspace",
   teamRenameWorkspace: "team:rename-workspace",
@@ -1668,6 +1670,48 @@ export interface BrowserProfilesDesktopApi {
   assign: (botId: string, profileId: string | null) => Promise<BrowserProfileState>;
 }
 
+/** Plain groups of Windows' device problem codes. */
+export type DeviceProblem = "no-driver" | "disabled" | "restart" | "blocked" | "not-working";
+
+export interface DeviceInfo {
+  id: string;
+  name: string;
+  className: string;
+  manufacturer: string | null;
+  /** A device people think of as one (printer, camera, USB...), not system plumbing. */
+  main: boolean;
+  problem: DeviceProblem | null;
+  problemCode: number;
+  driverVersion: string | null;
+  driverDate: string | null;
+  driverProvider: string | null;
+  signed: boolean | null;
+  signer: string | null;
+}
+
+export interface DeviceEvent {
+  at: string;
+  kind: "connected" | "removed" | "problem" | "fixed";
+  name: string;
+  className: string;
+  problem: DeviceProblem | null;
+}
+
+export interface DevicesState {
+  /** False on systems not supported yet (only Windows for now). */
+  supported: boolean;
+  checkedAt: string | null;
+  /** Null until the first reading. */
+  devices: DeviceInfo[] | null;
+  /** Newest first. */
+  history: DeviceEvent[];
+}
+
+export interface DevicesDesktopApi {
+  state: () => Promise<DevicesState>;
+  refresh: () => Promise<DevicesState>;
+}
+
 export interface OwnAiDesktopApi {
   list: () => Promise<OwnAiConnection[]>;
   save: (input: SaveOwnAiConnection) => Promise<OwnAiConnection[]>;
@@ -2719,6 +2763,7 @@ export interface SahkarmiDesktopApi {
   /** Local models and your own API keys, run through the bundled OpenCode. */
   ownAi?: OwnAiDesktopApi;
   browserProfiles?: BrowserProfilesDesktopApi;
+  devices?: DevicesDesktopApi;
   agent: AgentDesktopApi;
   browser: BrowserDesktopApi;
   team: TeamDesktopApi;

@@ -57,6 +57,7 @@ import { CustomSkills, parseSkillMarkdown } from "../backend/custom-skills";
 import { DesktopHost, type DesktopHostLike } from "../backend/desktop/desktop-host";
 import { DesktopMacHost, type MacDesktopPermission } from "../backend/desktop/desktop-mac-host";
 import { desktopControlSupported } from "../backend/desktop/desktop-tools";
+import { DeviceService, devicesForCoworker, windowsDeviceReader } from "../backend/devices";
 import { EngineSettingsStore } from "../backend/engine-settings";
 import { FeatureRegistry } from "../backend/feature-registry";
 import { DEFAULT_GEMINI_ACCOUNT_ID, GeminiAccountStore } from "../backend/gemini-accounts";
@@ -371,6 +372,13 @@ let routineWebhooks: RoutineWebhooks | null = null;
 let loginVault: LoginVault | null = null;
 let ownAi: OwnAiStore | null = null;
 let browserProfiles: BrowserProfileStore | null = null;
+let deviceService: DeviceService | null = null;
+let devicesOn: () => boolean = () => false;
+
+function requireDevices(): DeviceService {
+  if (!deviceService) throw new Error("Still starting. Try again in a moment.");
+  return deviceService;
+}
 
 function requireBrowserProfiles(): BrowserProfileStore {
   if (!browserProfiles) throw new Error("Still starting. Try again in a moment.");
@@ -1194,6 +1202,11 @@ function registerIpcHandlers(
     return found;
   });
   handleTrusted(IPC_CHANNELS.browserProfilesList, () => requireBrowserProfiles().state());
+  handleTrusted(IPC_CHANNELS.devicesState, () => requireDevices().state());
+  handleTrusted(IPC_CHANNELS.devicesRefresh, () => {
+    if (!devicesOn()) throw new Error("Devices is switched off in Settings → Features.");
+    return requireDevices().refresh();
+  });
   handleTrusted(IPC_CHANNELS.browserProfilesSave, (input: unknown) => {
     if (!isObject(input)) throw new Error("Invalid profile.");
     return requireBrowserProfiles().save({
@@ -3337,6 +3350,33 @@ if (!hasSingleInstanceLock) {
       });
       telegramBridge = telegram;
       registerTelegramIpc(telegram);
+      // Devices (Windows): read-only list, a quick check now and then, and a notice on a new problem.
+      const devices = new DeviceService(
+        app.getPath("userData"),
+        process.platform === "win32" ? windowsDeviceReader() : null,
+      );
+      await devices.initialize().catch((error) => {
+        appLog.write("warn", "device history unreadable; starting empty", String(error));
+      });
+      deviceService = devices;
+      devicesOn = () => features.isEnabled("devices");
+      devices.onProblem((events) => {
+        if (!devicesOn()) return;
+        const names = events.map((event) => event.name).join(", ");
+        const body = `Not working now: ${names}. Open Settings → Devices to see what to do.`;
+        if (Notification.isSupported()) {
+          const notice = new Notification({ title: "Sahkarmi: device problem", body });
+          notice.on("click", () => openMainWindow());
+          notice.show();
+        }
+        void telegram.sendToOwner(`⚠️ ${body}`).catch(() => undefined);
+      });
+      service.setDeviceReader(() =>
+        devicesOn() && devices.supported
+          ? async (includeAll) => devicesForCoworker(await devices.refresh(), includeAll)
+          : null,
+      );
+      devices.startWatching(3 * 60_000, 20 * 60_000, devicesOn);
       const host = new HostServer({
         userDataPath: app.getPath("userData"),
         agent: {
@@ -3538,6 +3578,7 @@ async function prepareForShutdown(): Promise<void> {
   routineStore?.stop();
   void routineWebhooks?.stop().catch(() => undefined);
   knowledgeService?.close();
+  deviceService?.stopWatching();
   const cleanupTasks = Promise.all([
     browserHost?.destroy().catch(() => {}),
     telegramBridge?.stop().catch(() => {}),
