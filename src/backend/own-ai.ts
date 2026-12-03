@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { isIP } from "node:net";
 import { join } from "node:path";
 import type { OwnAiConnection, OwnAiKind, SaveOwnAiConnection } from "../shared/ipc";
 import { JsonFile } from "./json-file";
@@ -63,18 +64,26 @@ export function normaliseBaseUrl(kind: OwnAiKind, address: string): string | nul
   }
 }
 
+function sameOrigin(a: string, b: string): boolean {
+  try {
+    return new URL(a).origin === new URL(b).origin;
+  } catch {
+    return false;
+  }
+}
+
 /** A plain HTTP address leaving this PC would send the key and the work unencrypted. */
 export function isLocalAddress(baseUrl: string): boolean {
   try {
     const host = new URL(baseUrl).hostname;
+    if (host === "localhost" || host === "[::1]" || host.endsWith(".local")) return true;
+    // Number ranges count only for a real IP address: "10.example.com" is not this network.
+    if (isIP(host) !== 4) return false;
     return (
-      host === "localhost" ||
-      host === "127.0.0.1" ||
-      host === "[::1]" ||
+      /^127\./.test(host) ||
       /^10\./.test(host) ||
       /^192\.168\./.test(host) ||
-      /^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
-      host.endsWith(".local")
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host)
     );
   } catch {
     return false;
@@ -182,6 +191,13 @@ export class OwnAiStore {
     return stored ? this.#codec.open(stored) : null;
   }
 
+  /** The saved key, only when the address is still the service it was saved for. */
+  keyFor(id: string, baseUrl: string): string | null {
+    const saved = this.#connections.find((connection) => connection.id === id);
+    if (!saved || !sameOrigin(saved.baseUrl, baseUrl)) return null;
+    return this.keyOf(id);
+  }
+
   async save(input: SaveOwnAiConnection): Promise<OwnAiConnection[]> {
     const kind: OwnAiKind = ["ollama", "lmstudio", "openai-compatible"].includes(input.kind)
       ? input.kind
@@ -195,15 +211,25 @@ export class OwnAiStore {
     if (key && !this.#codec.available) {
       throw new Error("Windows cannot lock keys on this PC right now, so the key was not saved.");
     }
+    // Braces are left out: OpenCode reads {env:...} in its settings as "put a secret here".
     const models = [
-      ...new Set((input.models ?? []).map((model) => model.trim()).filter(Boolean)),
+      ...new Set(
+        (input.models ?? [])
+          .map((model) => model.trim())
+          .filter((model) => model && !/[{}]/.test(model)),
+      ),
     ].slice(0, MAX_MODELS);
     if (models.length === 0) throw new Error("Add at least one model name, or press Find models.");
-    const name = (input.name ?? "").trim().slice(0, 60) || defaultName(kind, baseUrl);
+    const name =
+      (input.name ?? "").replace(/[{}]/g, "").trim().slice(0, 60) || defaultName(kind, baseUrl);
     const existing = input.id
       ? this.#connections.find((connection) => connection.id === input.id)
       : undefined;
     if (existing) {
+      // A saved key belongs to the service it was typed for; it never follows a new address.
+      if (existing.key && !key && !input.clearKey && !sameOrigin(existing.baseUrl, baseUrl)) {
+        throw new Error("The address changed. Type the key again, or remove the key.");
+      }
       existing.name = name;
       existing.kind = kind;
       existing.baseUrl = baseUrl;

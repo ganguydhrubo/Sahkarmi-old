@@ -9,6 +9,7 @@ import {
   removeOldLogs,
   removeOrphanGeminiHomes,
   removeOrphanPartitions,
+  removeOrphanProfilePartitions,
   storageUsage,
 } from "./storage-cleanup";
 
@@ -95,5 +96,27 @@ describe("storage cleanup", () => {
     expect((await removeOldLogs(root)).removed).toEqual([join(root, "logs", "sahkarmi.log.1")]);
     expect(existsSync(join(root, "logs", "sahkarmi.log"))).toBe(true);
     expect((await folderSize(join(root, "logs"))).bytes).toBe(5);
+  });
+});
+
+describe("deleted browser profiles", () => {
+  it("removes only folders of profiles that are no longer saved", async () => {
+    root = await mkdtemp(join(tmpdir(), "sahkarmi-storage-"));
+    const parts = join(root, "Partitions");
+    for (const name of ["sahkarmi-profile-aaaa1111", "sahkarmi-profile-bbbb2222", "other"]) {
+      await mkdir(join(parts, name), { recursive: true });
+      await writeFile(join(parts, name, "Cookies"), "x");
+    }
+    // No readable list: nothing is touched.
+    expect((await removeOrphanProfilePartitions(root)).removed).toEqual([]);
+    await writeFile(
+      join(root, "browser-profiles.json"),
+      JSON.stringify({ v: 1, profiles: [{ id: "aaaa1111", name: "Shop" }], members: {} }),
+    );
+    const result = await removeOrphanProfilePartitions(root);
+    expect(result.removed).toHaveLength(1);
+    expect(existsSync(join(parts, "sahkarmi-profile-aaaa1111"))).toBe(true);
+    expect(existsSync(join(parts, "sahkarmi-profile-bbbb2222"))).toBe(false);
+    expect(existsSync(join(parts, "other"))).toBe(true);
   });
 });

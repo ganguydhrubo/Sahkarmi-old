@@ -1240,6 +1240,7 @@ describe.sequential("AgentService", () => {
     });
     const { store, mailbox } = stores();
     const acts: unknown[] = [];
+    let secureCheck = false;
     let tabUrl = "https://mail.rediff.com/cgi-bin/login.cgi";
     const browser = {
       ...fakeBrowser(),
@@ -1255,6 +1256,13 @@ describe.sequential("AgentService", () => {
       act: async (_tabId: string, _revision: number, action: unknown) => {
         acts.push(action);
         return {};
+      },
+      get fillSecureField() {
+        return secureCheck
+          ? async (_tabId: string, input: { ref: string; text: string }) => {
+              acts.push({ type: "type", ref: input.ref, text: input.text, submit: true });
+            }
+          : undefined;
       },
     } as unknown as BrowserHost;
     service = new AgentService(store, mailbox, browser);
@@ -1280,6 +1288,12 @@ describe.sequential("AgentService", () => {
     expect(acts).toEqual([]);
 
     tabUrl = "https://mail.rediff.com/cgi-bin/login.cgi";
+    // A browser that cannot check the field is a password box never gets a saved password.
+    await expect(service.fillSecureInputFromVault(request?.id ?? "", "v1")).rejects.toThrow(
+      /own Chrome/,
+    );
+    expect(acts).toEqual([]);
+    secureCheck = true;
     expect(await service.fillSecureInputFromVault(request?.id ?? "", "v1")).toEqual([]);
     expect(acts).toEqual([{ type: "type", ref: "4:7", text: "vault-pw", submit: true }]);
     const resumed = service.listQueue("asha-accounts").deliveries.at(-1);

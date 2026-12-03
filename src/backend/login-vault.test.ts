@@ -88,6 +88,9 @@ describe("login vault", () => {
     ].join("\n");
     expect(await store.importCsv(chrome)).toMatchObject({ added: 1, skipped: 0 });
     expect(await store.importCsv(chrome)).toMatchObject({ added: 0, skipped: 1 });
+    // The same login twice in one file is saved once.
+    const twice = "url,username,password\nhttps://shop.example,me,a\nhttps://shop.example,me,b";
+    expect(await store.importCsv(twice)).toMatchObject({ added: 1, skipped: 1 });
     const bitwarden =
       "folder,name,login_uri,login_username,login_password\n,Tally,tally.example.in,admin,t1";
     expect(parseLoginCsv(bitwarden)).toEqual([

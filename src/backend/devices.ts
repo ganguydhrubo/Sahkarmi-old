@@ -195,6 +195,7 @@ export class DeviceService {
   #last: DeviceInfo[] | null = null;
   #checkedAt: string | null = null;
   #reading: Promise<DeviceInfo[]> | null = null;
+  #readingQuick = false;
   #onProblem: ((events: DeviceEvent[]) => void) | null = null;
   #timer: ReturnType<typeof setInterval> | null = null;
 
@@ -226,9 +227,17 @@ export class DeviceService {
   /** The current list, read now (one reading at a time; callers share it). */
   async refresh(quick = false): Promise<DevicesState> {
     if (!this.#reader) return this.state();
-    this.#reading ??= this.#read(quick).finally(() => {
-      this.#reading = null;
-    });
+    // A full reading asked while a quick one runs waits for it, then reads fully: the quick
+    // one has no driver details.
+    while (this.#reading && this.#readingQuick && !quick) {
+      await this.#reading.catch(() => undefined);
+    }
+    if (!this.#reading) {
+      this.#readingQuick = quick;
+      this.#reading = this.#read(quick).finally(() => {
+        this.#reading = null;
+      });
+    }
     await this.#reading;
     return this.state();
   }

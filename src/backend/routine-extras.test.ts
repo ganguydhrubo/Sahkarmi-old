@@ -210,6 +210,12 @@ describe("webhook server", () => {
       expect((await post(url, "hi", { Origin: "https://evil.example" })).status).toBe(403);
       expect((await post(`${bare}x`, "hi", { "X-Sahkarmi-Key": key })).status).toBe(401);
       expect((await post(url, "x".repeat(70_000))).status).toBe(413);
+      // Broken addresses and odd ids get an answer; they never crash or hang.
+      expect((await post(`${bare.replace(/r1$/, "%E0%A4%A")}?key=${key}`, "hi")).status).toBe(400);
+      expect((await post(`${bare.replace(/r1$/, "__proto__")}?key=${key}`, "hi")).status).toBe(401);
+      expect((await post(`${bare.replace(/r1$/, "constructor")}?key=${key}`, "hi")).status).toBe(
+        401,
+      );
 
       const ok = await post(bare, '{"amount":4200}', {
         "X-Sahkarmi-Key": key,

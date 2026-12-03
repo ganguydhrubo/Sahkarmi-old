@@ -1,5 +1,9 @@
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  saveWithoutOverwrite,
   telegramAttachment,
   telegramFileNote,
   telegramHtml,
@@ -51,5 +55,31 @@ describe("Telegram messages to the coworker", () => {
     expect(telegramFileNote("photo", "C:\\x.jpg", "Add this bill")).toBe(
       "[The owner sent a photo from Telegram. It is saved at: C:\\x.jpg]\n\nAdd this bill",
     );
+  });
+});
+
+describe("Telegram received files", () => {
+  it("keeps every photo of an album that arrives in the same second", async () => {
+    const folder = await mkdtemp(join(tmpdir(), "sahkarmi-telegram-files-"));
+    try {
+      const first = await saveWithoutOverwrite(
+        folder,
+        "2026-12-03T10-00-00-photo",
+        ".jpg",
+        Buffer.from("a"),
+      );
+      const second = await saveWithoutOverwrite(
+        folder,
+        "2026-12-03T10-00-00-photo",
+        ".jpg",
+        Buffer.from("b"),
+      );
+      expect(basename(first ?? "")).toBe("2026-12-03T10-00-00-photo.jpg");
+      expect(basename(second ?? "")).toBe("2026-12-03T10-00-00-photo-2.jpg");
+      expect(await readFile(first ?? "", "utf8")).toBe("a");
+      expect(await readFile(second ?? "", "utf8")).toBe("b");
+    } finally {
+      await rm(folder, { recursive: true, force: true });
+    }
   });
 });

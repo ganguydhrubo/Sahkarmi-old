@@ -204,10 +204,13 @@ export class LoginVault {
     const rows = parseLoginCsv(text.slice(0, 5_000_000));
     let added = 0;
     let skipped = 0;
+    // Names are unlocked once, not once per row: a big file must not freeze the app.
+    const known = new Set(
+      this.#logins.map((login) => `${login.origin}\n${this.#codec.open(login.username)}`),
+    );
     for (const row of rows) {
-      const duplicate = this.#logins.some(
-        (login) => login.origin === row.origin && this.#codec.open(login.username) === row.username,
-      );
+      const username = row.username.slice(0, MAX_FIELD);
+      const duplicate = known.has(`${row.origin}\n${username}`);
       if (duplicate || this.#logins.length >= MAX_VAULT_LOGINS) {
         skipped += 1;
         continue;
@@ -216,11 +219,12 @@ export class LoginVault {
         id: randomUUID(),
         origin: row.origin,
         label: row.label.slice(0, 120),
-        username: this.#codec.seal(row.username.slice(0, MAX_FIELD)),
+        username: this.#codec.seal(username),
         password: this.#codec.seal(row.password.slice(0, MAX_FIELD)),
         createdAt: new Date().toISOString(),
         lastUsedAt: null,
       });
+      known.add(`${row.origin}\n${username}`);
       added += 1;
     }
     if (added > 0) await this.#save();

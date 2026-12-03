@@ -379,6 +379,28 @@ function expiryOf(approval: ApprovalRequest, now = Date.now()): string {
 }
 
 /**
+ * Saves a received file under a name not yet used. Photos of one album arrive in the same
+ * second with the same name, so a taken name gets -2, -3 and so on; nothing is overwritten.
+ */
+export async function saveWithoutOverwrite(
+  folder: string,
+  name: string,
+  ext: string,
+  data: Buffer,
+): Promise<string | null> {
+  for (let copy = 1; copy <= 50; copy += 1) {
+    const target = join(folder, `${name}${copy > 1 ? `-${copy}` : ""}${ext}`);
+    try {
+      await writeFile(target, data, { flag: "wx" });
+      return target;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+    }
+  }
+  return null;
+}
+
+/**
  * Lets the owner chat with their coworkers from Telegram. The owner makes a bot with
  * @BotFather and pastes its token in Settings; then one chat is paired with a 6-digit code, and
  * only that chat is ever answered. Messages go into the coworker's normal queue, and the
@@ -1740,9 +1762,7 @@ export class TelegramBridge {
     const stamp = new Date(this.#now()).toISOString().replace(/[:.]/g, "-").slice(0, 19);
     const ext = extname(info.file_path) || file.extension;
     const base = safeFileName(file.name ? basename(file.name, extname(file.name)) : file.kind);
-    const target = join(this.#inboxFolder, `${stamp}-${base}${ext}`);
-    await writeFile(target, data);
-    return target;
+    return saveWithoutOverwrite(this.#inboxFolder, `${stamp}-${base}`, ext, data);
   }
 
   async #send(chatId: number, text: string): Promise<void> {

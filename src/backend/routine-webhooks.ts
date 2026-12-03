@@ -138,7 +138,15 @@ export class RoutineWebhooks {
     if (this.#starting) return this.#starting;
     this.#starting = (async () => {
       for (const port of this.#ports) {
-        const server = createServer((request, response) => void this.#handle(request, response));
+        const server = createServer((request, response) => {
+          // A broken request must get an answer and never reach the app as an unhandled error.
+          this.#handle(request, response).catch(() => {
+            if (response.writableEnded) return;
+            if (!response.headersSent)
+              response.writeHead(400, { "content-type": "application/json" });
+            response.end(`${JSON.stringify({ ok: false, error: "Bad request." })}\n`);
+          });
+        });
         server.requestTimeout = 15_000;
         server.headersTimeout = 10_000;
         const ok = await new Promise<boolean>((resolve) => {
@@ -178,7 +186,7 @@ export class RoutineWebhooks {
       return;
     }
     const routineId = decodeURIComponent(match[1]);
-    const key = this.#keys[routineId];
+    const key = Object.hasOwn(this.#keys, routineId) ? this.#keys[routineId] : undefined;
     const given =
       (typeof request.headers["x-sahkarmi-key"] === "string"
         ? request.headers["x-sahkarmi-key"]

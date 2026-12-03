@@ -120,6 +120,26 @@ describe("DeviceService", () => {
     expect(state.devices?.find((d) => d.name === "USB Mouse")?.driverVersion).toBe("9.9");
     expect(state.history[0].kind).toBe("problem");
 
+    // A full reading asked while a quick one runs still ends with a full reading.
+    const order: boolean[] = [];
+    let release: (text: string) => void = () => undefined;
+    const slow = new DeviceService(folder, (quick) => {
+      order.push(quick);
+      return quick
+        ? new Promise<string>((resolve) => {
+            release = resolve;
+          })
+        : Promise.resolve(reading([mouse], [{ DeviceID: mouse.DeviceID, DriverVersion: "7.7" }]));
+    });
+    await slow.initialize();
+    const quickRead = slow.refresh(true);
+    const fullRead = slow.refresh(false);
+    release(reading([mouse]));
+    await quickRead;
+    const full = await fullRead;
+    expect(order).toEqual([true, false]);
+    expect(full.devices?.[0].driverVersion).toBe("7.7");
+
     const again = new DeviceService(folder, null);
     await again.initialize();
     expect(again.state()).toMatchObject({ supported: false, devices: null });

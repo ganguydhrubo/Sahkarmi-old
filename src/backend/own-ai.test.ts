@@ -152,3 +152,52 @@ describe("finding models", () => {
     expect(openCodeProviders([])).toBeNull();
   });
 });
+
+describe("own AI key safety", () => {
+  it("does not treat a website whose name starts like a home address as local", () => {
+    expect(isLocalAddress("http://10.evil.com/v1")).toBe(false);
+    expect(isLocalAddress("http://192.168.1.example.com/v1")).toBe(false);
+    expect(isLocalAddress("http://172.16.0.9:1234/v1")).toBe(true);
+    expect(isLocalAddress("http://127.0.0.1:11434/v1")).toBe(true);
+  });
+
+  it("never lets a saved key follow a changed address", async () => {
+    const own = await store();
+    const [saved] = await own.save({
+      kind: "openai-compatible",
+      baseUrl: "https://api.first.example/v1",
+      models: ["m1"],
+      key: "secret-1",
+    });
+    expect(own.keyFor(saved.id, "https://api.first.example/v1")).toBe("secret-1");
+    expect(own.keyFor(saved.id, "https://other.example/v1")).toBeNull();
+    await expect(
+      own.save({
+        id: saved.id,
+        kind: "openai-compatible",
+        baseUrl: "https://other.example/v1",
+        models: ["m1"],
+      }),
+    ).rejects.toThrow(/address changed/);
+    // Same service, new path or model list: the key stays.
+    await own.save({
+      id: saved.id,
+      kind: "openai-compatible",
+      baseUrl: "https://api.first.example/v2",
+      models: ["m2"],
+    });
+    expect(own.keyOf(saved.id)).toBe("secret-1");
+  });
+
+  it("drops model names and braces that OpenCode would read as a secret placeholder", async () => {
+    const own = await store();
+    const [saved] = await own.save({
+      kind: "ollama",
+      baseUrl: "http://127.0.0.1:11434",
+      name: "Home {env:PATH}",
+      models: ["llama3", "{env:SAHKARMI_OWN_AI_KEY_2}"],
+    });
+    expect(saved.models).toEqual(["llama3"]);
+    expect(saved.name).not.toMatch(/[{}]/);
+  });
+});

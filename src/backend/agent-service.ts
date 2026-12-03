@@ -783,6 +783,18 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   /** Own AIs changed: OpenCode starts again with them (only if it was running). */
   async reloadOwnAi(): Promise<void> {
     if (!this.#clients.has("opencode") && !this.#providerStarts.has("opencode")) return;
+    // Never under a coworker in the middle of its work: wait (up to 10 minutes) for a quiet moment.
+    this.#ownAiReload ??= (async () => {
+      for (let i = 0; i < 300 && this.#providerBusy("opencode") && !this.#stopping; i += 1) {
+        await new Promise<void>((resolve) => {
+          setTimeout(resolve, 2_000).unref?.();
+        });
+      }
+    })().finally(() => {
+      this.#ownAiReload = null;
+    });
+    await this.#ownAiReload;
+    if (this.#stopping || this.#providerBusy("opencode")) return;
     await this.#restartProvider("opencode");
   }
 
@@ -1138,6 +1150,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     }
     if (!this.#stopping) await this.#refreshModelCatalog();
   }
+
+  #ownAiReload: Promise<void> | null = null;
 
   #providerBusy(provider: AgentProvider): boolean {
     return (
@@ -2085,6 +2099,11 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     const kind = pending.request.kind;
     if (kind !== "password" && kind !== "username") {
       throw new Error("Only a login ID or password can come from the vault.");
+    }
+    // A saved password goes only where the browser itself checks the field is a password box
+    // on the same site. A browser without that check (My Chrome) never gets it.
+    if (kind === "password" && !this.#browser.fillSecureField) {
+      throw new Error("Saved passwords are not filled in your own Chrome. Type it there yourself.");
     }
     const value = await this.#vault?.valueFor(loginId, pending.request.origin, kind);
     if (!value) throw new Error("That saved login is not for this site, or cannot be opened here.");

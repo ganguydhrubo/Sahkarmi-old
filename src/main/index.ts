@@ -215,7 +215,11 @@ import {
 } from "./maintenance-service";
 import { cleanUpRuntimes, markRuntimeStarted } from "./runtime-cleanup";
 import { readSetupState, writeSetupState } from "./setup-store";
-import { removeOrphanGeminiHomes, removeOrphanPartitions } from "./storage-cleanup";
+import {
+  removeOrphanGeminiHomes,
+  removeOrphanPartitions,
+  removeOrphanProfilePartitions,
+} from "./storage-cleanup";
 import { handleTrusted } from "./trusted-ipc";
 import { isTrustedRendererUrl } from "./trusted-renderer";
 import {
@@ -1183,7 +1187,7 @@ function registerIpcHandlers(
     const baseUrl = normaliseBaseUrl(kind, requireString(input.baseUrl, "baseUrl"));
     if (!baseUrl) throw new Error("Type the address, for example http://127.0.0.1:11434.");
     const typed = typeof input.key === "string" ? input.key.trim() : "";
-    const saved = typeof input.id === "string" ? requireOwnAi().keyOf(input.id) : null;
+    const saved = typeof input.id === "string" ? requireOwnAi().keyFor(input.id, baseUrl) : null;
     const key = typed || saved;
     if (key && !isLocalAddress(baseUrl) && !baseUrl.startsWith("https:")) {
       throw new Error("A key can only be sent to a service on this PC or one using https://.");
@@ -1217,7 +1221,12 @@ function registerIpcHandlers(
   });
   handleTrusted(IPC_CHANNELS.browserProfilesRemove, async (id: unknown) => {
     const profileId = requireString(id, "id");
-    const { state, botIds } = await requireBrowserProfiles().remove(profileId);
+    const profiles = requireBrowserProfiles();
+    // An id that is not a saved profile must not open (and then clear) a browser session.
+    if (!profiles.state().profiles.some((profile) => profile.id === profileId)) {
+      return profiles.state();
+    }
+    const { state, botIds } = await profiles.remove(profileId);
     await browserHost?.releaseProfile?.(profileId, botIds);
     return state;
   });
@@ -2622,6 +2631,11 @@ if (!hasSingleInstanceLock) {
         .then(({ removed }) => {
           if (removed.length)
             appLog.write("info", "removed deleted coworkers' browser data", removed);
+        })
+        .then(() => removeOrphanProfilePartitions(app.getPath("userData")))
+        .then(({ removed }) => {
+          if (removed.length)
+            appLog.write("info", "removed deleted browser profiles' data", removed);
         })
         .catch(() => undefined);
       mailboxStore = new MailboxStore(app.getPath("userData"), store.sharedRoot);
