@@ -17,6 +17,7 @@ import { myChromeHi } from "./i18n-my-chrome";
 import { onboardingHi } from "./i18n-onboarding";
 import { queueEditHi } from "./i18n-queue-edit";
 import { revampHi } from "./i18n-revamp";
+import { routineExtrasHi } from "./i18n-routine-extras";
 import { safetyHi } from "./i18n-safety";
 import { securityHi } from "./i18n-security";
 import { skillPacksHi } from "./i18n-skill-packs";
@@ -327,4 +328,5 @@ export const hi: Dictionary = {
   ...hostHi,
   ...myChromeHi,
   ...queueEditHi,
+  ...routineExtrasHi,
 };

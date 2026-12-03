@@ -244,6 +244,10 @@ const sahkarmiApi: SahkarmiDesktopApi = {
       ipcRenderer.invoke(IPC_CHANNELS.routinesRerunFrom, { runId, stepId }),
     design: (input) => ipcRenderer.invoke(IPC_CHANNELS.routinesDesign, input),
     pickFolder: () => ipcRenderer.invoke(IPC_CHANNELS.routinesPickFolder),
+    versions: (routineId) => ipcRenderer.invoke(IPC_CHANNELS.routinesVersions, routineId),
+    restoreVersion: (input) => ipcRenderer.invoke(IPC_CHANNELS.routinesRestoreVersion, input),
+    webhook: (routineId) => ipcRenderer.invoke(IPC_CHANNELS.routinesWebhook, routineId),
+    newWebhookKey: (routineId) => ipcRenderer.invoke(IPC_CHANNELS.routinesNewWebhookKey, routineId),
   },
   files: {
     list: (directory) => ipcRenderer.invoke(IPC_CHANNELS.filesList, directory ?? ""),

@@ -15,6 +15,7 @@ import type {
   RoutineRunStep,
   RoutinesState,
   RoutineTrigger,
+  RoutineVersion,
   SaveRoutineInput,
 } from "../shared/ipc";
 import { lateNote, noteWaiting } from "../shared/run-notes";
@@ -27,6 +28,8 @@ interface RoutineFileState {
   version: 1;
   routines: Routine[];
   runs: RoutineRun[];
+  /** Earlier saved versions of routines (missing in files from before 0.38). */
+  versions?: RoutineVersion[];
 }
 
 interface RoutineStoreEvents {
@@ -67,6 +70,8 @@ const RESULT_EXCERPT = 500;
 const CONTEXT_LIMIT = 6_000;
 /** Files added while a folder routine is busy or paused wait for its next run, up to this many. */
 const MAX_PENDING_FILES = 50;
+/** Earlier versions kept per routine. */
+const MAX_VERSIONS = 10;
 
 /**
  * Named multi-step routines. Steps run one after another; each step's final reply is passed to
@@ -101,6 +106,9 @@ export class RoutineStore extends EventEmitter<RoutineStoreEvents> {
       () => ({ version: 1, routines: [], runs: [] }),
       isRoutineFileState,
     );
+    if (this.#state.versions !== undefined && !Array.isArray(this.#state.versions)) {
+      delete this.#state.versions;
+    }
     // A run cannot survive an app restart: close it honestly instead of leaving it "running".
     let changed = false;
     for (const run of this.#state.runs) {
@@ -178,6 +186,7 @@ export class RoutineStore extends EventEmitter<RoutineStoreEvents> {
       throw new Error("That time is already in the past.");
     }
     if (existing) {
+      this.#keepVersion(existing, { name, steps, cadence, trigger });
       existing.name = name;
       existing.steps = steps;
       existing.cadence = cadence;
@@ -204,6 +213,9 @@ export class RoutineStore extends EventEmitter<RoutineStoreEvents> {
   async delete(routineId: string): Promise<RoutinesState> {
     this.#require(routineId);
     this.#state.routines = this.#state.routines.filter((routine) => routine.id !== routineId);
+    if (this.#state.versions) {
+      this.#state.versions = this.#state.versions.filter((v) => v.routineId !== routineId);
+    }
     await this.#persist();
     return this.state();
   }
@@ -236,7 +248,88 @@ export class RoutineStore extends EventEmitter<RoutineStoreEvents> {
     this.#state.routines = this.#state.routines.filter((routine) =>
       routine.steps.some(usesCoworker),
     );
+    // An earlier version that used the deleted coworker can no longer be restored.
+    if (this.#state.versions) {
+      const kept = new Set(this.#state.routines.map((routine) => routine.id));
+      this.#state.versions = this.#state.versions.filter(
+        (version) =>
+          kept.has(version.routineId) &&
+          !version.steps.some((step) => usesCoworker(step) && step.botId === botId),
+      );
+    }
     await this.#persist();
+  }
+
+  /** Earlier saved versions of a routine, newest first. */
+  versions(routineId: string): RoutineVersion[] {
+    this.#require(routineId);
+    return structuredClone(
+      (this.#state.versions ?? [])
+        .filter((version) => version.routineId === routineId)
+        .sort((left, right) => right.savedAt.localeCompare(left.savedAt)),
+    );
+  }
+
+  /** Puts an earlier version back. The routine as it is now is kept as a version first. */
+  async restoreVersion(routineId: string, versionId: string): Promise<RoutinesState> {
+    const routine = this.#require(routineId);
+    const version = this.#state.versions?.find(
+      (candidate) => candidate.id === versionId && candidate.routineId === routineId,
+    );
+    if (!version) throw new Error("That version is no longer kept.");
+    return this.save({
+      id: routine.id,
+      name: version.name,
+      steps: structuredClone(version.steps),
+      cadence: version.cadence,
+      trigger: version.trigger ?? null,
+      enabled: routine.enabled,
+      // It was confirmed when that version was first saved.
+      confirmFrequent: true,
+    });
+  }
+
+  /**
+   * Starts a webhook routine with what the calling app sent. Refused while the routine is off,
+   * paused or already running, so the app hears at once that nothing started.
+   */
+  async runFromWebhook(routineId: string, input: string): Promise<void> {
+    const routine = this.#state.routines.find((candidate) => candidate.id === routineId);
+    if (routine?.trigger?.kind !== "webhook" || !routine.enabled) {
+      throw new Error("This routine is not switched on for webhooks.");
+    }
+    if (!this.#executor) throw new Error("Sahkarmi is still starting. Try again shortly.");
+    if (this.#paused) throw new Error("Routines are paused in Sahkarmi.");
+    if (this.#active.has(routineId)) throw new Error("This routine is already running.");
+    routine.lastRunAt = this.#now().toISOString();
+    this.#launch(routineId, "webhook", [], undefined, input.slice(0, CONTEXT_LIMIT));
+  }
+
+  #keepVersion(
+    routine: Routine,
+    next: Pick<Routine, "name" | "steps" | "cadence" | "trigger">,
+  ): void {
+    const before = {
+      name: routine.name,
+      steps: routine.steps,
+      cadence: routine.cadence,
+      trigger: routine.trigger ?? null,
+    };
+    if (JSON.stringify(before) === JSON.stringify({ ...next, trigger: next.trigger ?? null })) {
+      return;
+    }
+    const versions = this.#state.versions ?? [];
+    versions.push({
+      id: randomUUID(),
+      routineId: routine.id,
+      savedAt: this.#now().toISOString(),
+      ...structuredClone(before),
+    });
+    const mine = versions
+      .filter((version) => version.routineId === routine.id)
+      .sort((left, right) => right.savedAt.localeCompare(left.savedAt));
+    const dropped = new Set(mine.slice(MAX_VERSIONS).map((version) => version.id));
+    this.#state.versions = versions.filter((version) => !dropped.has(version.id));
   }
 
   /** Starts a run without waiting for it. */
@@ -277,12 +370,13 @@ export class RoutineStore extends EventEmitter<RoutineStoreEvents> {
       }
       reused.push({ ...structuredClone(before), reused: true });
     }
-    this.#launch(routine.id, "rerun", from === 0 ? (earlier.files ?? []) : [], {
-      from,
-      previous,
-      reused,
-      rerunOf: earlier.id,
-    });
+    this.#launch(
+      routine.id,
+      "rerun",
+      from === 0 ? (earlier.files ?? []) : [],
+      { from, previous, reused, rerunOf: earlier.id },
+      from === 0 ? earlier.input : undefined,
+    );
     return this.state();
   }
 
@@ -328,8 +422,9 @@ export class RoutineStore extends EventEmitter<RoutineStoreEvents> {
     trigger: RoutineRun["trigger"],
     files: string[] = [],
     resume?: Resume,
+    input?: string,
   ): void {
-    const task = this.#run(routineId, trigger, files, resume)
+    const task = this.#run(routineId, trigger, files, resume, input)
       .catch((error) => console.error("Routine run failed:", error))
       .finally(() => {
         this.#active.delete(routineId);
@@ -384,6 +479,7 @@ export class RoutineStore extends EventEmitter<RoutineStoreEvents> {
     trigger: RoutineRun["trigger"],
     files: string[] = [],
     resume?: Resume,
+    input?: string,
   ): Promise<void> {
     const routine = this.#require(routineId);
     const executor = this.#executor;
@@ -395,6 +491,7 @@ export class RoutineStore extends EventEmitter<RoutineStoreEvents> {
       routineName: routine.name,
       trigger,
       ...(files.length > 0 ? { files } : {}),
+      ...(input !== undefined ? { input } : {}),
       ...(resume ? { rerunOf: resume.rerunOf } : {}),
       status: "running",
       startedAt,
@@ -459,6 +556,7 @@ export class RoutineStore extends EventEmitter<RoutineStoreEvents> {
                   step.instruction,
                   previous,
                   index === 0 ? files : [],
+                  index === 0 ? input : undefined,
                 );
           step.deliveryId = await executor.send(step.botId, text);
           await this.#persist();
@@ -598,6 +696,7 @@ export class RoutineStore extends EventEmitter<RoutineStoreEvents> {
       seen += 1;
       if (seen <= RERUNNABLE_RUNS) continue;
       for (const step of run.steps) delete step.carry;
+      delete run.input;
     }
   }
 
@@ -622,6 +721,7 @@ function folderOf(trigger: RoutineTrigger | null | undefined): string | null {
 
 /** Validates a trigger from the window: the folder must exist now. */
 export async function parseRoutineTrigger(value: unknown): Promise<RoutineTrigger> {
+  if (isRecord(value) && value.kind === "webhook") return { kind: "webhook" };
   if (!isRecord(value) || value.kind !== "folder" || typeof value.folder !== "string") {
     throw new Error("Unknown routine trigger.");
   }
@@ -655,8 +755,13 @@ function stepText(
   instruction: string,
   previous: string | null,
   files: string[] = [],
+  input?: string,
 ): string {
   const header = `[Routine "${name}" · step ${index + 1}/${total}] ${instruction}`;
+  if (input !== undefined) {
+    const sent = input.trim() ? input : "(nothing was sent)";
+    return `${header}\n\nAnother app started this routine and sent this (use as input):\n${sent}`;
+  }
   if (files.length > 0) {
     const list = files.map((file) => `- ${file}`).join("\n");
     return `${header}\n\nNew file${files.length === 1 ? "" : "s"} added (use as input):\n${list}`;

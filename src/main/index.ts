@@ -91,6 +91,7 @@ import { designRoutine } from "../backend/routine-designer";
 import { createRoutineExecutor } from "../backend/routine-executor";
 import { importDesktopRoutinesOnce } from "../backend/routine-import";
 import { parseRoutineCadence, parseRoutineTrigger, RoutineStore } from "../backend/routine-store";
+import { RoutineWebhooks } from "../backend/routine-webhooks";
 import { RunEventStore } from "../backend/run-events";
 import { parseCadence, ScheduleStore } from "../backend/schedule-store";
 import { SecretCodec, SecretStore } from "../backend/secret-store";
@@ -343,6 +344,7 @@ let aiRuntimeService: AiRuntimeService | null = null;
 let scheduleStore: ScheduleStore | null = null;
 let knowledgeService: KnowledgeApi | null = null;
 let routineStore: RoutineStore | null = null;
+let routineWebhooks: RoutineWebhooks | null = null;
 let telegramBridge: TelegramBridge | null = null;
 let hostServer: HostServer | null = null;
 /** Started by Windows at sign-in for Sahkarmi Host: stay in the tray until the owner opens it. */
@@ -1514,6 +1516,24 @@ function registerIpcHandlers(
     const outcome = await designRoutine(service, designer.id, input.description, team);
     if (!outcome.ok) throw new Error(outcome.error);
     return outcome.draft;
+  });
+  handleTrusted(IPC_CHANNELS.routinesVersions, (routineId: unknown) =>
+    routines.versions(requireString(routineId, "routineId")),
+  );
+  handleTrusted(IPC_CHANNELS.routinesRestoreVersion, (input: unknown) => {
+    if (!isObject(input)) throw new Error("Invalid restore.");
+    return routines.restoreVersion(
+      requireString(input.routineId, "routineId"),
+      requireString(input.versionId, "versionId"),
+    );
+  });
+  handleTrusted(IPC_CHANNELS.routinesWebhook, (routineId: unknown) => {
+    const id = requireString(routineId, "routineId");
+    return routineWebhooks?.info(id) ?? { url: null, listening: false };
+  });
+  handleTrusted(IPC_CHANNELS.routinesNewWebhookKey, (routineId: unknown) => {
+    if (!routineWebhooks) throw new Error("Webhooks are not ready yet.");
+    return routineWebhooks.newKey(requireString(routineId, "routineId"));
   });
   handleTrusted(IPC_CHANNELS.routinesRerunFrom, (input: unknown) => {
     if (!isObject(input)) throw new Error("Invalid rerun.");
@@ -2754,6 +2774,22 @@ if (!hasSingleInstanceLock) {
       routineStore = routines;
       service.setRoutineHost(routines);
       routines.on("changed", (state) => forwardAgentEvent({ type: "routines-changed", state }));
+      // Webhook routines: a local address another app calls. Never stops the app from starting.
+      try {
+        const webhooks = new RoutineWebhooks(app.getPath("userData"), {
+          run: (routineId, input) => routines.runFromWebhook(routineId, input),
+        });
+        await webhooks.initialize();
+        routineWebhooks = webhooks;
+        const syncWebhooks = () =>
+          void webhooks
+            .sync(routines.state().routines)
+            .catch((error) => appLog.write("warn", "routine webhooks", String(error)));
+        routines.on("changed", syncWebhooks);
+        syncWebhooks();
+      } catch (error) {
+        appLog.write("warn", "routine webhooks did not start", String(error));
+      }
       const sharedFiles = new SharedFiles(store.sharedRoot);
       const { autoUpdater } = electronUpdater;
       autoUpdater.logger = {
@@ -3306,6 +3342,7 @@ async function prepareForShutdown(): Promise<void> {
   providerSetup?.stop();
   scheduleStore?.stop();
   routineStore?.stop();
+  void routineWebhooks?.stop().catch(() => undefined);
   knowledgeService?.close();
   const cleanupTasks = Promise.all([
     browserHost?.destroy().catch(() => {}),

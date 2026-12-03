@@ -21,6 +21,7 @@ import {
 import type { BotProfile } from "../data";
 import { type MessageKey, t } from "../i18n";
 import { AgentAvatar } from "./AgentAvatar";
+import { RoutineVersions, RoutineWebhookBox } from "./RoutineExtras";
 import { RunNoteLine } from "./RunNoteLine";
 import {
   type CadenceDraft,
@@ -48,7 +49,7 @@ const STEP_STATUS: Record<RoutineStepStatus, MessageKey> = {
   skipped: "stepStatusSkipped",
 };
 
-type ScheduleMode = "manual" | "scheduled" | "interval" | "folder";
+type ScheduleMode = "manual" | "scheduled" | "interval" | "folder" | "webhook";
 
 const STEP_KINDS: Array<[RoutineStepKind, MessageKey]> = [
   ["agent", "routineKindAgent"],
@@ -85,6 +86,7 @@ export function describeRoutineCadence(
   trigger?: RoutineTrigger | null,
 ): string {
   if (trigger?.kind === "folder") return t("routineFolderStarts", { folder: trigger.folder });
+  if (trigger?.kind === "webhook") return t("routineWebhookStarts");
   if (!cadence) return t("routineManual");
   if (cadence.kind === "interval") return `${t("routineEvery")} · ${cadence.minutes} min`;
   return describeCadence(cadence);
@@ -118,6 +120,8 @@ function draftFrom(routine: Routine | null, bots: BotProfile[]): Draft {
   if (routine.trigger?.kind === "folder") {
     draft.scheduleMode = "folder";
     draft.folder = routine.trigger.folder;
+  } else if (routine.trigger?.kind === "webhook") {
+    draft.scheduleMode = "webhook";
   } else if (cadence?.kind === "interval") {
     draft.scheduleMode = "interval";
     draft.minutes = cadence.minutes;
@@ -333,13 +337,19 @@ export function RoutinesView(props: {
 
   async function save(current: Draft) {
     const trigger: RoutineTrigger | null =
-      current.scheduleMode === "folder" ? { kind: "folder", folder: current.folder } : null;
-    if (trigger && !trigger.folder) {
+      current.scheduleMode === "folder"
+        ? { kind: "folder", folder: current.folder }
+        : current.scheduleMode === "webhook"
+          ? { kind: "webhook" }
+          : null;
+    if (trigger?.kind === "folder" && !trigger.folder) {
       setError(t("routineFolderRequired"));
       return;
     }
     const cadence: RoutineCadence | null =
-      current.scheduleMode === "manual" || current.scheduleMode === "folder"
+      current.scheduleMode === "manual" ||
+      current.scheduleMode === "folder" ||
+      current.scheduleMode === "webhook"
         ? null
         : current.scheduleMode === "interval"
           ? { kind: "interval", minutes: Math.round(current.minutes) }
@@ -843,6 +853,10 @@ export function RoutinesView(props: {
                               </button>
                             </div>
                           </header>
+                          <Show when={routine().trigger?.kind === "webhook"}>
+                            <RoutineWebhookBox routine={routine()} />
+                          </Show>
+                          <RoutineVersions routine={routine()} onRestored={setNotice} />
                           <Show when={runsOf(routine().id).length > 0}>
                             <h3>{t("routineRunHistory")}</h3>
                             <Tip id="routine-runs" text="tipRoutineRun" />
@@ -859,9 +873,11 @@ export function RoutinesView(props: {
                                         ? t("routineTriggerManual")
                                         : run.trigger === "folder"
                                           ? t("routineTriggerFolder")
-                                          : run.trigger === "rerun"
-                                            ? t("routineTriggerRerun")
-                                            : t("routineTriggerSchedule")}{" "}
+                                          : run.trigger === "webhook"
+                                            ? t("routineTriggerWebhook")
+                                            : run.trigger === "rerun"
+                                              ? t("routineTriggerRerun")
+                                              : t("routineTriggerSchedule")}{" "}
                                       · {run.steps.filter((step) => step.status === "done").length}/
                                       {run.steps.length}
                                     </small>
@@ -908,6 +924,7 @@ export function RoutinesView(props: {
                         ["scheduled", "routineScheduled"],
                         ["interval", "routineEvery"],
                         ["folder", "routineOnFolder"],
+                        ["webhook", "routineOnWebhook"],
                       ] as Array<[ScheduleMode, MessageKey]>
                     }
                   >
@@ -966,6 +983,9 @@ export function RoutinesView(props: {
                     </button>
                     <p class="settings-meta">{t("routineFolderHelp")}</p>
                   </div>
+                </Show>
+                <Show when={current().scheduleMode === "webhook"}>
+                  <p class="settings-meta">{t("routineWebhookHelp")}</p>
                 </Show>
               </fieldset>
               <fieldset class="routine-field">

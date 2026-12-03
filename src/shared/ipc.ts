@@ -117,6 +117,10 @@ export const IPC_CHANNELS = {
   routinesSetEnabled: "routines:set-enabled",
   routinesRunNow: "routines:run-now",
   routinesRerunFrom: "routines:rerun-from",
+  routinesVersions: "routines:versions",
+  routinesRestoreVersion: "routines:restore-version",
+  routinesWebhook: "routines:webhook",
+  routinesNewWebhookKey: "routines:new-webhook-key",
   routinesDesign: "routines:design",
   routinesPickFolder: "routines:pick-folder",
   filesList: "files:list",
@@ -1349,7 +1353,33 @@ export interface RoutineFolderTrigger {
   folder: string;
 }
 
-export type RoutineTrigger = RoutineFolderTrigger;
+/**
+ * "When another app calls it": a local address (127.0.0.1 only) with a secret key starts the
+ * routine; what the app sends is the first step's input. The key is kept apart from the routine.
+ */
+export interface RoutineWebhookTrigger {
+  kind: "webhook";
+}
+
+export type RoutineTrigger = RoutineFolderTrigger | RoutineWebhookTrigger;
+
+/** A routine as it was before a change was saved, to look back at or restore. */
+export interface RoutineVersion {
+  id: string;
+  routineId: string;
+  savedAt: string;
+  name: string;
+  steps: RoutineStep[];
+  cadence: RoutineCadence | null;
+  trigger?: RoutineTrigger | null;
+}
+
+/** The address another app calls to start a webhook routine. */
+export interface RoutineWebhookInfo {
+  /** Full address including the key; null while the routine is off or nothing listens. */
+  url: string | null;
+  listening: boolean;
+}
 
 /** A named multi-step automation: each step goes to one coworker, in order. */
 export interface Routine {
@@ -1395,7 +1425,9 @@ export interface RoutineRun {
   routineId: string;
   routineName: string;
   /** "rerun": started from one step of an earlier run, reusing that run's earlier results. */
-  trigger: "schedule" | "manual" | "folder" | "rerun";
+  trigger: "schedule" | "manual" | "folder" | "rerun" | "webhook";
+  /** For webhook runs: what the calling app sent (capped; dropped from older runs). */
+  input?: string;
   /** For reruns: the run whose earlier results were reused. */
   rerunOf?: string;
   /** For folder-triggered runs: the files that were added. */
@@ -2257,6 +2289,14 @@ export interface RoutinesDesktopApi {
   design: (input: { description: string; botId: string }) => Promise<RoutineDraft>;
   /** Asks the owner to choose a folder for a "file added" trigger; null when cancelled. */
   pickFolder: () => Promise<string | null>;
+  /** Earlier saved versions of a routine, newest first. */
+  versions?: (routineId: string) => Promise<RoutineVersion[]>;
+  /** Puts an earlier version back; the current one is kept as a version too. */
+  restoreVersion?: (input: { routineId: string; versionId: string }) => Promise<RoutinesState>;
+  /** The address another app calls to start this routine. */
+  webhook?: (routineId: string) => Promise<RoutineWebhookInfo>;
+  /** Makes a new key; the old address stops working. */
+  newWebhookKey?: (routineId: string) => Promise<RoutineWebhookInfo>;
 }
 
 export interface SchedulesDesktopApi {

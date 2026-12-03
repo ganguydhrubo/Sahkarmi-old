@@ -17440,3 +17440,58 @@ button.orch-instance:hover {
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* Routines: webhook address and earlier versions. */
+.routine-webhook,
+.routine-versions {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+
+.routine-webhook h3 {
+  margin: 0;
+}
+
+.routine-webhook-url,
+.routine-webhook-example {
+  display: block;
+  overflow-x: auto;
+  border: 1px solid var(--sahkarmi-line);
+  border-radius: 8px;
+  background: var(--surface-1);
+  font-size: var(--fs-xs);
+  padding: 6px 8px;
+  white-space: pre;
+  margin: 0;
+}
+
+.routine-versions-toggle {
+  justify-self: start;
+}
+
+.routine-version-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.routine-version-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border: 1px solid var(--sahkarmi-line);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.routine-version-name {
+  font-weight: 600;
+}
+
+.routine-version-list li button {
+  margin-left: auto;
+}
