@@ -22,6 +22,13 @@ export const headsUpEn = {
   signalsLabel: "Share anonymous app health with the Sahkarmi Team",
   signalsHelp:
     "Along with the daily count, Sahkarmi also sends: your Windows version, the app language, how much memory this PC has (as a range), how long the app took to open, how many times it opened and crashed, and which screens were opened (numbers only). Never your chats, files, prompts, names, accounts, websites or location. Turn it off any time in Settings, About.",
+  emptySchedulesLead: "Say it once.",
+  emptySchedulesPromise: "It runs on time, every time.",
+  emptyRoutinesLead: "Many steps.",
+  emptyRoutinesPromise: "One click.",
+  emptyApprovalsLead: "Nothing is waiting for you.",
+  emptyApprovalsPromise: "Coworkers ask before anything risky.",
+  startsWhen: "Starts when",
 };
 
 export type HeadsUpDictionary = Record<keyof typeof headsUpEn, string>;
@@ -49,6 +56,13 @@ export const headsUpHi: HeadsUpDictionary = {
   signalsLabel: "ऐप की सेहत की बेनाम जानकारी Sahkarmi टीम से साझा करें",
   signalsHelp:
     "रोज़ की गिनती के साथ Sahkarmi यह भी भेजता है: आपका Windows संस्करण, ऐप की भाषा, इस PC की मेमोरी (एक दायरे में), ऐप खुलने में लगा समय, ऐप कितनी बार खुला और बंद हुआ, और कौन-सी स्क्रीन खोली गईं (सिर्फ़ संख्या)। आपकी चैट, फ़ाइलें, प्रॉम्प्ट, नाम, खाते, वेबसाइट या जगह कभी नहीं। Settings, About में कभी भी बंद करें।",
+  emptySchedulesLead: "एक बार बताइए।",
+  emptySchedulesPromise: "हर बार समय पर चलेगा।",
+  emptyRoutinesLead: "कई कदम।",
+  emptyRoutinesPromise: "एक क्लिक।",
+  emptyApprovalsLead: "आपके लिए कुछ रुका नहीं है।",
+  emptyApprovalsPromise: "जोखिम वाले काम से पहले सहकर्मी पूछते हैं।",
+  startsWhen: "कब शुरू होगा",
 };
 
 export const headsUpBn: HeadsUpDictionary = {
@@ -74,6 +88,13 @@ export const headsUpBn: HeadsUpDictionary = {
   signalsLabel: "অ্যাপের স্বাস্থ্যের নামহীন তথ্য Sahkarmi টিমকে দিন",
   signalsHelp:
     "রোজের গণনার সঙ্গে Sahkarmi এগুলোও পাঠায়: আপনার Windows সংস্করণ, অ্যাপের ভাষা, এই PC-র মেমোরি (একটা সীমার মধ্যে), অ্যাপ খুলতে কত সময় লাগল, অ্যাপ কতবার খুলল ও বন্ধ হয়ে গেল, আর কোন কোন স্ক্রিন খোলা হল (শুধু সংখ্যা)। আপনার চ্যাট, ফাইল, প্রম্পট, নাম, অ্যাকাউন্ট, ওয়েবসাইট বা জায়গা কখনও নয়। Settings, About থেকে যখন খুশি বন্ধ করুন।",
+  emptySchedulesLead: "একবার বলুন।",
+  emptySchedulesPromise: "প্রতিবার সময়মতো চলবে।",
+  emptyRoutinesLead: "অনেক ধাপ।",
+  emptyRoutinesPromise: "এক ক্লিক।",
+  emptyApprovalsLead: "আপনার জন্য কিছু আটকে নেই।",
+  emptyApprovalsPromise: "ঝুঁকির কাজের আগে সহকর্মীরা জিজ্ঞেস করে।",
+  startsWhen: "কখন শুরু হবে",
 };
 
 /** The 14 world languages (merged into each world pack when it loads). */
@@ -101,6 +122,13 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     signalsLabel: "مشاركة حالة التطبيق دون هوية مع فريق Sahkarmi",
     signalsHelp:
       "مع العدّ اليومي يرسل Sahkarmi أيضاً: إصدار Windows، لغة التطبيق، حجم ذاكرة هذا الحاسوب (كنطاق)، مدة فتح التطبيق، عدد مرات فتحه وتعطله، والشاشات التي فُتحت (أرقام فقط). لا يرسل أبداً محادثاتك أو ملفاتك أو طلباتك أو أسماءك أو حساباتك أو المواقع أو موقعك. أوقفه في أي وقت من الإعدادات، حول.",
+    emptySchedulesLead: "قلها مرة واحدة.",
+    emptySchedulesPromise: "تعمل في وقتها، كل مرة.",
+    emptyRoutinesLead: "خطوات كثيرة.",
+    emptyRoutinesPromise: "نقرة واحدة.",
+    emptyApprovalsLead: "لا شيء ينتظرك.",
+    emptyApprovalsPromise: "الزملاء يسألون قبل أي شيء فيه مخاطرة.",
+    startsWhen: "يبدأ عندما",
   },
   de: {
     headsTitle: "Hinweis",
@@ -126,6 +154,13 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     signalsLabel: "Anonyme App-Gesundheit mit dem Sahkarmi-Team teilen",
     signalsHelp:
       "Zusammen mit der täglichen Zählung sendet Sahkarmi auch: Ihre Windows-Version, die App-Sprache, die Speichergröße dieses PCs (als Bereich), wie lange die App zum Öffnen brauchte, wie oft sie geöffnet wurde und abgestürzt ist und welche Bildschirme geöffnet wurden (nur Zahlen). Niemals Ihre Chats, Dateien, Prompts, Namen, Konten, Websites oder Ihren Standort. Jederzeit abschaltbar unter Einstellungen, Info.",
+    emptySchedulesLead: "Einmal sagen.",
+    emptySchedulesPromise: "Läuft pünktlich, jedes Mal.",
+    emptyRoutinesLead: "Viele Schritte.",
+    emptyRoutinesPromise: "Ein Klick.",
+    emptyApprovalsLead: "Nichts wartet auf Sie.",
+    emptyApprovalsPromise: "Mitarbeiter fragen vor allem Riskanten.",
+    startsWhen: "Startet, wenn",
   },
   es: {
     headsTitle: "Aviso",
@@ -151,6 +186,13 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     signalsLabel: "Compartir el estado anónimo de la app con el equipo de Sahkarmi",
     signalsHelp:
       "Junto con el recuento diario, Sahkarmi también envía: su versión de Windows, el idioma de la app, la memoria de este PC (como un rango), cuánto tardó la app en abrirse, cuántas veces se abrió y falló, y qué pantallas se abrieron (solo números). Nunca sus chats, archivos, instrucciones, nombres, cuentas, sitios web ni ubicación. Desactívelo cuando quiera en Ajustes, Acerca de.",
+    emptySchedulesLead: "Dígalo una vez.",
+    emptySchedulesPromise: "Se ejecuta a tiempo, siempre.",
+    emptyRoutinesLead: "Muchos pasos.",
+    emptyRoutinesPromise: "Un clic.",
+    emptyApprovalsLead: "Nada le espera.",
+    emptyApprovalsPromise: "Los compañeros preguntan antes de algo arriesgado.",
+    startsWhen: "Empieza cuando",
   },
   fr: {
     headsTitle: "À noter",
@@ -176,6 +218,13 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     signalsLabel: "Partager l’état anonyme de l’app avec l’équipe Sahkarmi",
     signalsHelp:
       "Avec le comptage quotidien, Sahkarmi envoie aussi : votre version de Windows, la langue de l’app, la mémoire de ce PC (sous forme de tranche), le temps d’ouverture de l’app, le nombre d’ouvertures et de plantages, et les écrans ouverts (nombres seulement). Jamais vos discussions, fichiers, requêtes, noms, comptes, sites web ni votre position. Désactivable à tout moment dans Réglages, À propos.",
+    emptySchedulesLead: "Dites-le une fois.",
+    emptySchedulesPromise: "C’est fait à l’heure, à chaque fois.",
+    emptyRoutinesLead: "Plusieurs étapes.",
+    emptyRoutinesPromise: "Un clic.",
+    emptyApprovalsLead: "Rien ne vous attend.",
+    emptyApprovalsPromise: "Les collègues demandent avant toute action risquée.",
+    startsWhen: "Démarre quand",
   },
   he: {
     headsTitle: "שימו לב",
@@ -200,6 +249,13 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     signalsLabel: "שיתוף מצב האפליקציה באופן אנונימי עם צוות Sahkarmi",
     signalsHelp:
       "יחד עם הספירה היומית Sahkarmi שולחת גם: גרסת Windows, שפת האפליקציה, גודל הזיכרון במחשב זה (כטווח), כמה זמן לקח לאפליקציה להיפתח, כמה פעמים נפתחה וקרסה, ואילו מסכים נפתחו (מספרים בלבד). לעולם לא שיחות, קבצים, הנחיות, שמות, חשבונות, אתרים או מיקום. אפשר לכבות בכל עת בהגדרות, אודות.",
+    emptySchedulesLead: "אמרו פעם אחת.",
+    emptySchedulesPromise: "זה רץ בזמן, בכל פעם.",
+    emptyRoutinesLead: "הרבה שלבים.",
+    emptyRoutinesPromise: "לחיצה אחת.",
+    emptyApprovalsLead: "שום דבר לא מחכה לכם.",
+    emptyApprovalsPromise: "העמיתים שואלים לפני כל דבר מסוכן.",
+    startsWhen: "מתחיל כאשר",
   },
   it: {
     headsTitle: "Avviso",
@@ -225,6 +281,13 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     signalsLabel: "Condividi lo stato anonimo dell’app con il team Sahkarmi",
     signalsHelp:
       "Insieme al conteggio giornaliero, Sahkarmi invia anche: la versione di Windows, la lingua dell’app, la memoria di questo PC (come fascia), quanto tempo l’app ha impiegato ad aprirsi, quante volte si è aperta e bloccata e quali schermate sono state aperte (solo numeri). Mai chat, file, richieste, nomi, account, siti web o posizione. Disattivabile in qualsiasi momento in Impostazioni, Informazioni.",
+    emptySchedulesLead: "Dillo una volta.",
+    emptySchedulesPromise: "Parte puntuale, ogni volta.",
+    emptyRoutinesLead: "Tanti passaggi.",
+    emptyRoutinesPromise: "Un clic.",
+    emptyApprovalsLead: "Niente ti aspetta.",
+    emptyApprovalsPromise: "I colleghi chiedono prima di ogni azione rischiosa.",
+    startsWhen: "Parte quando",
   },
   ja: {
     headsTitle: "お知らせ",
@@ -249,6 +312,13 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     signalsLabel: "匿名のアプリ動作情報を Sahkarmi チームと共有する",
     signalsHelp:
       "毎日のカウントと一緒に、Sahkarmi は次の情報も送信します：Windows のバージョン、アプリの言語、この PC のメモリ容量（範囲）、アプリの起動にかかった時間、起動回数とクラッシュ回数、開いた画面（数のみ）。チャット、ファイル、プロンプト、名前、アカウント、ウェブサイト、位置情報は決して送信しません。設定の「情報」でいつでもオフにできます。",
+    emptySchedulesLead: "一度伝えるだけ。",
+    emptySchedulesPromise: "毎回、時間どおりに実行します。",
+    emptyRoutinesLead: "たくさんの手順を。",
+    emptyRoutinesPromise: "ワンクリックで。",
+    emptyApprovalsLead: "お待たせしている確認はありません。",
+    emptyApprovalsPromise: "危険な操作の前に、同僚が必ず確認します。",
+    startsWhen: "開始のきっかけ",
   },
   ko: {
     headsTitle: "알림",
@@ -273,6 +343,13 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     signalsLabel: "익명 앱 상태를 Sahkarmi 팀과 공유",
     signalsHelp:
       "일일 집계와 함께 Sahkarmi는 다음도 보냅니다: Windows 버전, 앱 언어, 이 PC의 메모리(범위), 앱이 열리는 데 걸린 시간, 열린 횟수와 충돌 횟수, 열어 본 화면(숫자만). 채팅, 파일, 프롬프트, 이름, 계정, 웹사이트, 위치는 절대 보내지 않습니다. 설정의 정보에서 언제든지 끌 수 있습니다.",
+    emptySchedulesLead: "한 번만 말하세요.",
+    emptySchedulesPromise: "매번 제시간에 실행됩니다.",
+    emptyRoutinesLead: "여러 단계를.",
+    emptyRoutinesPromise: "클릭 한 번으로.",
+    emptyApprovalsLead: "기다리는 승인이 없습니다.",
+    emptyApprovalsPromise: "위험한 일은 동료가 먼저 물어봅니다.",
+    startsWhen: "시작 조건",
   },
   nl: {
     headsTitle: "Let op",
@@ -297,6 +374,13 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     signalsLabel: "Anonieme app-gezondheid delen met het Sahkarmi-team",
     signalsHelp:
       "Samen met de dagelijkse telling stuurt Sahkarmi ook: uw Windows-versie, de taal van de app, het geheugen van deze pc (als bereik), hoe lang de app nodig had om te openen, hoe vaak de app is geopend en vastgelopen, en welke schermen zijn geopend (alleen aantallen). Nooit uw chats, bestanden, prompts, namen, accounts, websites of locatie. Altijd uit te zetten in Instellingen, Over.",
+    emptySchedulesLead: "Zeg het één keer.",
+    emptySchedulesPromise: "Het loopt op tijd, elke keer.",
+    emptyRoutinesLead: "Veel stappen.",
+    emptyRoutinesPromise: "Eén klik.",
+    emptyApprovalsLead: "Er wacht niets op u.",
+    emptyApprovalsPromise: "Collega's vragen het eerst bij iets riskants.",
+    startsWhen: "Start wanneer",
   },
   pl: {
     headsTitle: "Uwaga",
@@ -321,6 +405,13 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     signalsLabel: "Udostępniaj anonimowy stan aplikacji zespołowi Sahkarmi",
     signalsHelp:
       "Razem z dziennym licznikiem Sahkarmi wysyła także: wersję Windows, język aplikacji, ilość pamięci tego komputera (jako przedział), czas otwierania aplikacji, ile razy została otwarta i uległa awarii oraz które ekrany otwarto (tylko liczby). Nigdy czatów, plików, poleceń, nazw, kont, stron internetowych ani lokalizacji. Można wyłączyć w każdej chwili w Ustawieniach, Informacje.",
+    emptySchedulesLead: "Powiedz raz.",
+    emptySchedulesPromise: "Działa na czas, za każdym razem.",
+    emptyRoutinesLead: "Wiele kroków.",
+    emptyRoutinesPromise: "Jedno kliknięcie.",
+    emptyApprovalsLead: "Nic na Ciebie nie czeka.",
+    emptyApprovalsPromise: "Współpracownicy pytają przed czymś ryzykownym.",
+    startsWhen: "Zaczyna się, gdy",
   },
   pt: {
     headsTitle: "Atenção",
@@ -345,6 +436,13 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     signalsLabel: "Partilhar o estado anónimo da app com a equipa Sahkarmi",
     signalsHelp:
       "Juntamente com a contagem diária, o Sahkarmi também envia: a sua versão do Windows, o idioma da app, a memória deste PC (como intervalo), quanto tempo a app demorou a abrir, quantas vezes abriu e falhou, e que ecrãs foram abertos (apenas números). Nunca as suas conversas, ficheiros, pedidos, nomes, contas, sites ou localização. Pode desligar a qualquer momento em Definições, Acerca.",
+    emptySchedulesLead: "Diga uma vez.",
+    emptySchedulesPromise: "Corre a horas, sempre.",
+    emptyRoutinesLead: "Muitos passos.",
+    emptyRoutinesPromise: "Um clique.",
+    emptyApprovalsLead: "Nada está à sua espera.",
+    emptyApprovalsPromise: "Os colegas perguntam antes de algo arriscado.",
+    startsWhen: "Começa quando",
   },
   ru: {
     headsTitle: "Обратите внимание",
@@ -369,6 +467,13 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     signalsLabel: "Делиться анонимными сведениями о работе приложения с командой Sahkarmi",
     signalsHelp:
       "Вместе с ежедневным счётчиком Sahkarmi также отправляет: версию Windows, язык приложения, объём памяти этого ПК (диапазоном), время запуска приложения, сколько раз оно открывалось и аварийно закрывалось и какие экраны открывались (только числа). Никогда не отправляются чаты, файлы, запросы, имена, учётные записи, сайты и местоположение. Отключить можно в любой момент: Настройки, О программе.",
+    emptySchedulesLead: "Скажите один раз.",
+    emptySchedulesPromise: "Выполняется вовремя, каждый раз.",
+    emptyRoutinesLead: "Много шагов.",
+    emptyRoutinesPromise: "Один клик.",
+    emptyApprovalsLead: "Вас ничего не ждёт.",
+    emptyApprovalsPromise: "Коллеги спрашивают перед рискованным действием.",
+    startsWhen: "Запускается, когда",
   },
   tr: {
     headsTitle: "Dikkat",
@@ -393,6 +498,13 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     signalsLabel: "Anonim uygulama sağlığını Sahkarmi ekibiyle paylaş",
     signalsHelp:
       "Günlük sayımla birlikte Sahkarmi şunları da gönderir: Windows sürümünüz, uygulama dili, bu bilgisayarın belleği (aralık olarak), uygulamanın açılma süresi, kaç kez açıldığı ve çöktüğü, hangi ekranların açıldığı (yalnızca sayılar). Sohbetleriniz, dosyalarınız, istemleriniz, adlarınız, hesaplarınız, web siteleri veya konumunuz asla gönderilmez. Ayarlar, Hakkında bölümünden istediğiniz zaman kapatın.",
+    emptySchedulesLead: "Bir kez söyleyin.",
+    emptySchedulesPromise: "Her seferinde zamanında çalışır.",
+    emptyRoutinesLead: "Çok adım.",
+    emptyRoutinesPromise: "Tek tık.",
+    emptyApprovalsLead: "Sizi bekleyen bir şey yok.",
+    emptyApprovalsPromise: "Çalışma arkadaşları riskli işlerden önce sorar.",
+    startsWhen: "Şu olduğunda başlar",
   },
   zh: {
     headsTitle: "提醒",
@@ -417,5 +529,12 @@ export const headsUpWorld: Record<string, HeadsUpDictionary> = {
     signalsLabel: "与 Sahkarmi 团队分享匿名的应用运行状况",
     signalsHelp:
       "除了每日计数，Sahkarmi 还会发送：您的 Windows 版本、应用语言、这台电脑的内存大小（范围）、应用打开所用的时间、打开和崩溃的次数，以及打开过哪些界面（仅数字）。绝不发送您的聊天、文件、提示词、姓名、账号、网站或位置。可随时在“设置”的“关于”中关闭。",
+    emptySchedulesLead: "说一次就够了。",
+    emptySchedulesPromise: "每次都准时运行。",
+    emptyRoutinesLead: "很多步骤。",
+    emptyRoutinesPromise: "一次点击。",
+    emptyApprovalsLead: "没有等您处理的事。",
+    emptyApprovalsPromise: "有风险的操作，同事会先问您。",
+    startsWhen: "开始条件",
   },
 };

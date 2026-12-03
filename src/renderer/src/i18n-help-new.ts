@@ -21,6 +21,27 @@ export const helpNewEn = {
   helpQWaiting: "Why is my message waiting in the queue?",
   helpAWaiting:
     "The queue shows the reason under a waiting message: the list is paused, an earlier task is still running, or the AI or a free working slot is not ready yet. It starts by itself as soon as it can.",
+  helpQTrigger: "What is a trigger, and where is it?",
+  helpATrigger:
+    "A trigger is what starts a routine by itself: a time of day, every few minutes, a new file in a folder, or another app calling it. Open More, then Routines, press New routine and choose it under Trigger. After you save, the picture of the routine shows the trigger at the top and each step under it. Run now starts it by hand any time.",
+  helpQPlus: "Where are the model, effort and schedule buttons in the message box?",
+  helpAPlus:
+    "Press the + at the left of the message box. They come up under your words. Press it again to put them away. Sahkarmi remembers what you chose. Attach, speak and send always stay in view.",
+  helpQHomeJobs: "Where did the ready jobs on Home go?",
+  helpAHomeJobs:
+    "Once you have chats, Home first shows the work you can carry on. Press Show ready jobs under it to see them again; Home remembers your choice.",
+  helpQSettingsSearch: "How do I find a setting quickly?",
+  helpASettingsSearch:
+    "Type a word in the search box at the top of Settings, for example telegram or storage. Press Enter to open the first match.",
+  helpQHeadsUp: "What is the Heads-up card on Home?",
+  helpAHeadsUp:
+    "It warns you before a problem stops your work: little free space on the PC, an AI limit that is nearly used, or a device that is not working. Each one says what to do. Press Hide for today if you do not need it.",
+  helpQHealth: "What is app health sharing?",
+  helpAHealth:
+    "A second, separate question after the daily count. If you say yes, Sahkarmi sends only numbers once a day: how many times the app opened and crashed, how long it took to open, which screens were opened, your Windows version, the app language and the memory size as a range. Never your chats, files, names, accounts or websites. Switch it off any time in Settings, About.",
+  helpQApprovalDock: "Where do I answer a coworker's request for permission in a chat?",
+  helpAApprovalDock:
+    "Just above the message box. It stays in one place while the coworker keeps writing, so the buttons do not move. All waiting requests are also on the Approvals page.",
 };
 
 type HelpNewDictionary = Record<keyof typeof helpNewEn, string>;
@@ -47,6 +68,27 @@ export const helpNewHi: HelpNewDictionary = {
   helpQWaiting: "मेरा मैसेज कतार में इंतज़ार क्यों कर रहा है?",
   helpAWaiting:
     "कतार में इंतज़ार कर रहे मैसेज के नीचे कारण लिखा होता है: सूची रुकी है, पहले का काम अभी चल रहा है, या AI या काम की खाली जगह अभी तैयार नहीं। जैसे ही हो सके, वह अपने आप शुरू हो जाता है।",
+  helpQTrigger: "ट्रिगर क्या है, और कहाँ मिलता है?",
+  helpATrigger:
+    "ट्रिगर वह चीज़ है जो रूटीन को अपने आप शुरू करती है: दिन का कोई समय, हर कुछ मिनट, फ़ोल्डर में नई फ़ाइल, या किसी दूसरे ऐप की पुकार। More, फिर Routines खोलें, New routine दबाएँ और Trigger के नीचे चुनें। सेव करने के बाद रूटीन की तस्वीर में सबसे ऊपर ट्रिगर और उसके नीचे हर कदम दिखता है। Run now से कभी भी हाथ से चलाएँ।",
+  helpQPlus: "मैसेज बॉक्स में मॉडल, मेहनत और शेड्यूल के बटन कहाँ हैं?",
+  helpAPlus:
+    "मैसेज बॉक्स के बाईं ओर + दबाएँ। वे आपके शब्दों के नीचे आ जाते हैं। दोबारा दबाने पर छिप जाते हैं। Sahkarmi आपकी पसंद याद रखता है। फ़ाइल जोड़ना, बोलना और भेजना हमेशा सामने रहते हैं।",
+  helpQHomeJobs: "Home के तैयार काम कहाँ गए?",
+  helpAHomeJobs:
+    "जब आपकी चैट हो जाती हैं, Home पहले वह काम दिखाता है जिसे आप आगे बढ़ा सकते हैं। उसके नीचे Show ready jobs दबाएँ; Home आपकी पसंद याद रखता है।",
+  helpQSettingsSearch: "कोई सेटिंग जल्दी कैसे ढूँढूँ?",
+  helpASettingsSearch:
+    "Settings में सबसे ऊपर खोज बॉक्स में कोई शब्द लिखें, जैसे telegram या storage। पहला नतीजा खोलने के लिए Enter दबाएँ।",
+  helpQHeadsUp: "Home का Heads-up कार्ड क्या है?",
+  helpAHeadsUp:
+    "यह काम रुकने से पहले चेतावनी देता है: PC में कम खाली जगह, AI की सीमा लगभग पूरी, या कोई डिवाइस काम नहीं कर रहा। हर एक में बताया जाता है कि क्या करना है। ज़रूरत न हो तो Hide for today दबाएँ।",
+  helpQHealth: "ऐप की सेहत साझा करना क्या है?",
+  helpAHealth:
+    "रोज़ की गिनती के बाद एक अलग सवाल। हाँ कहने पर Sahkarmi दिन में एक बार सिर्फ़ संख्याएँ भेजता है: ऐप कितनी बार खुला और बंद हुआ, खुलने में कितना समय लगा, कौन-सी स्क्रीन खुलीं, Windows संस्करण, ऐप की भाषा और मेमोरी का दायरा। आपकी चैट, फ़ाइलें, नाम, खाते या वेबसाइट कभी नहीं। Settings, About में कभी भी बंद करें।",
+  helpQApprovalDock: "चैट में सहकर्मी की अनुमति का जवाब कहाँ दूँ?",
+  helpAApprovalDock:
+    "मैसेज बॉक्स के ठीक ऊपर। सहकर्मी लिखता रहे तब भी यह एक जगह टिका रहता है, इसलिए बटन नहीं हिलते। सभी रुकी हुई अनुमतियाँ Approvals पेज पर भी हैं।",
 };
 
 export const helpNewBn: HelpNewDictionary = {
@@ -71,4 +113,25 @@ export const helpNewBn: HelpNewDictionary = {
   helpQWaiting: "আমার মেসেজ সারিতে অপেক্ষা করছে কেন?",
   helpAWaiting:
     "সারিতে অপেক্ষারত মেসেজের নিচে কারণ লেখা থাকে: তালিকা থামানো আছে, আগের কাজ এখনো চলছে, অথবা AI বা কাজের খালি জায়গা এখনো তৈরি নয়। যত তাড়াতাড়ি সম্ভব নিজে থেকেই শুরু হয়।",
+  helpQTrigger: "ট্রিগার কী, আর কোথায় পাব?",
+  helpATrigger:
+    "ট্রিগার হল যা রুটিনকে নিজে থেকে শুরু করে: দিনের একটা সময়, কয়েক মিনিট পর পর, ফোল্ডারে নতুন ফাইল, বা অন্য অ্যাপের ডাক। More, তারপর Routines খুলুন, New routine চাপুন আর Trigger-এর নিচে বেছে নিন। সেভ করার পর রুটিনের ছবিতে সবার উপরে ট্রিগার আর তার নিচে প্রতিটা ধাপ দেখা যায়। Run now দিয়ে যখন খুশি হাতে চালান।",
+  helpQPlus: "মেসেজ বাক্সে মডেল, পরিশ্রম আর শিডিউলের বোতাম কোথায়?",
+  helpAPlus:
+    "মেসেজ বাক্সের বাঁ দিকে + চাপুন। সেগুলো আপনার লেখার নিচে উঠে আসে। আবার চাপলে সরে যায়। Sahkarmi আপনার পছন্দ মনে রাখে। ফাইল জোড়া, বলা আর পাঠানো সবসময় সামনে থাকে।",
+  helpQHomeJobs: "Home-এর তৈরি কাজগুলো কোথায় গেল?",
+  helpAHomeJobs:
+    "আপনার চ্যাট হয়ে গেলে Home আগে দেখায় যে কাজ আপনি এগিয়ে নিতে পারেন। তার নিচে Show ready jobs চাপুন; Home আপনার পছন্দ মনে রাখে।",
+  helpQSettingsSearch: "কোনো সেটিং তাড়াতাড়ি কীভাবে খুঁজব?",
+  helpASettingsSearch:
+    "Settings-এর একদম উপরে খোঁজার বাক্সে একটা শব্দ লিখুন, যেমন telegram বা storage। প্রথম ফল খুলতে Enter চাপুন।",
+  helpQHeadsUp: "Home-এর Heads-up কার্ড কী?",
+  helpAHeadsUp:
+    "কাজ আটকে যাওয়ার আগে এটা সাবধান করে: PC-তে কম খালি জায়গা, AI-এর সীমা প্রায় শেষ, বা কোনো ডিভাইস কাজ করছে না। প্রতিটায় বলা থাকে কী করতে হবে। দরকার না হলে Hide for today চাপুন।",
+  helpQHealth: "অ্যাপের স্বাস্থ্য শেয়ার করা কী?",
+  helpAHealth:
+    "রোজের গণনার পরে একটা আলাদা প্রশ্ন। হ্যাঁ বললে Sahkarmi দিনে একবার শুধু সংখ্যা পাঠায়: অ্যাপ কতবার খুলল ও বন্ধ হয়ে গেল, খুলতে কত সময় লাগল, কোন স্ক্রিন খোলা হল, Windows সংস্করণ, অ্যাপের ভাষা আর মেমোরির সীমা। আপনার চ্যাট, ফাইল, নাম, অ্যাকাউন্ট বা ওয়েবসাইট কখনও নয়। Settings, About থেকে যখন খুশি বন্ধ করুন।",
+  helpQApprovalDock: "চ্যাটে সহকর্মীর অনুমতির উত্তর কোথায় দেব?",
+  helpAApprovalDock:
+    "মেসেজ বাক্সের ঠিক উপরে। সহকর্মী লিখতে থাকলেও এটা এক জায়গায় থাকে, তাই বোতাম নড়ে না। আটকে থাকা সব অনুমতি Approvals পাতাতেও আছে।",
 };

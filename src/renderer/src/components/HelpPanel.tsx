@@ -32,6 +32,13 @@ const TOPICS: Array<{ group: MessageKey; items: Array<[q: MessageKey, a: Message
   {
     group: "helpGroupNew",
     items: [
+      ["helpQTrigger", "helpATrigger"],
+      ["helpQPlus", "helpAPlus"],
+      ["helpQHomeJobs", "helpAHomeJobs"],
+      ["helpQSettingsSearch", "helpASettingsSearch"],
+      ["helpQHeadsUp", "helpAHeadsUp"],
+      ["helpQApprovalDock", "helpAApprovalDock"],
+      ["helpQHealth", "helpAHealth"],
       ["helpQVault", "helpAVault"],
       ["helpQProfiles", "helpAProfiles"],
       ["helpQOwnAi", "helpAOwnAi"],

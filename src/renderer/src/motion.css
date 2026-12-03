@@ -248,3 +248,163 @@
     scale: 1;
   }
 }
+
+/* ---------- The message box is one line until you ask for more ----------
+   With the + closed: + and attach on the left, your words in the middle, the quick choice, mic and
+   send on the right. Open the + and the full row of controls comes back under the words. */
+.composer:has(> .composer-toolbar > .composer-more[aria-expanded="false"]) {
+  flex-flow: row wrap;
+  align-items: flex-end;
+  gap: 6px 8px;
+  padding: 8px 8px 8px 10px;
+}
+
+.composer:has(> .composer-toolbar > .composer-more[aria-expanded="false"]) > .composer-toolbar {
+  display: contents;
+}
+
+.composer:has(> .composer-toolbar > .composer-more[aria-expanded="false"]) > .composer-toolbar > * {
+  order: 3;
+}
+
+.composer:has(> .composer-toolbar > .composer-more[aria-expanded="false"])
+  > .composer-toolbar
+  > :is(.composer-more, .composer-icon-button:not(.voice-input-button)) {
+  order: 1;
+}
+
+.composer:has(> .composer-toolbar > .composer-more[aria-expanded="false"]) > .composer-input-label {
+  order: 2;
+  flex: 1 1 220px;
+  min-height: 32px;
+  padding-bottom: 4px;
+}
+
+.composer:has(> .composer-toolbar > .composer-more[aria-expanded="false"])
+  .composer-toolbar-spacer {
+  display: none;
+}
+
+/* ---------- An empty page says what it is for ---------- */
+.empty-state {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  max-width: 560px;
+  margin: 8vh auto 0;
+  padding: 44px 24px 36px;
+  text-align: center;
+}
+
+.empty-state-title {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: var(--fs-5xl, 30px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.empty-state-lead {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.empty-state-title strong {
+  position: relative;
+  width: fit-content;
+  margin: 0 auto;
+  color: var(--text-primary);
+}
+
+.empty-state-title strong::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -6px 0;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #f59e0b, #f0476a 60%, transparent);
+  transform-origin: left center;
+}
+
+.empty-state .center-view-empty {
+  max-width: 44ch;
+  margin: 10px 0 0;
+}
+
+.empty-state-action {
+  margin-top: 8px;
+}
+
+/* Faint sample rows behind the words: decoration only. */
+.empty-state-sample {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  opacity: 0.5;
+  mask-image: radial-gradient(closest-side, transparent 35%, #000 100%);
+  pointer-events: none;
+}
+
+.empty-state-sample span {
+  height: 54px;
+  border: 1px solid rgb(var(--ink-rgb) / 0.08);
+  border-radius: 16px;
+  background: linear-gradient(90deg, rgb(var(--ink-rgb) / 0.05), rgb(var(--ink-rgb) / 0.02));
+}
+
+.empty-state-sample span:nth-child(2) {
+  margin-inline: 28px -28px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .empty-state-title,
+  .empty-state .center-view-empty,
+  .empty-state-action {
+    animation: motion-rise 380ms var(--motion-out) backwards;
+  }
+
+  .empty-state .center-view-empty {
+    animation-delay: 80ms;
+  }
+
+  .empty-state-action {
+    animation-delay: 140ms;
+  }
+
+  .empty-state-sample {
+    animation: fade-in 600ms ease-out 120ms backwards;
+  }
+
+  .empty-state-title strong::after {
+    animation: motion-draw 520ms var(--motion-out) 320ms backwards;
+  }
+}
+
+/* ---------- A routine's picture builds from the trigger down ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .routine-diagram > :nth-child(n) {
+    animation: motion-rise 340ms var(--motion-out) backwards;
+  }
+
+  .routine-diagram > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+
+  .routine-diagram > :nth-child(3) {
+    animation-delay: 140ms;
+  }
+
+  .routine-diagram > :nth-child(4) {
+    animation-delay: 210ms;
+  }
+
+  .routine-diagram > :nth-child(n + 5) {
+    animation-delay: 280ms;
+  }
+}

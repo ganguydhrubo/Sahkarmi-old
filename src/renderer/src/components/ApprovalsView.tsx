@@ -8,6 +8,7 @@ import type {
 import type { BotProfile } from "../data";
 import { type MessageKey, t } from "../i18n";
 import { AgentAvatar } from "./AgentAvatar";
+import { EmptyState } from "./EmptyState";
 
 const CATEGORY_LABELS: Record<ApprovalCategory, MessageKey> = {
   payment: "categoryPayment",
@@ -143,7 +144,13 @@ export function ApprovalsView(props: ApprovalsViewProps) {
         <h2 class="center-view-subheading">{t("pending")}</h2>
         <Show
           when={pending().length > 0}
-          fallback={<p class="center-view-empty">{t("approvalsEmpty")}</p>}
+          fallback={
+            <EmptyState
+              lead={t("emptyApprovalsLead")}
+              promise={t("emptyApprovalsPromise")}
+              body={t("approvalsEmpty")}
+            />
+          }
         >
           <ul class="approval-list">
             <For each={pending()}>

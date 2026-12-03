@@ -21,6 +21,7 @@ import {
 import type { BotProfile } from "../data";
 import { type MessageKey, t } from "../i18n";
 import { AgentAvatar } from "./AgentAvatar";
+import { EmptyState } from "./EmptyState";
 import { RoutineVersions, RoutineWebhookBox } from "./RoutineExtras";
 import { RunNoteLine } from "./RunNoteLine";
 import {
@@ -620,7 +621,23 @@ export function RoutinesView(props: {
           fallback={
             <Show
               when={props.state.routines.length > 0}
-              fallback={<p class="center-view-empty">{t("routineEmpty")}</p>}
+              fallback={
+                <EmptyState
+                  lead={t("emptyRoutinesLead")}
+                  promise={t("emptyRoutinesPromise")}
+                  body={t("routineEmpty")}
+                  action={
+                    <button
+                      type="button"
+                      class="button-primary"
+                      disabled={props.bots.length === 0}
+                      onClick={() => setDraft(draftFrom(null, props.bots))}
+                    >
+                      {t("routineNew")}
+                    </button>
+                  }
+                />
+              }
             >
               <div class="routines-layout">
                 <label class="routine-switcher">
