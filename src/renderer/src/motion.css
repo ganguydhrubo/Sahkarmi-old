@@ -26,7 +26,7 @@
 }
 
 .approval-dock {
-  max-height: 46vh;
+  max-height: 60vh;
   overflow-y: auto;
   overscroll-behavior: contain;
   margin: 0 auto;
@@ -615,4 +615,13 @@
   4% {
     transform: scale(1.15);
   }
+}
+
+/* In the chat the Details opener sits right under the title, as a quiet link. */
+.approval-dock .approval-toggle {
+  margin: 0 0 8px;
+}
+
+.approval-dock .approval-card > h3 {
+  margin-block: 6px 6px;
 }

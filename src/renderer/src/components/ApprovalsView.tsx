@@ -212,7 +212,8 @@ export function ApprovalCard(props: {
   const pending = () => props.approval.status === "pending";
   // A decided request is one line until the owner opens it: history is for looking back.
   const [open, setOpen] = createSignal(false);
-  const full = () => pending() || open();
+  // In the chat the card is short too (what it wants and why), so it never covers the chat.
+  const full = () => (pending() && !props.inline) || open();
 
   async function decide(decision: "approved" | "rejected") {
     if (busy()) return;
@@ -275,7 +276,7 @@ export function ApprovalCard(props: {
           <span class="approval-amount">{props.approval.amount}</span>
         </Show>
       </h3>
-      <Show when={!pending()}>
+      <Show when={!pending() || props.inline}>
         <button
           type="button"
           class="approval-toggle"
@@ -285,9 +286,15 @@ export function ApprovalCard(props: {
           {open() ? t("showLess") : t("marketDetails")}
         </button>
       </Show>
-      <Show when={full() && props.approval.details}>
+      <Show when={(full() || (pending() && props.inline)) && props.approval.details}>
         <div class="approval-details">
-          <For each={detailLines(props.approval.details)}>
+          <For
+            each={
+              full()
+                ? detailLines(props.approval.details)
+                : detailLines(props.approval.details).slice(0, 2)
+            }
+          >
             {(line) => (
               <p>
                 <Show when={line.label}>
@@ -335,14 +342,16 @@ export function ApprovalCard(props: {
           </p>
         }
       >
-        <label class="approval-note">
-          <span class="sr-only">{t("addNote")}</span>
-          <input
-            value={note()}
-            placeholder={t("addNote")}
-            onInput={(event) => setNote(event.currentTarget.value)}
-          />
-        </label>
+        <Show when={full() || props.inline}>
+          <label class="approval-note">
+            <span class="sr-only">{t("addNote")}</span>
+            <input
+              value={note()}
+              placeholder={t("addNote")}
+              onInput={(event) => setNote(event.currentTarget.value)}
+            />
+          </label>
+        </Show>
         <div class="approval-actions">
           <button
             type="button"
