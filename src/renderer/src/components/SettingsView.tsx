@@ -41,6 +41,7 @@ import { IntelligenceSettings } from "./IntelligenceSettings";
 import { McpSettings } from "./McpSettings";
 import { ModelSuggestions } from "./ModelSuggestions";
 import { MyChromeSettings } from "./MyChromeSettings";
+import { OwnAiSettings } from "./OwnAiSettings";
 import { PermissionsSettings } from "./PermissionsSettings";
 import { ProviderConnect } from "./ProviderConnect";
 import { SkillsSettings } from "./SkillsSettings";
@@ -64,6 +65,7 @@ type SettingsSection =
   | "telegram"
   | "mychrome"
   | "vault"
+  | "ownai"
   | "host"
   | "features"
   | "updates"
@@ -92,6 +94,10 @@ const SECTION_ICONS: Partial<Record<SettingsSection, { tone: string; path: strin
   mychrome: {
     tone: "#1A73E8",
     path: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-5.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM12 8.5h8.5M9 13.8 4.8 6.5M15 13.8l-4.3 7.1",
+  },
+  ownai: {
+    tone: "#4F46E5",
+    path: "M5 5h14v10H5V5zm4 14h6m-3-4v4M9 9h.01M15 9h.01M9.5 12.5h5",
   },
   vault: {
     tone: "#B45309",
@@ -148,6 +154,7 @@ const SECTION_GROUPS: Array<{ label: MessageKey; items: SectionItem[] }> = [
     label: "setGroupCoworkers",
     items: [
       { id: "ai", label: "setAi", description: "setDescAi" },
+      { id: "ownai", label: "setOwnAi", description: "setDescOwnAi" },
       { id: "permissions", label: "setPermissions", description: "setDescPermissions" },
       { id: "skills", label: "setSkills", description: "setDescSkills" },
       { id: "mcp", label: "setMcp", description: "setDescMcp" },
@@ -540,6 +547,12 @@ export function SettingsView(props: SettingsViewProps) {
                 </Show>
               </section>
             </>
+          ))}
+
+          {panel("ownai", () => (
+            <section class="settings-card">
+              <OwnAiSettings />
+            </section>
           ))}
 
           {panel("vault", () => (

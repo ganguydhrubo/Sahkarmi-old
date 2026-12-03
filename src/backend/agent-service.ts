@@ -512,6 +512,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #secureInputs = new Map<string, PendingSecureInput>();
   /** Saved logins: offered on a secure-input card for the same site. */
   #vault: Pick<LoginVault, "matches" | "valueFor"> | null = null;
+  #ownAiEnv: (() => Record<string, string>) | null = null;
   readonly #computerUsePrerequisites: (() => ComputerUsePrerequisites) | null;
   readonly #requestTimeoutMs: number;
   readonly #snapshots = new Map<string, ConversationSnapshot>();
@@ -772,6 +773,17 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   }
 
   /** Local usage ledger fed by provider notifications (see UsageService). */
+  /** The owner's own AIs, read each time OpenCode starts. */
+  setOwnAiEnvironment(read: () => Record<string, string>): void {
+    this.#ownAiEnv = read;
+  }
+
+  /** Own AIs changed: OpenCode starts again with them (only if it was running). */
+  async reloadOwnAi(): Promise<void> {
+    if (!this.#clients.has("opencode") && !this.#providerStarts.has("opencode")) return;
+    await this.#restartProvider("opencode");
+  }
+
   setLoginVault(vault: Pick<LoginVault, "matches" | "valueFor">): void {
     this.#vault = vault;
   }
@@ -3828,7 +3840,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     } else {
       const opencode = await resolveOpenCodeCli();
       cli = opencode;
-      client = createOpenCodeClient(opencode, transcripts);
+      client = createOpenCodeClient(opencode, transcripts, this.#ownAiEnv?.() ?? {});
     }
     this.#bindClient(client);
     client.start();

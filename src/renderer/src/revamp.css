@@ -2628,7 +2628,8 @@
 /* Still, in the middle: no sliding beside the work. */
 .support-ticker-track {
   display: flex;
-  justify-content: center;
+  /* "safe": on a narrow window the first link stays visible instead of being cut on the left. */
+  justify-content: safe center;
 }
 
 .support-ticker-run {

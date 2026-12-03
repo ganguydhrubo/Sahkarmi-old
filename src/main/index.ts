@@ -83,6 +83,13 @@ import { McpServerStore } from "../backend/mcp-servers";
 import { readMemory, setMemoryBudget } from "../backend/memory-pressure";
 import { MyChromeBridge } from "../backend/my-chrome-bridge";
 import { OrchestratorStore } from "../backend/orchestrator-store";
+import {
+  fetchModelNames,
+  isLocalAddress,
+  normaliseBaseUrl,
+  OWN_AI_DEFAULT_URL,
+  OwnAiStore,
+} from "../backend/own-ai";
 import { classifyCommand } from "../backend/permission-policy";
 import { PermissionService } from "../backend/permission-service";
 import { PinStore } from "../backend/pin-store";
@@ -152,6 +159,7 @@ import {
   type McpServerInput,
   type OpenAttachmentInput,
   type OpenSharedFileInput,
+  type OwnAiKind,
   PERMISSION_CATEGORIES,
   PERMISSION_LEVELS,
   type PermissionCategory,
@@ -360,6 +368,16 @@ let knowledgeService: KnowledgeApi | null = null;
 let routineStore: RoutineStore | null = null;
 let routineWebhooks: RoutineWebhooks | null = null;
 let loginVault: LoginVault | null = null;
+let ownAi: OwnAiStore | null = null;
+
+function requireOwnAi(): OwnAiStore {
+  if (!ownAi) throw new Error("Still starting. Try again in a moment.");
+  return ownAi;
+}
+
+function ownAiKind(value: unknown): OwnAiKind {
+  return value === "ollama" || value === "lmstudio" ? value : "openai-compatible";
+}
 
 function requireVault(): LoginVault {
   if (!loginVault) throw new Error("The vault is still starting. Try again in a moment.");
@@ -1117,6 +1135,55 @@ function registerIpcHandlers(
       requireString(input.id, "id"),
       requireString(input.loginId, "loginId"),
     );
+  });
+  handleTrusted(IPC_CHANNELS.ownAiList, () => requireOwnAi().list());
+  handleTrusted(IPC_CHANNELS.ownAiSave, async (input: unknown) => {
+    if (!isObject(input)) throw new Error("Invalid connection.");
+    const text = (value: unknown) => (typeof value === "string" ? value : undefined);
+    const list = await requireOwnAi().save({
+      id: text(input.id),
+      name: text(input.name),
+      kind: ownAiKind(input.kind),
+      baseUrl: requireString(input.baseUrl, "baseUrl"),
+      models: Array.isArray(input.models)
+        ? input.models.filter((model): model is string => typeof model === "string")
+        : [],
+      key: text(input.key),
+      clearKey: input.clearKey === true,
+    });
+    void service
+      .reloadOwnAi()
+      .catch((error) => appLog.write("warn", "OpenCode restart for own AI failed", String(error)));
+    return list;
+  });
+  handleTrusted(IPC_CHANNELS.ownAiRemove, async (id: unknown) => {
+    const list = await requireOwnAi().remove(requireString(id, "id"));
+    void service.reloadOwnAi().catch(() => undefined);
+    return list;
+  });
+  handleTrusted(IPC_CHANNELS.ownAiFindModels, async (input: unknown) => {
+    if (!isObject(input)) throw new Error("Invalid address.");
+    const kind = ownAiKind(input.kind);
+    const baseUrl = normaliseBaseUrl(kind, requireString(input.baseUrl, "baseUrl"));
+    if (!baseUrl) throw new Error("Type the address, for example http://127.0.0.1:11434.");
+    const typed = typeof input.key === "string" ? input.key.trim() : "";
+    const saved = typeof input.id === "string" ? requireOwnAi().keyOf(input.id) : null;
+    const key = typed || saved;
+    if (key && !isLocalAddress(baseUrl) && !baseUrl.startsWith("https:")) {
+      throw new Error("A key can only be sent to a service on this PC or one using https://.");
+    }
+    return fetchModelNames(baseUrl, key);
+  });
+  handleTrusted(IPC_CHANNELS.ownAiDetect, async () => {
+    const found: Array<{ kind: OwnAiKind; baseUrl: string; models: string[] }> = [];
+    await Promise.all(
+      (["ollama", "lmstudio"] as const).map(async (kind) => {
+        const baseUrl = OWN_AI_DEFAULT_URL[kind];
+        const models = await fetchModelNames(baseUrl, null, fetch, 1_500).catch(() => null);
+        if (models?.length) found.push({ kind, baseUrl, models });
+      }),
+    );
+    return found;
   });
   handleTrusted(IPC_CHANNELS.vaultList, () => vaultState(requireVault()));
   handleTrusted(IPC_CHANNELS.vaultSave, async (input: unknown) => {
@@ -2661,6 +2728,14 @@ if (!hasSingleInstanceLock) {
         });
         loginVault = vault;
         service.setLoginVault(vault);
+        const own = new OwnAiStore(app.getPath("userData"), secretCodec);
+        await own.initialize().catch((error) => {
+          appLog.write("error", "own AI list unreadable; starting with none", String(error));
+        });
+        ownAi = own;
+        service.setOwnAiEnvironment(() => own.openCodeEnvironment());
+        // OpenCode may already be up without them: start it again once, only when there are any.
+        if (own.list().length > 0) void service.reloadOwnAi().catch(() => undefined);
       }
       registerExtensionsIpc(
         new CustomSkills(store.sharedRoot, undefined, (id) => {

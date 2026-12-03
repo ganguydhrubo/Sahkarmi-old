@@ -15,6 +15,7 @@ import { mcpBn } from "./i18n-mcp";
 import { memoryBn } from "./i18n-memory";
 import { myChromeBn } from "./i18n-my-chrome";
 import { onboardingBn } from "./i18n-onboarding";
+import { ownAiBn } from "./i18n-own-ai";
 import { queueEditBn } from "./i18n-queue-edit";
 import { resilienceBn } from "./i18n-resilience";
 import { revampBn } from "./i18n-revamp";
@@ -330,5 +331,6 @@ export const bn: Dictionary = {
   ...queueEditBn,
   ...resilienceBn,
   ...vaultBn,
+  ...ownAiBn,
   ...routineExtrasBn,
 };

@@ -98,7 +98,6 @@ export function VaultSettings() {
   return (
     <Show when={api()}>
       <div class="vault-settings">
-        <h2>{t("setVault")}</h2>
         <p>{t("vaultIntro")}</p>
         <p class="settings-meta">{t("vaultPrivacy")}</p>
         <Show when={state() && !state()?.available}>

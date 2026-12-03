@@ -59,7 +59,12 @@ export const OPENCODE_PERMISSION_CONFIG = JSON.stringify({
   external_directory: "ask",
 });
 
-export function createOpenCodeClient(cli: AcpCliInfo, transcriptRoot: string): AcpAgentClient {
+export function createOpenCodeClient(
+  cli: AcpCliInfo,
+  transcriptRoot: string,
+  /** The owner's own AIs (see own-ai.ts): extra providers and their keys. */
+  ownAiEnv: Record<string, string> = {},
+): AcpAgentClient {
   return new AcpAgentClient({
     provider: "opencode",
     label: "OpenCode",
@@ -81,7 +86,7 @@ export function createOpenCodeClient(cli: AcpCliInfo, transcriptRoot: string): A
     probeFreeLimit: (modelValue) => probeOpenCodeFreeLimit(modelValue),
     // Make OpenCode ask before edits, commands, web fetches and work outside its folder, so
     // every such call reaches Sahkarmi's permission policy (session/request_permission).
-    env: { OPENCODE_PERMISSION: OPENCODE_PERMISSION_CONFIG },
+    env: { ...ownAiEnv, OPENCODE_PERMISSION: OPENCODE_PERMISSION_CONFIG },
   });
 }
 

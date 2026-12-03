@@ -268,6 +268,12 @@ export const PROVIDER_SECRET_ENV: Record<string, readonly string[]> = {
   droid: ["FACTORY_API_KEY"],
   qoder: ["QODER_PERSONAL_ACCESS_TOKEN"],
   vibe: ["MISTRAL_API_KEY"],
+  // The owner's own AIs: OpenCode's extra providers and their keys (see own-ai.ts). Listed so
+  // the MCP servers OpenCode starts never inherit them.
+  opencode: [
+    "OPENCODE_CONFIG_CONTENT",
+    ...Array.from({ length: 8 }, (_, index) => `SAHKARMI_OWN_AI_KEY_${index + 1}`),
+  ],
 };
 
 /** A copy of `env` without the keys that belong to other tools. Names compare case-blind. */

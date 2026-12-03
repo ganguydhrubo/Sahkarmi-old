@@ -11901,7 +11901,15 @@ ol.md-list {
   position: relative;
   display: inline-flex;
   align-items: center;
+  padding: 7px 14px;
+  border: 1px solid var(--border, currentColor);
+  border-radius: 999px;
+  font-weight: 600;
   cursor: pointer;
+}
+.vault-import:hover,
+.vault-import:focus-within {
+  background: var(--surface-2, transparent);
 }
 .vault-import input {
   position: absolute;
@@ -11912,6 +11920,15 @@ ol.md-list {
 .vault-import.disabled {
   opacity: 0.5;
   pointer-events: none;
+}
+.vault-form label.own-ai-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+.vault-form textarea {
+  font-family: var(--font-mono, monospace);
 }
 .secure-input-vault {
   display: flex;

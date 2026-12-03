@@ -86,6 +86,13 @@ const sahkarmiApi: SahkarmiDesktopApi = {
     remove: (id) => ipcRenderer.invoke(IPC_CHANNELS.vaultRemove, id),
     importCsv: (text) => ipcRenderer.invoke(IPC_CHANNELS.vaultImport, text),
   },
+  ownAi: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.ownAiList),
+    save: (input) => ipcRenderer.invoke(IPC_CHANNELS.ownAiSave, input),
+    remove: (id) => ipcRenderer.invoke(IPC_CHANNELS.ownAiRemove, id),
+    findModels: (input) => ipcRenderer.invoke(IPC_CHANNELS.ownAiFindModels, input),
+    detect: () => ipcRenderer.invoke(IPC_CHANNELS.ownAiDetect),
+  },
   usageCount: {
     get: () => ipcRenderer.invoke(IPC_CHANNELS.usageCountGet),
     set: (enabled) => ipcRenderer.invoke(IPC_CHANNELS.usageCountSet, enabled),

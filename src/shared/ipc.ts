@@ -93,6 +93,11 @@ export const IPC_CHANNELS = {
   vaultSave: "vault:save",
   vaultRemove: "vault:remove",
   vaultImport: "vault:import",
+  ownAiList: "own-ai:list",
+  ownAiSave: "own-ai:save",
+  ownAiRemove: "own-ai:remove",
+  ownAiFindModels: "own-ai:find-models",
+  ownAiDetect: "own-ai:detect",
   teamListWorkspaces: "team:list-workspaces",
   teamCreateWorkspace: "team:create-workspace",
   teamRenameWorkspace: "team:rename-workspace",
@@ -1598,6 +1603,55 @@ export interface VaultDesktopApi {
   importCsv: (text: string) => Promise<VaultImportResult>;
 }
 
+/** Your own AI: a model on this PC, or an OpenAI-compatible service with your own key. */
+export type OwnAiKind = "ollama" | "lmstudio" | "openai-compatible";
+
+export interface OwnAiConnection {
+  id: string;
+  name: string;
+  kind: OwnAiKind;
+  /** OpenAI-style address, for example http://127.0.0.1:11434/v1. */
+  baseUrl: string;
+  models: string[];
+  /** A key is saved (it never comes back to the screen). */
+  hasKey: boolean;
+  /** How OpenCode names it: its models show as "<providerId>/<model>". */
+  providerId: string;
+  createdAt: string;
+}
+
+export interface SaveOwnAiConnection {
+  id?: string;
+  name?: string;
+  kind: OwnAiKind;
+  baseUrl: string;
+  models?: string[];
+  /** Empty while editing keeps the saved key. */
+  key?: string;
+  clearKey?: boolean;
+}
+
+export interface OwnAiFound {
+  kind: OwnAiKind;
+  baseUrl: string;
+  models: string[];
+}
+
+export interface OwnAiDesktopApi {
+  list: () => Promise<OwnAiConnection[]>;
+  save: (input: SaveOwnAiConnection) => Promise<OwnAiConnection[]>;
+  remove: (id: string) => Promise<OwnAiConnection[]>;
+  /** Asks the server which models it has; uses the saved key of `id` when no key is given. */
+  findModels: (input: {
+    kind: OwnAiKind;
+    baseUrl: string;
+    key?: string;
+    id?: string;
+  }) => Promise<string[]>;
+  /** Ollama and LM Studio running on this PC right now, with their models. */
+  detect: () => Promise<OwnAiFound[]>;
+}
+
 export interface SubmitSecureInput {
   id: string;
   value: string;
@@ -2631,6 +2685,8 @@ export interface SahkarmiDesktopApi {
   };
   /** Saved logins coworkers can use on sign-in pages, one click from the owner each time. */
   vault?: VaultDesktopApi;
+  /** Local models and your own API keys, run through the bundled OpenCode. */
+  ownAi?: OwnAiDesktopApi;
   agent: AgentDesktopApi;
   browser: BrowserDesktopApi;
   team: TeamDesktopApi;
