@@ -191,6 +191,7 @@ import {
 import { AiRuntimeService } from "./ai-runtime-service";
 import { AppLog } from "./app-log";
 import { BackgroundTray, shouldHideToTray } from "./background-tray";
+import { measureAndNoteCaches, renameNotedCaches } from "./cache-trim";
 import { useOwnClaudeAccount } from "./claude-account";
 import { pruneCrashDumps, redactErrorForLog } from "./crash-dumps";
 import {
@@ -2387,8 +2388,26 @@ if (!hasSingleInstanceLock) {
       await useOwnClaudeAccount(app.getPath("userData")).catch((error) =>
         appLog.write("warn", "claude account folder", String(error)),
       );
+      // Cache trim, step 2: before any coworker browser opens, caches noted last time are moved
+      // out of the way (a rename, a few milliseconds). Never blocks or stops startup.
+      await renameNotedCaches(app.getPath("userData"))
+        .then(({ renamed }) => {
+          if (renamed.length)
+            appLog.write("info", "browser caches set aside to free space", renamed);
+        })
+        .catch(() => undefined);
       const store = new BotStore(app.getPath("userData"), homedir());
       await store.initialize();
+      // Cache trim, step 1: a minute after the window shows, in the background, delete what was
+      // set aside and note browsers whose cache grew too big for the next start.
+      void windowShown
+        .then(() => new Promise((resolve) => setTimeout(resolve, 60_000).unref?.()))
+        .then(() => measureAndNoteCaches(app.getPath("userData")))
+        .then(({ freedBytes, noted }) => {
+          if (freedBytes || noted.length)
+            appLog.write("info", "browser cache trim", { freedBytes, noted: noted.length });
+        })
+        .catch(() => undefined);
       // Browser data of deleted coworkers (their sessions are never opened again).
       void windowShown
         .then(() =>
