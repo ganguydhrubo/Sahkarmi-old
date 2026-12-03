@@ -1679,7 +1679,7 @@ const COMMUNITY_LINKS = [
     kind: "telegram" as const,
     label: "railTelegram" as const,
     hint: "railTelegramHint" as const,
-    url: "https://t.me/dhruboG",
+    url: "https://t.me/druboG",
   },
   {
     kind: "website" as const,

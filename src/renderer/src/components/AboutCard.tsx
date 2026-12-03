@@ -5,7 +5,7 @@ import { LogoMark } from "./Logo";
 import { OpenSourceCredits } from "./OpenSourceCredits";
 
 const FOUNDER_LINKEDIN = "https://www.linkedin.com/in/dhrubojyoti-gangopadhyay";
-const FOUNDER_TELEGRAM = "https://t.me/dhruboG";
+const FOUNDER_TELEGRAM = "https://t.me/druboG";
 const FOUNDER_EMAIL = "gangulydhrubo@gmail.com";
 
 interface LinkItem {
@@ -89,7 +89,7 @@ const CONTACT: LinkItem[] = [
     id: "telegram",
     href: FOUNDER_TELEGRAM,
     label: "Telegram",
-    detail: "@dhruboG",
+    detail: "@druboG",
     icon: TelegramIcon,
   },
   {
@@ -279,10 +279,6 @@ export function AboutCard(props: { version: string | null }) {
               🌍
             </span>
             <strong>{t("aboutWorldTitle")}</strong>
-            <span class="about-world-made">
-              <span class="about-world-dot" aria-hidden="true" />
-              Made in India
-            </span>
           </div>
           <div class="about-world-track">
             <ul class="about-world-row">

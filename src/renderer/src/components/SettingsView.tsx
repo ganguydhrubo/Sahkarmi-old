@@ -187,6 +187,7 @@ const SIMPLE_SECTIONS: SettingsSection[] = [
   "voice",
   "telegram",
   "ai",
+  "ownai",
   "updates",
   "about",
 ];
@@ -538,6 +539,15 @@ export function SettingsView(props: SettingsViewProps) {
                     {t("connectPermissionsLink")}
                   </button>
                 </p>
+              </section>
+              <section class="settings-card">
+                <h2>{t("setOwnAi")}</h2>
+                <p>{t("setDescOwnAi")}</p>
+                <div class="settings-buttons">
+                  <button type="button" class="button-primary" onClick={() => select("ownai")}>
+                    {t("ownAiOpen")}
+                  </button>
+                </div>
               </section>
               <section class="settings-card">
                 <h2>{t("suggestTitle")}</h2>

@@ -9,6 +9,7 @@ import { connectorsBn } from "./i18n-connectors";
 import { engineBn } from "./i18n-engine";
 import { extensionsBn } from "./i18n-extensions-bn";
 import { extrasBn } from "./i18n-extras";
+import { helpNewBn } from "./i18n-help-new";
 import { hostBn } from "./i18n-host";
 import { intelligenceBn } from "./i18n-intelligence";
 import { marketplaceBn } from "./i18n-marketplace-bn";
@@ -55,7 +56,7 @@ export const bn: Dictionary = {
   deleteWorkspaceConfirm: "হ্যাঁ, মুছুন",
   brandName: "সহকর্মী",
   brandNative: "Sahkarmi",
-  tagline: "আপনার AI টিম. ভারতে তৈরি.",
+  tagline: "আপনার AI টিম.",
   workspace: "ওয়ার্কস্পেস",
   newWorkspace: "নতুন ওয়ার্কস্পেস",
   renameWorkspace: "ওয়ার্কস্পেসের নাম বদলান",
@@ -294,7 +295,7 @@ export const bn: Dictionary = {
   updateAutomatic: "আপডেট নিজে থেকে ডাউনলোড হয় এবং অ্যাপ বন্ধ করলে ইনস্টল হয়।",
   updateActionFailed: "আপডেট করা যায়নি। আবার চেষ্টা করুন।",
   about: "পরিচিতি",
-  aboutTagline: "যেকোনো ব্যবসার জন্য বিনামূল্যের AI টিম, আপনার কাজ যা-ই হোক। ভারতে তৈরি।",
+  aboutTagline: "যেকোনো ব্যবসার জন্য বিনামূল্যের AI টিম, আপনার কাজ যা-ই হোক।",
   aboutFounder: "প্রতিষ্ঠাতা",
   aboutFounderLine:
     "সহকর্মী বানাচ্ছি যাতে একটি আইডিয়া নিয়ে একজন মানুষও নিজের ভাষায় পুরো টিমের মতো কাজ করতে পারেন।",
@@ -303,7 +304,7 @@ export const bn: Dictionary = {
   aboutFollow: "সহকর্মীকে ফলো করুন",
   aboutBody:
     "সহকর্মী আপনার কম্পিউটারে চলে। সহকর্মীরা আপনার লোকাল Codex বা Claude সাইন-ইন ব্যবহার করে; কোনো Sahkarmi ক্লাউড অ্যাকাউন্ট নেই।",
-  attribution: "সহকর্মী — আপনার স্বায়ত্তশাসিত AI টিম। ভারতে সগৌরবে তৈরি।",
+  attribution: "সহকর্মী — আপনার স্বায়ত্তশাসিত AI টিম।",
   stopAll: "সব সহকর্মীকে থামান",
   role: "ভূমিকা",
   messagePlaceholder: "{name}-কে বার্তা",
@@ -333,6 +334,7 @@ export const bn: Dictionary = {
   ...resilienceBn,
   ...vaultBn,
   ...ownAiBn,
+  ...helpNewBn,
   ...browserProfilesBn,
   ...routineExtrasBn,
 };

@@ -32,6 +32,13 @@ const TOPICS: Array<{ group: MessageKey; items: Array<[q: MessageKey, a: Message
   {
     group: "helpGroupNew",
     items: [
+      ["helpQVault", "helpAVault"],
+      ["helpQProfiles", "helpAProfiles"],
+      ["helpQOwnAi", "helpAOwnAi"],
+      ["helpQTelegramMore", "helpATelegramMore"],
+      ["helpQDiagrams", "helpADiagrams"],
+      ["helpQKeepsGoing", "helpAKeepsGoing"],
+      ["helpQWaiting", "helpAWaiting"],
       ["helpQPreview", "helpAPreview"],
       ["helpQDoing", "helpADoing"],
       ["helpQSide", "helpASide"],
@@ -406,7 +413,7 @@ export function HelpPanel(props: HelpPanelProps) {
           type="button"
           class="help-panel-link"
           onClick={() =>
-            void window.sahkarmi.openUrl?.("https://t.me/dhruboG")?.catch(() => undefined)
+            void window.sahkarmi.openUrl?.("https://t.me/druboG")?.catch(() => undefined)
           }
         >
           {t("helpTelegram")}

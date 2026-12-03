@@ -873,13 +873,13 @@ describe("Sahkarmi connected desktop shell", () => {
     expect(document.documentElement.lang).toBe("hi");
     expect(await screen.findByRole("heading", { name: "सेटिंग्स" })).toBeInTheDocument();
     expect(
-      screen.getByText("आपकी AI टीम. भारत में बनी.", { selector: ".rail-tagline" }),
+      screen.getByText("आपकी AI टीम.", { selector: ".rail-tagline" }),
     ).toBeInTheDocument();
 
     await fireEvent.click(screen.getByRole("button", { name: "বাংলা" }));
     // Language packs load on demand, so the Bengali text arrives a moment after the click.
     expect(
-      await screen.findByText("আপনার AI টিম. ভারতে তৈরি.", { selector: ".rail-tagline" }),
+      await screen.findByText("আপনার AI টিম.", { selector: ".rail-tagline" }),
     ).toBeInTheDocument();
     await fireEvent.click(screen.getByRole("button", { name: "English" }));
     await fireEvent.click(screen.getByRole("button", { name: "System" }));
