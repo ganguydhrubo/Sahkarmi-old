@@ -6,6 +6,28 @@ import type { WorldDictionary } from "./i18n-world";
 
 export const worldFeatures: Record<string, WorldDictionary> = {
   ar: {
+    helpQVault: "كيف يسجّل الزملاء الدخول إلى المواقع دون أن يروا كلمة المرور الخاصة بي؟",
+    helpAVault:
+      "الإعدادات → عمليات تسجيل الدخول المحفوظة: احفظ بيانات تسجيل الدخول لموقع مرة واحدة، أو استورد ملف CSV من Chrome أو Edge أو Firefox أو Bitwarden أو 1Password. عندما يصل زميل إلى صفحة تسجيل الدخول في ذلك الموقع ويطلب منك ذلك، تعرض البطاقة زر تعبئة: نقرة واحدة تكتب البيانات في الصفحة. لا يراها الزميل أبدًا، ولا تدخل المحادثة أبدًا، وهي محمية بالتشفير المدمج في Windows.",
+    helpQProfiles: "كيف أفصل بيانات تسجيل الدخول لمواقع كل عميل؟",
+    helpAProfiles:
+      "الإعدادات → ملفات تعريف المتصفح: أنشئ ملف تعريف لكل عميل أو نشاط تجاري، واختر المتصفح الذي يستخدمه كل زميل. يتشارك الزملاء في ملف التعريف نفسه بيانات تسجيل الدخول الخاصة به، لذا يكفي أن تسجّل الدخول مرة واحدة في أي من متصفحاتهم. لا تختلط بيانات تسجيل الدخول للعملاء الآخرين أبدًا. أما الزميل الذي لا تضعه في ملف تعريف فيحتفظ بمتصفحه الخاص كما كان من قبل.",
+    helpQOwnAi: "هل يمكنني استخدام نموذج على جهاز PC الخاص بي، أو مفتاح API الخاص بي؟",
+    helpAOwnAi:
+      "نعم. الإعدادات → الذكاء الاصطناعي الخاص بك: اضغط على البحث عن ذكاء اصطناعي على جهاز PC هذا للعثور على Ollama أو LM Studio، أو أضف أي خدمة متوافقة مع OpenAI (OpenRouter أو Groq أو DeepSeek أو خادم شركتك) باستخدام مفتاحك. ثم افتح إعدادات أحد الزملاء، واختر OpenCode كذكاء اصطناعي، واختر أحد تلك النماذج. تُحفظ المفاتيح مشفّرة ولا تُرسل إلا إلى جهاز PC هذا أو عبر https://.",
+    helpQTelegramMore: "ماذا يمكنني أن أفعل من Telegram؟",
+    helpATelegramMore:
+      "اكتب كما في التطبيق، أو أرسل صورًا وملفات ورسائل صوتية: سيستلمها الزميل. ردّ على إحدى رسائله لتسأل عن تلك الرسالة. يوقف /stop ما يفعله الزميل، ويعرض /status مع من تتحدث وما الذي ينتظرك، ويعرض الزر / جميع الأوامر. تصل الإجابات بخط عريض وقوائم وروابط.",
+    helpQDiagrams: "هل يمكن للزملاء رسم المخططات أو كتابة المعادلات؟",
+    helpADiagrams:
+      "نعم. اطلب مخططًا انسيابيًا أو جدولًا زمنيًا أو هيكلًا تنظيميًا أو أي مخطط آخر، وسيظهر كصورة في الإجابة. تظهر المعادلات الرياضية مكتوبة بشكل صحيح، وليس كرموز برمجية.",
+    helpQKeepsGoing: "ماذا لو توقف زميل في منتصف العمل، أو لم يتوقف؟",
+    helpAKeepsGoing:
+      "إذا أنهى زميل دوره بينما لا تزال خطوات من مهمته مفتوحة، يطلب منه Sahkarmi أن يواصل. وإذا لم يتوقف بعد 20 ثانية من ضغطك على إيقاف، يتم إيقافه نيابةً عنك. والأداة (خادم MCP) التي انقطع اتصالها تعيد الاتصال تلقائيًا.",
+    helpQWaiting: "لماذا رسالتي تنتظر في قائمة الانتظار؟",
+    helpAWaiting:
+      "تعرض قائمة الانتظار السبب أسفل الرسالة المنتظرة: القائمة متوقفة مؤقتًا، أو مهمة سابقة لا تزال قيد التشغيل، أو الذكاء الاصطناعي أو مكان عمل متاح غير جاهز بعد. تبدأ الرسالة تلقائيًا بمجرد أن يكون ذلك ممكنًا.",
+    ownAiOpen: "إضافة نموذج محلي أو مفتاحك الخاص",
     setVault: "بيانات الدخول المحفوظة",
     setDescVault:
       "بيانات دخول يمكن لزملائك استخدامها في صفحات تسجيل الدخول، ولا تُملأ إلا عندما تنقر.",
@@ -199,6 +221,29 @@ export const worldFeatures: Record<string, WorldDictionary> = {
     setDescHost: "وافق على الطلبات، وتحدّث، وشغّل الروتينات من هاتفك. مجانًا وبخصوصية.",
   },
   de: {
+    helpQVault: "Wie melden sich Kollegen bei Websites an, ohne mein Passwort zu sehen?",
+    helpAVault:
+      "Einstellungen → Gespeicherte Anmeldungen: Speichern Sie die Anmeldung für eine Website einmal oder importieren Sie eine CSV-Datei aus Chrome, Edge, Firefox, Bitwarden oder 1Password. Wenn ein Kollege die Anmeldeseite dieser Website erreicht und Sie fragt, zeigt die Karte „Ausfüllen“: Ein Klick trägt die Daten in die Seite ein. Der Kollege sieht sie nie, sie landen nie im Chat, und sie sind mit der eigenen Verschlüsselung von Windows gesichert.",
+    helpQProfiles: "Wie halte ich die Website-Anmeldungen meiner Kunden getrennt?",
+    helpAProfiles:
+      "Einstellungen → Browserprofile: Legen Sie für jeden Kunden oder jedes Unternehmen ein Profil an und wählen Sie, welchen Browser jeder Kollege verwendet. Kollegen in einem Profil teilen dessen Anmeldungen, Sie melden sich also nur einmal in einem ihrer Browser an. Anmeldungen anderer Kunden werden nie vermischt. Ein Kollege, den Sie keinem Profil zuordnen, behält wie bisher seinen eigenen Browser.",
+    helpQOwnAi:
+      "Kann ich ein Modell auf meinem eigenen PC oder meinen eigenen API-Schlüssel verwenden?",
+    helpAOwnAi:
+      "Ja. Einstellungen → Eigene KI: Drücken Sie „KI auf diesem PC suchen“, um Ollama oder LM Studio zu finden, oder fügen Sie einen beliebigen OpenAI-kompatiblen Dienst (OpenRouter, Groq, DeepSeek, den Server Ihrer Firma) mit Ihrem Schlüssel hinzu. Öffnen Sie dann die Einstellungen eines Kollegen, wählen Sie OpenCode als KI und eines dieser Modelle. Schlüssel werden verschlüsselt gespeichert und nur an diesen PC oder über https:// gesendet.",
+    helpQTelegramMore: "Was kann ich über Telegram tun?",
+    helpATelegramMore:
+      "Schreiben Sie wie in der App oder senden Sie Fotos, Dateien und Sprachnachrichten: Der Kollege erhält sie. Antworten Sie auf eine seiner Nachrichten, um nach genau dieser Nachricht zu fragen. /stop beendet, was der Kollege gerade tut, /status zeigt, mit wem Sie sprechen und was auf Sie wartet, und die Schaltfläche / listet alle Befehle auf. Antworten enthalten fetten Text, Listen und Links.",
+    helpQDiagrams: "Können Kollegen Diagramme zeichnen oder Formeln schreiben?",
+    helpADiagrams:
+      "Ja. Bitten Sie um ein Flussdiagramm, eine Zeitleiste, ein Organigramm oder ein anderes Diagramm, und es erscheint als Bild in der Antwort. Mathematische Formeln werden sauber dargestellt, nicht als Code.",
+    helpQKeepsGoing: "Was ist, wenn ein Kollege mittendrin aufhört oder nicht aufhört?",
+    helpAKeepsGoing:
+      "Wenn ein Kollege seine Antwort beendet, obwohl noch Schritte seiner Aufgabe offen sind, bittet Sahkarmi ihn weiterzumachen. Hat er 20 Sekunden nach dem Drücken von „Stopp“ nicht aufgehört, wird er für Sie gestoppt. Ein Tool (MCP-Server), dessen Verbindung abgebrochen ist, wird automatisch wieder verbunden.",
+    helpQWaiting: "Warum wartet meine Nachricht in der Warteschlange?",
+    helpAWaiting:
+      "Die Warteschlange zeigt den Grund unter einer wartenden Nachricht: Die Liste ist pausiert, eine frühere Aufgabe läuft noch, oder die KI oder ein freier Arbeitsplatz ist noch nicht bereit. Sie startet von selbst, sobald es möglich ist.",
+    ownAiOpen: "Lokales Modell oder eigenen Schlüssel hinzufügen",
     setVault: "Gespeicherte Logins",
     setDescVault:
       "Logins, die Kollegen auf Anmeldeseiten nutzen können – nur ausgefüllt, wenn Sie klicken.",
@@ -409,6 +454,28 @@ export const worldFeatures: Record<string, WorldDictionary> = {
       "Anfragen freigeben, chatten und Routinen starten – vom Handy aus. Kostenlos und privat.",
   },
   es: {
+    helpQVault: "¿Cómo inician sesión los compañeros en sitios web sin ver mi contraseña?",
+    helpAVault:
+      "Ajustes → Inicios de sesión guardados: guarde una vez el inicio de sesión de un sitio web o importe un archivo CSV de Chrome, Edge, Firefox, Bitwarden o 1Password. Cuando un compañero llega a la página de inicio de sesión de ese sitio y se lo pide, la tarjeta muestra Rellenar: un clic lo escribe en la página. El compañero nunca lo ve, nunca entra en el chat y queda protegido con el propio cifrado de Windows.",
+    helpQProfiles: "¿Cómo mantengo separados los inicios de sesión de cada cliente?",
+    helpAProfiles:
+      "Ajustes → Perfiles de navegador: cree un perfil para cada cliente o negocio y elija qué navegador usa cada compañero. Los compañeros de un mismo perfil comparten sus inicios de sesión, así que basta con iniciar sesión una vez en cualquiera de sus navegadores. Los inicios de sesión de otros clientes nunca se mezclan. Un compañero que no ponga en ningún perfil conserva su propio navegador, como antes.",
+    helpQOwnAi: "¿Puedo usar un modelo en mi propio PC o mi propia clave de API?",
+    helpAOwnAi:
+      "Sí. Ajustes → Su propia IA: pulse Buscar IA en este PC para encontrar Ollama o LM Studio, o añada cualquier servicio compatible con OpenAI (OpenRouter, Groq, DeepSeek, el servidor de su empresa) con su clave. Después abra los ajustes de un compañero, elija OpenCode como IA y seleccione uno de esos modelos. Las claves se guardan cifradas y solo se envían a este PC o por https://.",
+    helpQTelegramMore: "¿Qué puedo hacer desde Telegram?",
+    helpATelegramMore:
+      "Escriba como en la aplicación o envíe fotos, archivos y notas de voz: el compañero los recibe. Responda a uno de sus mensajes para preguntar sobre ese mensaje. /stop detiene lo que está haciendo el compañero, /status muestra con quién está hablando y qué tiene pendiente, y el botón / muestra todos los comandos. Las respuestas llegan con negrita, listas y enlaces.",
+    helpQDiagrams: "¿Pueden los compañeros dibujar diagramas o escribir fórmulas?",
+    helpADiagrams:
+      "Sí. Pida un diagrama de flujo, una línea de tiempo, un organigrama u otro diagrama y aparecerá como imagen en la respuesta. Las fórmulas matemáticas se muestran bien escritas, no como código.",
+    helpQKeepsGoing: "¿Y si un compañero se detiene a medias o no se detiene?",
+    helpAKeepsGoing:
+      "Si un compañero termina su turno con pasos de su tarea aún pendientes, Sahkarmi le pide que continúe. Si no se ha detenido 20 segundos después de pulsar Detener, se detiene por usted. Una herramienta (servidor MCP) que se desconectó se vuelve a conectar sola.",
+    helpQWaiting: "¿Por qué mi mensaje está esperando en la cola?",
+    helpAWaiting:
+      "La cola muestra el motivo debajo de un mensaje en espera: la lista está en pausa, una tarea anterior sigue en curso, o la IA o un espacio de trabajo libre aún no está listo. Empieza solo en cuanto pueda.",
+    ownAiOpen: "Añadir un modelo local o su propia clave",
     setVault: "Accesos guardados",
     setDescVault:
       "Accesos que tus compañeros pueden usar en páginas de inicio de sesión; solo se rellenan cuando haces clic.",
@@ -611,6 +678,29 @@ export const worldFeatures: Record<string, WorldDictionary> = {
     setDescHost: "Aprueba solicitudes, chatea y ejecuta rutinas desde tu móvil. Gratis y privado.",
   },
   fr: {
+    helpQVault:
+      "Comment les collègues se connectent-ils aux sites web sans voir mon mot de passe ?",
+    helpAVault:
+      "Paramètres → Identifiants enregistrés : enregistrez une seule fois l’identifiant d’un site web, ou importez un fichier CSV depuis Chrome, Edge, Firefox, Bitwarden ou 1Password. Quand un collègue arrive sur la page de connexion de ce site et vous le demande, la carte affiche Remplir : un clic le saisit dans la page. Le collègue ne le voit jamais, il n’apparaît jamais dans le chat et il est protégé par le chiffrement propre à Windows.",
+    helpQProfiles: "Comment garder séparés les identifiants de chaque client ?",
+    helpAProfiles:
+      "Paramètres → Profils de navigateur : créez un profil pour chaque client ou entreprise et choisissez le navigateur utilisé par chaque collègue. Les collègues d’un même profil partagent ses identifiants : connectez-vous une seule fois dans l’un de leurs navigateurs. Les identifiants des autres clients ne se mélangent jamais. Un collègue que vous ne placez dans aucun profil garde son propre navigateur, comme avant.",
+    helpQOwnAi: "Puis-je utiliser un modèle sur mon propre PC, ou ma propre clé API ?",
+    helpAOwnAi:
+      "Oui. Paramètres → Votre propre IA : appuyez sur Chercher une IA sur ce PC pour trouver Ollama ou LM Studio, ou ajoutez n’importe quel service compatible OpenAI (OpenRouter, Groq, DeepSeek, le serveur de votre entreprise) avec votre clé. Ouvrez ensuite les paramètres d’un collègue, choisissez OpenCode comme IA et sélectionnez l’un de ces modèles. Les clés sont chiffrées et ne sont envoyées qu’à ce PC ou via https://.",
+    helpQTelegramMore: "Que puis-je faire depuis Telegram ?",
+    helpATelegramMore:
+      "Écrivez comme dans l’application, ou envoyez des photos, des fichiers et des messages vocaux : le collègue les reçoit. Répondez à l’un de ses messages pour poser une question sur ce message. /stop arrête ce que fait le collègue, /status indique à qui vous parlez et ce qui vous attend, et le bouton / liste toutes les commandes. Les réponses arrivent avec du texte en gras, des listes et des liens.",
+    helpQDiagrams: "Les collègues peuvent-ils dessiner des schémas ou écrire des formules ?",
+    helpADiagrams:
+      "Oui. Demandez un logigramme, une frise chronologique, un organigramme ou un autre schéma, et il apparaît sous forme d’image dans la réponse. Les formules mathématiques s’affichent correctement, pas sous forme de code.",
+    helpQKeepsGoing: "Et si un collègue s’arrête à mi-chemin, ou ne s’arrête pas ?",
+    helpAKeepsGoing:
+      "Si un collègue termine son tour alors que des étapes de sa tâche restent ouvertes, Sahkarmi lui demande de continuer. S’il ne s’est pas arrêté 20 secondes après que vous avez appuyé sur Arrêter, il est arrêté pour vous. Un outil (serveur MCP) déconnecté se reconnecte tout seul.",
+    helpQWaiting: "Pourquoi mon message attend-il dans la file ?",
+    helpAWaiting:
+      "La file affiche la raison sous un message en attente : la liste est en pause, une tâche précédente est encore en cours, ou l’IA ou un emplacement de travail libre n’est pas encore prêt. Il démarre tout seul dès que possible.",
+    ownAiOpen: "Ajouter un modèle local ou votre propre clé",
     setVault: "Identifiants enregistrés",
     setDescVault:
       "Identifiants que vos collègues peuvent utiliser sur les pages de connexion, remplis seulement quand vous cliquez.",
@@ -816,6 +906,28 @@ export const worldFeatures: Record<string, WorldDictionary> = {
       "Validez les demandes, discutez et lancez des routines depuis votre téléphone. Gratuit et privé.",
   },
   he: {
+    helpQVault: "איך עמיתים נכנסים לאתרים בלי לראות את הסיסמה שלי?",
+    helpAVault:
+      "הגדרות → כניסות שמורות: שמרו פעם אחת את פרטי הכניסה לאתר, או ייבאו קובץ CSV מ-Chrome, Edge, Firefox, Bitwarden או 1Password. כשעמית מגיע לדף הכניסה של אותו אתר ומבקש מכם, הכרטיס מציג מילוי: לחיצה אחת מקלידה את הפרטים בדף. העמית אף פעם לא רואה אותם, הם אף פעם לא נכנסים לצ'אט, והם מוגנים בהצפנה המובנית של Windows.",
+    helpQProfiles: "איך לשמור על הפרדה בין פרטי הכניסה לאתרים של כל לקוח?",
+    helpAProfiles:
+      "הגדרות → פרופילי דפדפן: צרו פרופיל אחד לכל לקוח או עסק ובחרו באיזה דפדפן כל עמית משתמש. עמיתים באותו פרופיל חולקים את פרטי הכניסה שלו, כך שמספיק להיכנס פעם אחת באחד מהדפדפנים שלהם. פרטי הכניסה של לקוחות אחרים אף פעם לא מתערבבים. עמית שלא שיבצתם בפרופיל ממשיך להשתמש בדפדפן משלו, כמו קודם.",
+    helpQOwnAi: "אפשר להשתמש במודל על ה-PC שלי, או במפתח API משלי?",
+    helpAOwnAi:
+      "כן. הגדרות → הבינה המלאכותית שלכם: לחצו על חיפוש בינה מלאכותית ב-PC הזה כדי למצוא את Ollama או LM Studio, או הוסיפו כל שירות תואם OpenAI (OpenRouter, Groq, DeepSeek, השרת של החברה שלכם) עם המפתח שלכם. אחר כך פתחו את ההגדרות של עמית, בחרו OpenCode בתור הבינה המלאכותית ובחרו אחד מהמודלים האלה. המפתחות נשמרים מוצפנים ונשלחים רק ל-PC הזה או דרך https://.",
+    helpQTelegramMore: "מה אפשר לעשות מ-Telegram?",
+    helpATelegramMore:
+      "כתבו כמו באפליקציה, או שלחו תמונות, קבצים והודעות קוליות: העמית מקבל אותם. השיבו לאחת ההודעות שלו כדי לשאול על ההודעה הזו. /stop עוצר את מה שהעמית עושה, /status מציג עם מי אתם מדברים ומה מחכה לכם, והלחצן / מציג את כל הפקודות. התשובות מגיעות עם טקסט מודגש, רשימות וקישורים.",
+    helpQDiagrams: "האם עמיתים יכולים לצייר תרשימים או לכתוב נוסחאות?",
+    helpADiagrams:
+      "כן. בקשו תרשים זרימה, ציר זמן, תרשים ארגוני או תרשים אחר, והוא יופיע כתמונה בתשובה. נוסחאות מתמטיות מוצגות בכתיבה תקינה, לא כקוד.",
+    helpQKeepsGoing: "מה אם עמית עוצר באמצע, או לא מפסיק?",
+    helpAKeepsGoing:
+      "אם עמית מסיים את התור שלו בזמן ששלבים במשימה שלו עדיין פתוחים, Sahkarmi מבקש ממנו להמשיך. אם הוא לא עצר 20 שניות אחרי שלחצתם על עצירה, הוא נעצר בשבילכם. כלי (שרת MCP) שהתנתק מתחבר מחדש מעצמו.",
+    helpQWaiting: "למה ההודעה שלי ממתינה בתור?",
+    helpAWaiting:
+      "התור מציג את הסיבה מתחת להודעה הממתינה: הרשימה מושהית, משימה קודמת עדיין רצה, או שהבינה המלאכותית או משבצת עבודה פנויה עדיין לא מוכנות. היא מתחילה מעצמה ברגע שאפשר.",
+    ownAiOpen: "הוספת מודל מקומי או מפתח משלכם",
     setVault: "כניסות שמורות",
     setDescVault: "פרטי כניסה שעמיתים יכולים להשתמש בהם בדפי כניסה, ממולאים רק כשאתם לוחצים.",
     vaultIntro:
@@ -1006,6 +1118,28 @@ export const worldFeatures: Record<string, WorldDictionary> = {
     setDescHost: "אשרו בקשות, שוחחו והריצו שגרות מהטלפון. חינם ופרטי.",
   },
   it: {
+    helpQVault: "Come accedono i colleghi ai siti web senza vedere la mia password?",
+    helpAVault:
+      "Impostazioni → Accessi salvati: salva una volta l’accesso a un sito web oppure importa un file CSV da Chrome, Edge, Firefox, Bitwarden o 1Password. Quando un collega arriva alla pagina di accesso di quel sito e te lo chiede, la scheda mostra Compila: un clic lo inserisce nella pagina. Il collega non lo vede mai, non finisce mai nella chat ed è protetto con la crittografia di Windows.",
+    helpQProfiles: "Come tengo separati gli accessi ai siti di ogni cliente?",
+    helpAProfiles:
+      "Impostazioni → Profili del browser: crea un profilo per ogni cliente o attività e scegli quale browser usa ciascun collega. I colleghi nello stesso profilo ne condividono gli accessi, quindi basta accedere una volta in uno qualsiasi dei loro browser. Gli accessi degli altri clienti non si mescolano mai. Un collega che non inserisci in un profilo mantiene il proprio browser, come prima.",
+    helpQOwnAi: "Posso usare un modello sul mio PC o una mia chiave API?",
+    helpAOwnAi:
+      "Sì. Impostazioni → La tua IA: premi Cerca IA su questo PC per trovare Ollama o LM Studio, oppure aggiungi qualsiasi servizio compatibile con OpenAI (OpenRouter, Groq, DeepSeek, il server della tua azienda) con la tua chiave. Poi apri le impostazioni di un collega, scegli OpenCode come IA e seleziona uno di quei modelli. Le chiavi sono protette e vengono inviate solo a questo PC o tramite https://.",
+    helpQTelegramMore: "Cosa posso fare da Telegram?",
+    helpATelegramMore:
+      "Scrivi come nell’app oppure invia foto, file e messaggi vocali: il collega li riceve. Rispondi a uno dei suoi messaggi per fare domande su quel messaggio. /stop ferma quello che il collega sta facendo, /status mostra con chi stai parlando e cosa ti aspetta, e il pulsante / elenca tutti i comandi. Le risposte arrivano con grassetto, elenchi e link.",
+    helpQDiagrams: "I colleghi possono disegnare diagrammi o scrivere formule?",
+    helpADiagrams:
+      "Sì. Chiedi un diagramma di flusso, una linea del tempo, un organigramma o un altro diagramma e comparirà come immagine nella risposta. Le formule matematiche appaiono scritte correttamente, non come codice.",
+    helpQKeepsGoing: "E se un collega si ferma a metà, o non si ferma?",
+    helpAKeepsGoing:
+      "Se un collega termina il suo turno mentre alcuni passaggi della sua attività sono ancora aperti, Sahkarmi gli chiede di continuare. Se non si è fermato 20 secondi dopo che hai premuto Ferma, viene fermato per te. Uno strumento (server MCP) che si è disconnesso si ricollega da solo.",
+    helpQWaiting: "Perché il mio messaggio è in attesa nella coda?",
+    helpAWaiting:
+      "La coda mostra il motivo sotto un messaggio in attesa: l’elenco è in pausa, un’attività precedente è ancora in corso, oppure l’IA o uno slot di lavoro libero non è ancora pronto. Parte da solo appena possibile.",
+    ownAiOpen: "Aggiungi un modello locale o la tua chiave",
     setVault: "Accessi salvati",
     setDescVault:
       "Accessi che i colleghi possono usare nelle pagine di accesso, inseriti solo quando fai clic.",
@@ -1205,6 +1339,28 @@ export const worldFeatures: Record<string, WorldDictionary> = {
     setDescHost: "Approva richieste, chatta ed esegui routine dal telefono. Gratis e privato.",
   },
   ja: {
+    helpQVault: "同僚は私のパスワードを見ずに、どうやってウェブサイトにログインしますか？",
+    helpAVault:
+      "設定 → 保存済みログイン：ウェブサイトのログイン情報を一度保存するか、Chrome、Edge、Firefox、Bitwarden、1Password から CSV ファイルを読み込みます。同僚がそのサイトのログインページに来てあなたに依頼すると、カードに「入力」が表示され、ワンクリックでページに入力されます。同僚がそれを見ることはなく、チャットに入ることもありません。また、Windows 自身の暗号化で保護されます。",
+    helpQProfiles: "顧客ごとにウェブサイトのログインを分けるには？",
+    helpAProfiles:
+      "設定 → ブラウザープロファイル：顧客や事業ごとにプロファイルを作成し、各同僚が使うブラウザーを選びます。同じプロファイルの同僚はそのログインを共有するので、どれか一つのブラウザーで一度ログインするだけで済みます。ほかの顧客のログインが混ざることはありません。プロファイルに入れていない同僚は、これまでどおり自分のブラウザーを使います。",
+    helpQOwnAi: "自分の PC 上のモデルや、自分の API キーを使えますか？",
+    helpAOwnAi:
+      "はい。設定 → 自分の AI：「この PC で AI を探す」を押して Ollama や LM Studio を見つけるか、OpenAI 互換のサービス（OpenRouter、Groq、DeepSeek、会社のサーバーなど）をキーと一緒に追加します。次に同僚の設定を開き、AI として OpenCode を選んで、そのモデルのいずれかを選択します。キーは暗号化して保管され、この PC か https:// 経由でのみ送信されます。",
+    helpQTelegramMore: "Telegram から何ができますか？",
+    helpATelegramMore:
+      "アプリと同じように書き込むか、写真、ファイル、ボイスメッセージを送ってください。同僚が受け取ります。同僚のメッセージに返信すると、そのメッセージについて質問できます。/stop で同僚の作業を止め、/status で話している相手とあなたを待っている内容を確認でき、/ ボタンですべてのコマンドが一覧表示されます。回答は太字、リスト、リンク付きで届きます。",
+    helpQDiagrams: "同僚は図を描いたり数式を書いたりできますか？",
+    helpADiagrams:
+      "はい。フローチャート、タイムライン、組織図などの図を頼むと、回答の中に画像として表示されます。数式はコードではなく、きれいな形で表示されます。",
+    helpQKeepsGoing: "同僚が途中で止まったり、止まらなかったりしたら？",
+    helpAKeepsGoing:
+      "タスクの手順がまだ残っているのに同僚がターンを終えると、Sahkarmi が続けるよう促します。「停止」を押して 20 秒たっても止まらない場合は、代わりに停止されます。切断されたツール（MCP サーバー）は自動で再接続されます。",
+    helpQWaiting: "メッセージがキューで待っているのはなぜですか？",
+    helpAWaiting:
+      "待機中のメッセージの下に、キューがその理由を表示します。リストが一時停止中、前のタスクがまだ実行中、または AI や空き作業枠の準備がまだ、のいずれかです。準備ができしだい自動で始まります。",
+    ownAiOpen: "ローカルモデルまたは自分のキーを追加",
     setVault: "保存したログイン",
     setDescVault:
       "同僚がログインページで使えるログイン情報です。クリックしたときだけ入力されます。",
@@ -1405,6 +1561,28 @@ export const worldFeatures: Record<string, WorldDictionary> = {
       "スマートフォンから依頼の承認、チャット、ルーティンの実行ができます。無料でプライベートです。",
   },
   ko: {
+    helpQVault: "동료가 제 비밀번호를 보지 않고 어떻게 웹사이트에 로그인하나요?",
+    helpAVault:
+      "설정 → 저장된 로그인: 웹사이트 로그인을 한 번 저장하거나 Chrome, Edge, Firefox, Bitwarden 또는 1Password에서 CSV 파일을 가져오세요. 동료가 그 사이트의 로그인 페이지에 도달해 요청하면 카드에 채우기가 표시되고, 한 번 클릭하면 페이지에 입력됩니다. 동료는 그 내용을 절대 보지 못하고, 채팅에 들어가지도 않으며, Windows 자체 암호화로 보호됩니다.",
+    helpQProfiles: "고객별 웹사이트 로그인을 어떻게 분리하나요?",
+    helpAProfiles:
+      "설정 → 브라우저 프로필: 고객이나 사업마다 프로필을 하나씩 만들고 각 동료가 사용할 브라우저를 선택하세요. 같은 프로필의 동료들은 그 로그인을 공유하므로, 그중 아무 브라우저에서나 한 번만 로그인하면 됩니다. 다른 고객의 로그인은 절대 섞이지 않습니다. 프로필에 넣지 않은 동료는 이전처럼 자신의 브라우저를 계속 사용합니다.",
+    helpQOwnAi: "제 PC의 모델이나 제 API 키를 사용할 수 있나요?",
+    helpAOwnAi:
+      "네. 설정 → 내 AI: 이 PC에서 AI 찾기를 눌러 Ollama나 LM Studio를 찾거나, 키를 입력해 OpenAI 호환 서비스(OpenRouter, Groq, DeepSeek, 회사 서버)를 추가하세요. 그런 다음 동료의 설정을 열고 AI로 OpenCode를 선택한 뒤 그 모델 중 하나를 고르세요. 키는 암호화되어 보관되며 이 PC나 https://로만 전송됩니다.",
+    helpQTelegramMore: "Telegram에서 무엇을 할 수 있나요?",
+    helpATelegramMore:
+      "앱에서처럼 메시지를 쓰거나 사진, 파일, 음성 메시지를 보내세요. 동료가 받습니다. 동료의 메시지에 답장하면 그 메시지에 대해 물어볼 수 있습니다. /stop은 동료가 하던 일을 멈추고, /status는 지금 대화 중인 상대와 나를 기다리는 일을 보여 주며, / 버튼은 모든 명령을 보여 줍니다. 답변은 굵은 글씨, 목록, 링크와 함께 옵니다.",
+    helpQDiagrams: "동료가 다이어그램을 그리거나 수식을 쓸 수 있나요?",
+    helpADiagrams:
+      "네. 순서도, 타임라인, 조직도 등 다이어그램을 요청하면 답변에 그림으로 나타납니다. 수학 수식은 코드가 아니라 제대로 된 모양으로 표시됩니다.",
+    helpQKeepsGoing: "동료가 중간에 멈추거나, 멈추지 않으면 어떻게 되나요?",
+    helpAKeepsGoing:
+      "작업 단계가 아직 남아 있는데 동료가 차례를 끝내면 Sahkarmi가 계속하라고 요청합니다. 중지를 누르고 20초가 지나도 멈추지 않으면 대신 중지됩니다. 연결이 끊긴 도구(MCP 서버)는 자동으로 다시 연결됩니다.",
+    helpQWaiting: "제 메시지가 왜 대기열에서 기다리고 있나요?",
+    helpAWaiting:
+      "대기 중인 메시지 아래에 대기열이 이유를 보여 줍니다. 목록이 일시 중지되었거나, 이전 작업이 아직 실행 중이거나, AI 또는 빈 작업 슬롯이 아직 준비되지 않은 경우입니다. 가능해지면 바로 자동으로 시작됩니다.",
+    ownAiOpen: "로컬 모델 또는 내 키 추가",
     setVault: "저장된 로그인",
     setDescVault: "동료가 로그인 페이지에서 쓸 수 있는 로그인 정보입니다. 클릭할 때만 입력됩니다.",
     vaultIntro:
@@ -1600,6 +1778,28 @@ export const worldFeatures: Record<string, WorldDictionary> = {
     setDescHost: "휴대폰에서 요청을 승인하고, 채팅하고, 루틴을 실행하세요. 무료이며 비공개입니다.",
   },
   nl: {
+    helpQVault: "Hoe loggen collega's in op websites zonder mijn wachtwoord te zien?",
+    helpAVault:
+      "Instellingen → Opgeslagen logins: sla de login van een website één keer op, of importeer een CSV-bestand uit Chrome, Edge, Firefox, Bitwarden of 1Password. Als een collega de inlogpagina van die site bereikt en het je vraagt, toont de kaart Invullen: met één klik wordt de login op de pagina ingevuld. De collega ziet hem nooit, hij komt nooit in de chat en hij is beveiligd met de eigen versleuteling van Windows.",
+    helpQProfiles: "Hoe houd ik de website-logins van elke klant gescheiden?",
+    helpAProfiles:
+      "Instellingen → Browserprofielen: maak een profiel voor elke klant of elk bedrijf en kies welke browser elke collega gebruikt. Collega's in één profiel delen de logins ervan, dus je logt maar één keer in via een van hun browsers. Logins van andere klanten raken nooit vermengd. Een collega die je niet in een profiel zet, houdt zijn eigen browser, net als voorheen.",
+    helpQOwnAi: "Kan ik een model op mijn eigen PC gebruiken, of mijn eigen API-sleutel?",
+    helpAOwnAi:
+      "Ja. Instellingen → Je eigen AI: druk op Zoek AI op deze PC om Ollama of LM Studio te vinden, of voeg een OpenAI-compatibele dienst toe (OpenRouter, Groq, DeepSeek, de server van je bedrijf) met je sleutel. Open daarna de instellingen van een collega, kies OpenCode als AI en kies een van die modellen. Sleutels worden versleuteld bewaard en alleen naar deze PC of via https:// verstuurd.",
+    helpQTelegramMore: "Wat kan ik doen vanuit Telegram?",
+    helpATelegramMore:
+      "Schrijf zoals in de app, of stuur foto's, bestanden en spraakberichten: de collega ontvangt ze. Beantwoord een van zijn berichten om iets over dat bericht te vragen. /stop stopt waar de collega mee bezig is, /status laat zien met wie je praat en wat op je wacht, en de knop / toont alle opdrachten. Antwoorden komen met vetgedrukte tekst, lijsten en links.",
+    helpQDiagrams: "Kunnen collega's diagrammen tekenen of formules schrijven?",
+    helpADiagrams:
+      "Ja. Vraag om een stroomdiagram, tijdlijn, organogram of ander diagram en het verschijnt als afbeelding in het antwoord. Wiskundige formules worden netjes weergegeven, niet als code.",
+    helpQKeepsGoing: "Wat als een collega halverwege stopt, of niet wil stoppen?",
+    helpAKeepsGoing:
+      "Als een collega zijn beurt beëindigt terwijl er nog stappen van zijn taak openstaan, vraagt Sahkarmi hem door te gaan. Als hij 20 seconden nadat je op Stoppen hebt gedrukt nog niet gestopt is, wordt hij voor je gestopt. Een tool (MCP-server) waarvan de verbinding wegviel, maakt vanzelf opnieuw verbinding.",
+    helpQWaiting: "Waarom wacht mijn bericht in de wachtrij?",
+    helpAWaiting:
+      "De wachtrij toont de reden onder een wachtend bericht: de lijst is gepauzeerd, een eerdere taak loopt nog, of de AI of een vrije werkplek is nog niet klaar. Het start vanzelf zodra het kan.",
+    ownAiOpen: "Lokaal model of eigen sleutel toevoegen",
     setVault: "Opgeslagen logins",
     setDescVault:
       "Logins die collega's op inlogpagina's kunnen gebruiken, alleen ingevuld als u klikt.",
@@ -1801,6 +2001,28 @@ export const worldFeatures: Record<string, WorldDictionary> = {
       "Keur verzoeken goed, chat en voer routines uit vanaf uw telefoon. Gratis en privé.",
   },
   pl: {
+    helpQVault: "Jak współpracownicy logują się na stronach, nie widząc mojego hasła?",
+    helpAVault:
+      "Ustawienia → Zapisane loginy: zapisz raz dane logowania do strony albo zaimportuj plik CSV z Chrome, Edge, Firefox, Bitwarden lub 1Password. Gdy współpracownik dotrze do strony logowania tej witryny i poprosi Cię o to, na karcie pojawi się Wypełnij: jedno kliknięcie wpisuje dane na stronie. Współpracownik nigdy ich nie widzi, nigdy nie trafiają do czatu i są zabezpieczone własnym szyfrowaniem Windows.",
+    helpQProfiles: "Jak oddzielić loginy do stron każdego klienta?",
+    helpAProfiles:
+      "Ustawienia → Profile przeglądarki: utwórz jeden profil dla każdego klienta lub firmy i wybierz, której przeglądarki używa każdy współpracownik. Współpracownicy w jednym profilu dzielą jego loginy, więc wystarczy zalogować się raz w dowolnej z ich przeglądarek. Loginy innych klientów nigdy się nie mieszają. Współpracownik, którego nie dodasz do profilu, zachowuje własną przeglądarkę, tak jak dotąd.",
+    helpQOwnAi: "Czy mogę używać modelu na własnym PC lub własnego klucza API?",
+    helpAOwnAi:
+      "Tak. Ustawienia → Twoja własna AI: naciśnij Szukaj AI na tym PC, aby znaleźć Ollama lub LM Studio, albo dodaj dowolną usługę zgodną z OpenAI (OpenRouter, Groq, DeepSeek, serwer Twojej firmy) ze swoim kluczem. Następnie otwórz ustawienia współpracownika, wybierz OpenCode jako AI i jeden z tych modeli. Klucze są zaszyfrowane i wysyłane wyłącznie do tego PC lub przez https://.",
+    helpQTelegramMore: "Co mogę zrobić przez Telegram?",
+    helpATelegramMore:
+      "Pisz jak w aplikacji albo wysyłaj zdjęcia, pliki i wiadomości głosowe: współpracownik je otrzyma. Odpowiedz na jedną z jego wiadomości, aby zapytać o tę wiadomość. /stop zatrzymuje to, co robi współpracownik, /status pokazuje, z kim rozmawiasz i co na Ciebie czeka, a przycisk / wyświetla wszystkie polecenia. Odpowiedzi zawierają pogrubiony tekst, listy i linki.",
+    helpQDiagrams: "Czy współpracownicy mogą rysować diagramy lub pisać wzory?",
+    helpADiagrams:
+      "Tak. Poproś o schemat blokowy, oś czasu, schemat organizacyjny lub inny diagram, a pojawi się jako obraz w odpowiedzi. Wzory matematyczne są wyświetlane poprawnie, a nie jako kod.",
+    helpQKeepsGoing: "Co, jeśli współpracownik zatrzyma się w połowie albo nie chce się zatrzymać?",
+    helpAKeepsGoing:
+      "Jeśli współpracownik zakończy swoją turę, gdy kroki jego zadania są wciąż otwarte, Sahkarmi poprosi go o kontynuowanie. Jeśli nie zatrzyma się w ciągu 20 sekund od naciśnięcia Zatrzymaj, zostanie zatrzymany za Ciebie. Narzędzie (serwer MCP), które się rozłączyło, połączy się ponownie samo.",
+    helpQWaiting: "Dlaczego moja wiadomość czeka w kolejce?",
+    helpAWaiting:
+      "Kolejka pokazuje powód pod oczekującą wiadomością: lista jest wstrzymana, wcześniejsze zadanie wciąż trwa albo AI lub wolne miejsce do pracy nie jest jeszcze gotowe. Wiadomość ruszy sama, gdy tylko będzie to możliwe.",
+    ownAiOpen: "Dodaj lokalny model lub własny klucz",
     setVault: "Zapisane loginy",
     setDescVault:
       "Loginy, których współpracownicy mogą używać na stronach logowania, wpisywane tylko po Twoim kliknięciu.",
@@ -2002,6 +2224,28 @@ export const worldFeatures: Record<string, WorldDictionary> = {
     setDescHost: "Zatwierdzaj prośby, czatuj i uruchamiaj rutyny z telefonu. Za darmo i prywatnie.",
   },
   pt: {
+    helpQVault: "Como os colegas entram em sites sem ver a minha senha?",
+    helpAVault:
+      "Configurações → Logins salvos: salve o login de um site uma vez ou importe um arquivo CSV do Chrome, Edge, Firefox, Bitwarden ou 1Password. Quando um colega chega à página de login desse site e pede a você, o cartão mostra Preencher: um clique digita o login na página. O colega nunca o vê, ele nunca vai para o chat e fica protegido com a própria criptografia do Windows.",
+    helpQProfiles: "Como mantenho separados os logins de sites de cada cliente?",
+    helpAProfiles:
+      "Configurações → Perfis de navegador: crie um perfil para cada cliente ou empresa e escolha qual navegador cada colega usa. Colegas no mesmo perfil compartilham os logins dele, então basta entrar uma vez em qualquer um dos navegadores deles. Os logins de outros clientes nunca se misturam. Um colega que você não colocar em um perfil continua com o próprio navegador, como antes.",
+    helpQOwnAi: "Posso usar um modelo no meu próprio PC ou a minha própria chave de API?",
+    helpAOwnAi:
+      "Sim. Configurações → Sua própria IA: clique em Procurar IA neste PC para encontrar o Ollama ou o LM Studio, ou adicione qualquer serviço compatível com OpenAI (OpenRouter, Groq, DeepSeek, o servidor da sua empresa) com a sua chave. Depois abra as configurações de um colega, escolha OpenCode como IA e selecione um desses modelos. As chaves ficam protegidas e só são enviadas para este PC ou por https://.",
+    helpQTelegramMore: "O que posso fazer pelo Telegram?",
+    helpATelegramMore:
+      "Escreva como no app ou envie fotos, arquivos e mensagens de voz: o colega recebe tudo. Responda a uma das mensagens dele para perguntar sobre aquela mensagem. /stop interrompe o que o colega está fazendo, /status mostra com quem você está falando e o que está esperando por você, e o botão / lista todos os comandos. As respostas vêm com negrito, listas e links.",
+    helpQDiagrams: "Os colegas podem desenhar diagramas ou escrever fórmulas?",
+    helpADiagrams:
+      "Sim. Peça um fluxograma, uma linha do tempo, um organograma ou outro diagrama e ele aparece como imagem na resposta. Fórmulas matemáticas aparecem escritas corretamente, não como código.",
+    helpQKeepsGoing: "E se um colega parar no meio do caminho, ou não parar?",
+    helpAKeepsGoing:
+      "Se um colega encerrar a vez dele com etapas da tarefa ainda abertas, o Sahkarmi pede que ele continue. Se ele não tiver parado 20 segundos depois de você clicar em Parar, ele é parado por você. Uma ferramenta (servidor MCP) que caiu é reconectada sozinha.",
+    helpQWaiting: "Por que minha mensagem está esperando na fila?",
+    helpAWaiting:
+      "A fila mostra o motivo abaixo de uma mensagem em espera: a lista está pausada, uma tarefa anterior ainda está em andamento, ou a IA ou um espaço de trabalho livre ainda não está pronto. Ela começa sozinha assim que possível.",
+    ownAiOpen: "Adicionar um modelo local ou sua própria chave",
     setVault: "Logins salvos",
     setDescVault:
       "Logins que os colegas podem usar em páginas de entrada, preenchidos só quando você clica.",
@@ -2200,6 +2444,28 @@ export const worldFeatures: Record<string, WorldDictionary> = {
     setDescHost: "Aprove pedidos, converse e execute rotinas pelo celular. Grátis e privado.",
   },
   ru: {
+    helpQVault: "Как коллеги входят на сайты, не видя моего пароля?",
+    helpAVault:
+      "Настройки → Сохранённые входы: сохраните данные для входа на сайт один раз или импортируйте файл CSV из Chrome, Edge, Firefox, Bitwarden или 1Password. Когда коллега доходит до страницы входа на этот сайт и просит вас, на карточке появляется кнопка «Заполнить»: один щелчок вводит данные на странице. Коллега их никогда не видит, они никогда не попадают в чат и защищены встроенным шифрованием Windows.",
+    helpQProfiles: "Как разделить входы на сайты для разных клиентов?",
+    helpAProfiles:
+      "Настройки → Профили браузера: создайте отдельный профиль для каждого клиента или бизнеса и выберите, каким браузером пользуется каждый коллега. Коллеги в одном профиле используют общие входы, поэтому достаточно войти один раз в любом из их браузеров. Входы других клиентов никогда не смешиваются. Коллега, которого вы не добавили в профиль, как и раньше, использует свой собственный браузер.",
+    helpQOwnAi: "Можно ли использовать модель на моём PC или мой собственный ключ API?",
+    helpAOwnAi:
+      "Да. Настройки → Ваш собственный ИИ: нажмите «Найти ИИ на этом PC», чтобы найти Ollama или LM Studio, или добавьте любой сервис, совместимый с OpenAI (OpenRouter, Groq, DeepSeek, сервер вашей компании), со своим ключом. Затем откройте настройки коллеги, выберите OpenCode в качестве ИИ и одну из этих моделей. Ключи хранятся в зашифрованном виде и отправляются только на этот PC или по https://.",
+    helpQTelegramMore: "Что можно делать через Telegram?",
+    helpATelegramMore:
+      "Пишите, как в приложении, или отправляйте фото, файлы и голосовые сообщения: коллега их получит. Ответьте на одно из его сообщений, чтобы спросить именно о нём. /stop останавливает то, что делает коллега, /status показывает, с кем вы говорите и что ждёт вас, а кнопка / показывает все команды. Ответы приходят с жирным текстом, списками и ссылками.",
+    helpQDiagrams: "Могут ли коллеги рисовать схемы или писать формулы?",
+    helpADiagrams:
+      "Да. Попросите блок-схему, временную шкалу, оргструктуру или другую схему, и она появится в ответе как картинка. Математические формулы отображаются правильно, а не в виде кода.",
+    helpQKeepsGoing: "Что, если коллега остановится на полпути или не будет останавливаться?",
+    helpAKeepsGoing:
+      "Если коллега завершает свой ход, когда шаги его задачи ещё не выполнены, Sahkarmi просит его продолжить. Если он не остановился через 20 секунд после нажатия «Стоп», его остановят за вас. Инструмент (сервер MCP), который отключился, подключается снова сам.",
+    helpQWaiting: "Почему моё сообщение ждёт в очереди?",
+    helpAWaiting:
+      "Под ожидающим сообщением очередь показывает причину: список на паузе, предыдущая задача ещё выполняется, или ИИ либо свободное рабочее место ещё не готовы. Сообщение запустится само, как только сможет.",
+    ownAiOpen: "Добавить локальную модель или свой ключ",
     setVault: "Сохранённые входы",
     setDescVault:
       "Данные для входа, которые сотрудники могут использовать на страницах входа. Заполняются только по вашему нажатию.",
@@ -2399,6 +2665,28 @@ export const worldFeatures: Record<string, WorldDictionary> = {
       "Подтверждайте запросы, общайтесь и запускайте процедуры с телефона. Бесплатно и конфиденциально.",
   },
   tr: {
+    helpQVault: "İş arkadaşları şifremi görmeden web sitelerine nasıl giriş yapar?",
+    helpAVault:
+      "Ayarlar → Kayıtlı girişler: bir web sitesinin giriş bilgilerini bir kez kaydedin veya Chrome, Edge, Firefox, Bitwarden ya da 1Password'den bir CSV dosyası içe aktarın. Bir iş arkadaşı o sitenin giriş sayfasına gelip sizden istediğinde kartta Doldur görünür: tek tıklama bilgileri sayfaya yazar. İş arkadaşı bunları asla görmez, sohbete asla girmez ve Windows'un kendi şifrelemesiyle korunur.",
+    helpQProfiles: "Her müşterinin web sitesi girişlerini nasıl ayrı tutarım?",
+    helpAProfiles:
+      "Ayarlar → Tarayıcı profilleri: her müşteri veya işletme için bir profil oluşturun ve her iş arkadaşının hangi tarayıcıyı kullanacağını seçin. Aynı profildeki iş arkadaşları o profilin girişlerini paylaşır, bu yüzden tarayıcılarından herhangi birinde bir kez giriş yapmanız yeterlidir. Diğer müşterilerin girişleri asla karışmaz. Bir profile eklemediğiniz iş arkadaşı, önceden olduğu gibi kendi tarayıcısını kullanmaya devam eder.",
+    helpQOwnAi: "Kendi PC'mdeki bir modeli veya kendi API anahtarımı kullanabilir miyim?",
+    helpAOwnAi:
+      "Evet. Ayarlar → Kendi yapay zekânız: Ollama veya LM Studio'yu bulmak için Bu PC'de yapay zekâ ara'ya basın ya da anahtarınızla OpenAI uyumlu herhangi bir hizmeti (OpenRouter, Groq, DeepSeek, şirketinizin sunucusu) ekleyin. Ardından bir iş arkadaşının ayarlarını açın, yapay zekâ olarak OpenCode'u seçin ve bu modellerden birini belirleyin. Anahtarlar şifreli saklanır ve yalnızca bu PC'ye veya https:// üzerinden gönderilir.",
+    helpQTelegramMore: "Telegram'dan neler yapabilirim?",
+    helpATelegramMore:
+      "Uygulamadaki gibi yazın ya da fotoğraf, dosya ve sesli mesaj gönderin: iş arkadaşı bunları alır. O mesaj hakkında soru sormak için mesajlarından birini yanıtlayın. /stop iş arkadaşının yaptığı işi durdurur, /status kiminle konuştuğunuzu ve sizi neyin beklediğini gösterir, / düğmesi de tüm komutları listeler. Yanıtlar kalın yazı, listeler ve bağlantılarla gelir.",
+    helpQDiagrams: "İş arkadaşları diyagram çizebilir veya formül yazabilir mi?",
+    helpADiagrams:
+      "Evet. Bir akış şeması, zaman çizelgesi, organizasyon şeması veya başka bir diyagram isteyin; yanıtta resim olarak görünür. Matematik formülleri kod olarak değil, düzgün yazılmış şekilde görünür.",
+    helpQKeepsGoing: "Bir iş arkadaşı yarıda durursa ya da durmazsa ne olur?",
+    helpAKeepsGoing:
+      "Bir iş arkadaşı görevinin adımları hâlâ açıkken sırasını bitirirse Sahkarmi ondan devam etmesini ister. Durdur'a bastıktan 20 saniye sonra hâlâ durmadıysa sizin için durdurulur. Bağlantısı kopan bir araç (MCP sunucusu) kendiliğinden yeniden bağlanır.",
+    helpQWaiting: "Mesajım neden kuyrukta bekliyor?",
+    helpAWaiting:
+      "Kuyruk, bekleyen mesajın altında nedenini gösterir: liste duraklatılmıştır, önceki bir görev hâlâ çalışıyordur ya da yapay zekâ veya boş bir çalışma yeri henüz hazır değildir. Mümkün olur olmaz kendiliğinden başlar.",
+    ownAiOpen: "Yerel model veya kendi anahtarınızı ekleyin",
     setVault: "Kayıtlı girişler",
     setDescVault:
       "Çalışma arkadaşlarının giriş sayfalarında kullanabileceği girişler; yalnızca siz tıkladığınızda doldurulur.",
@@ -2603,6 +2891,28 @@ export const worldFeatures: Record<string, WorldDictionary> = {
       "İstekleri onaylayın, sohbet edin ve rutinleri telefonunuzdan çalıştırın. Ücretsiz ve gizli.",
   },
   zh: {
+    helpQVault: "同事如何在看不到我密码的情况下登录网站？",
+    helpAVault:
+      "设置 → 已保存的登录：将网站的登录信息保存一次，或从 Chrome、Edge、Firefox、Bitwarden 或 1Password 导入 CSV 文件。当同事来到该网站的登录页面并向您请求时，卡片上会显示“填写”：点击一次即可填入页面。同事永远看不到它，它也不会进入聊天，并使用 Windows 自带的加密进行保护。",
+    helpQProfiles: "如何把每位客户的网站登录分开？",
+    helpAProfiles:
+      "设置 → 浏览器配置文件：为每位客户或每项业务创建一个配置文件，并选择每位同事使用哪个浏览器。同一配置文件中的同事共享其登录信息，因此只需在其中任一浏览器中登录一次。其他客户的登录信息绝不会混在一起。未放入任何配置文件的同事将像以前一样使用自己的浏览器。",
+    helpQOwnAi: "我可以使用自己 PC 上的模型或自己的 API 密钥吗？",
+    helpAOwnAi:
+      "可以。设置 → 您自己的 AI：点击“在此 PC 上查找 AI”来找到 Ollama 或 LM Studio，或用您的密钥添加任何兼容 OpenAI 的服务（OpenRouter、Groq、DeepSeek、您公司的服务器）。然后打开某位同事的设置，选择 OpenCode 作为 AI，并选择其中一个模型。密钥经过加密保存，只会发送到此 PC 或通过 https:// 发送。",
+    helpQTelegramMore: "我可以通过 Telegram 做什么？",
+    helpATelegramMore:
+      "像在应用中一样输入文字，或发送照片、文件和语音消息：同事都会收到。回复它的某条消息，即可就那条消息提问。/stop 会停止同事正在做的事，/status 会显示您正在与谁对话以及有什么在等您处理，/ 按钮会列出所有命令。回答支持粗体、列表和链接。",
+    helpQDiagrams: "同事能画图表或写公式吗？",
+    helpADiagrams:
+      "可以。请它画流程图、时间线、组织结构图或其他图表，它会以图片形式出现在回答中。数学公式会以规范的形式显示，而不是代码。",
+    helpQKeepsGoing: "如果同事做到一半停下，或者停不下来怎么办？",
+    helpAKeepsGoing:
+      "如果同事在任务步骤仍未完成时就结束了本轮，Sahkarmi 会请它继续。如果您按下“停止”20 秒后它仍未停止，系统会替您停止它。断开连接的工具（MCP 服务器）会自动重新连接。",
+    helpQWaiting: "为什么我的消息在队列中等待？",
+    helpAWaiting:
+      "队列会在等待中的消息下方显示原因：列表已暂停、之前的任务仍在运行，或者 AI 或空闲的工作位尚未就绪。一旦可以，它就会自动开始。",
+    ownAiOpen: "添加本地模型或您自己的密钥",
     setVault: "已保存的登录信息",
     setDescVault: "同事可在登录页面使用的登录信息，只有在您点击时才会填写。",
     vaultIntro:
