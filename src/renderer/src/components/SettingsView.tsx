@@ -40,6 +40,7 @@ import { HostSettings } from "./HostSettings";
 import { IntelligenceSettings } from "./IntelligenceSettings";
 import { McpSettings } from "./McpSettings";
 import { ModelSuggestions } from "./ModelSuggestions";
+import { MyChromeSettings } from "./MyChromeSettings";
 import { PermissionsSettings } from "./PermissionsSettings";
 import { ProviderConnect } from "./ProviderConnect";
 import { SkillsSettings } from "./SkillsSettings";
@@ -60,6 +61,7 @@ type SettingsSection =
   | "intelligence"
   | "voice"
   | "telegram"
+  | "mychrome"
   | "host"
   | "features"
   | "updates"
@@ -85,6 +87,10 @@ const SECTION_ICONS: Partial<Record<SettingsSection, { tone: string; path: strin
     path: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm3 15h2",
   },
   telegram: { tone: "#2AABEE", path: "M21 4 3 11l6 2.5L11.5 20 21 4zM9 13.5 21 4" },
+  mychrome: {
+    tone: "#1A73E8",
+    path: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-5.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM12 8.5h8.5M9 13.8 4.8 6.5M15 13.8l-4.3 7.1",
+  },
   ai: {
     tone: "#7C3AED",
     path: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 16l.7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16z",
@@ -128,6 +134,7 @@ const SECTION_GROUPS: Array<{ label: MessageKey; items: SectionItem[] }> = [
       { id: "voice", label: "setVoice", description: "setDescVoice" },
       { id: "host", label: "setHost", description: "setDescHost" },
       { id: "telegram", label: "setTelegram", description: "setDescTelegram" },
+      { id: "mychrome", label: "setMyChrome", description: "setDescMyChrome" },
     ],
   },
   {
@@ -572,6 +579,12 @@ export function SettingsView(props: SettingsViewProps) {
           {panel("telegram", () => (
             <section class="settings-card">
               <TelegramSettings bots={props.bots} />
+            </section>
+          ))}
+
+          {panel("mychrome", () => (
+            <section class="settings-card">
+              <MyChromeSettings />
             </section>
           ))}
 

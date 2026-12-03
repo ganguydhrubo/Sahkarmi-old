@@ -80,6 +80,7 @@ import { SharedMcpBridge } from "../backend/mcp/shared-bridge";
 import { serverEnvironment } from "../backend/mcp/windows-env";
 import { McpServerStore } from "../backend/mcp-servers";
 import { readMemory, setMemoryBudget } from "../backend/memory-pressure";
+import { MyChromeBridge } from "../backend/my-chrome-bridge";
 import { OrchestratorStore } from "../backend/orchestrator-store";
 import { classifyCommand } from "../backend/permission-policy";
 import { PermissionService } from "../backend/permission-service";
@@ -720,6 +721,22 @@ function registerTelegramIpc(telegram: TelegramBridge): void {
   handleTrusted(IPC_CHANNELS.telegramSetAllowPasswords, (input: unknown) =>
     telegram.setAllowPasswords(isObject(input) && input.allow === true),
   );
+}
+
+function registerMyChromeIpc(myChrome: MyChromeBridge | null): void {
+  const need = (): MyChromeBridge => {
+    if (!myChrome) throw new Error("My Chrome is not available in this copy of Sahkarmi.");
+    return myChrome;
+  };
+  handleTrusted(IPC_CHANNELS.myChromeStatus, () => need().status());
+  handleTrusted(IPC_CHANNELS.myChromeSetEnabled, (input: unknown) =>
+    need().setEnabled(isObject(input) && input.enabled === true),
+  );
+  handleTrusted(IPC_CHANNELS.myChromeNewCode, () => need().newCode());
+  handleTrusted(IPC_CHANNELS.myChromeOpenFolder, async () => {
+    const error = await shell.openPath(need().status().extensionFolder);
+    if (error) throw new Error(error);
+  });
 }
 
 function registerHostIpc(host: HostServer): void {
@@ -2390,11 +2407,27 @@ if (!hasSingleInstanceLock) {
       timings.mark("keys, coworkers, chats");
       configureApplicationProtocol();
       configureAttachmentProtocol(mailboxStore, store);
+      // My Chrome (off by default): a failure here must never stop the app from starting.
+      let myChrome: MyChromeBridge | null = null;
+      try {
+        myChrome = new MyChromeBridge(app.getPath("userData"), {
+          extensionFolder: app.isPackaged
+            ? join(process.resourcesPath, "chrome-extension")
+            : join(app.getAppPath(), "resources", "chrome-extension"),
+        });
+        await myChrome.initialize();
+        await myChrome.start();
+      } catch (error) {
+        appLog.write("warn", "My Chrome is unavailable", String(error));
+        myChrome = null;
+      }
+      registerMyChromeIpc(myChrome);
       browserHost = createCoworkerBrowser(
         mainWindow,
         store.downloadsRoot,
         join(app.getPath("userData"), BROWSER_STATE_FILE),
         join(app.getPath("userData"), BROWSER_PROFILE_DIR),
+        myChrome,
       );
       await browserHost.restore({
         botOfThread: (threadId) =>

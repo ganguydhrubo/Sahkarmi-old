@@ -419,6 +419,13 @@ const sahkarmiApi: SahkarmiDesktopApi = {
     setAllowPasswords: (allow: boolean) =>
       ipcRenderer.invoke(IPC_CHANNELS.telegramSetAllowPasswords, { allow }),
   },
+  myChrome: {
+    status: () => ipcRenderer.invoke(IPC_CHANNELS.myChromeStatus),
+    setEnabled: (enabled: boolean) =>
+      ipcRenderer.invoke(IPC_CHANNELS.myChromeSetEnabled, { enabled }),
+    newCode: () => ipcRenderer.invoke(IPC_CHANNELS.myChromeNewCode),
+    openFolder: () => ipcRenderer.invoke(IPC_CHANNELS.myChromeOpenFolder),
+  },
   host: {
     status: (options?: { refresh?: boolean }) =>
       ipcRenderer.invoke(IPC_CHANNELS.hostStatus, { refresh: options?.refresh === true }),

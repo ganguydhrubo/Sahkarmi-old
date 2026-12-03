@@ -226,6 +226,10 @@ export const IPC_CHANNELS = {
   telegramSetCoworker: "telegram:set-coworker",
   telegramUnpair: "telegram:unpair",
   telegramSetAllowPasswords: "telegram:set-allow-passwords",
+  myChromeStatus: "my-chrome:status",
+  myChromeSetEnabled: "my-chrome:set-enabled",
+  myChromeNewCode: "my-chrome:new-code",
+  myChromeOpenFolder: "my-chrome:open-folder",
   hostStatus: "host:status",
   hostSetEnabled: "host:set-enabled",
   hostSetStartWithWindows: "host:set-start-with-windows",
@@ -2544,6 +2548,8 @@ export interface SahkarmiDesktopApi {
   telegram: TelegramDesktopApi;
   /** Sahkarmi Host: use this PC from a phone. Absent in older builds and some tests. */
   host?: HostDesktopApi;
+  /** My Chrome: coworkers in the owner's own Chrome. Absent in older builds and some tests. */
+  myChrome?: MyChromeDesktopApi;
   customSkills: CustomSkillsDesktopApi;
   mcp: McpDesktopApi;
   workflow: WorkflowDesktopApi;
@@ -3087,6 +3093,29 @@ export interface TelegramDesktopApi {
   setCoworker: (botId: string) => Promise<TelegramStatus>;
   unpair: () => Promise<TelegramStatus>;
   setAllowPasswords: (allow: boolean) => Promise<TelegramStatus>;
+}
+
+/** My Chrome, as Settings shows it: coworkers in the owner's own Chrome through the extension. */
+export interface MyChromeStatus {
+  enabled: boolean;
+  /** The extension is connected and gave the right link code. */
+  connected: boolean;
+  /** The link code the owner types into the extension once. */
+  code: string;
+  /** The port the app listens on (127.0.0.1 only); null while it is off. */
+  port: number | null;
+  extensionVersion: string | null;
+  /** On/off changed since the app started: the change applies after a restart. */
+  restartNeeded: boolean;
+  /** The folder with the extension, for Chrome's "Load unpacked". */
+  extensionFolder: string;
+}
+
+export interface MyChromeDesktopApi {
+  status: () => Promise<MyChromeStatus>;
+  setEnabled: (enabled: boolean) => Promise<MyChromeStatus>;
+  newCode: () => Promise<MyChromeStatus>;
+  openFolder: () => Promise<void>;
 }
 
 /** A phone paired with Sahkarmi Host. Its key is stored only as a hash. */

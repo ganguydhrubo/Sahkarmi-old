@@ -13,6 +13,7 @@ import { intelligenceBn } from "./i18n-intelligence";
 import { marketplaceBn } from "./i18n-marketplace-bn";
 import { mcpBn } from "./i18n-mcp";
 import { memoryBn } from "./i18n-memory";
+import { myChromeBn } from "./i18n-my-chrome";
 import { onboardingBn } from "./i18n-onboarding";
 import { revampBn } from "./i18n-revamp";
 import { safetyBn } from "./i18n-safety";
@@ -321,4 +322,5 @@ export const bn: Dictionary = {
   ...skillPacksBn,
   ...onboardingBn,
   ...hostBn,
+  ...myChromeBn,
 };

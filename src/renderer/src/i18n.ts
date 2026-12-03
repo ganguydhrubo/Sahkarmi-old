@@ -11,6 +11,7 @@ import { intelligenceEn } from "./i18n-intelligence";
 import { marketplaceEn } from "./i18n-marketplace";
 import { mcpEn } from "./i18n-mcp";
 import { memoryEn } from "./i18n-memory";
+import { myChromeEn } from "./i18n-my-chrome";
 import { onboardingEn } from "./i18n-onboarding";
 import { revampEn } from "./i18n-revamp";
 import { safetyEn } from "./i18n-safety";
@@ -323,6 +324,7 @@ const en = {
   ...skillPacksEn,
   ...onboardingEn,
   ...hostEn,
+  ...myChromeEn,
   ...revampEn,
 };
 

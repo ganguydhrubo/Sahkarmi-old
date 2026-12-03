@@ -18,6 +18,8 @@ const ACP_AGENT_PROVIDERS = ALL_ACP_AGENT_PROVIDERS.filter((id) => !providerFeat
 import {
   AgentService,
   agentErrorText,
+  isChatTooLongError,
+  isModelGoneError,
   isNoisyDiagnostic,
   isQuotaError,
   isTransientError,
@@ -26,6 +28,7 @@ import {
   quotaNotice,
   SHORT_TOOL_WAIT_MS,
   searchExcerpt,
+  setTransientRetryDelaysForTests,
   skillRef,
   steerOutcome,
   taskGrantKey,
@@ -2038,6 +2041,81 @@ describe.sequential("AgentService", () => {
     expect(events.some((event) => event.type === "error" && event.code === "fallback_model")).toBe(
       false,
     );
+  });
+
+  it("hands one message to the backup AI when the AI is still busy after the retries", async () => {
+    process.env.SAHKARMI_CLAUDE_PATH = await createFakeClaude(root);
+    process.env.SAHKARMI_FAKE_FAIL_TURNS = "1,2,3";
+    process.env.SAHKARMI_FAKE_FAIL_MESSAGE = "API Error: 529 overloaded_error";
+    setTransientRetryDelaysForTests([20, 20]);
+    try {
+      const { store, mailbox } = stores();
+      service = new AgentService(store, mailbox, fakeBrowser());
+      service.configureEngineSettings(() => ({
+        ...DEFAULT_ENGINE_SETTINGS,
+        backupOrder: ["codex", "claude"],
+      }));
+      const events: AgentEvent[] = [];
+      service.on("event", (event) => events.push(event));
+      await service.initialize();
+      await service.ensureProvider("claude");
+
+      await service.sendMessage({ botId: "chief", text: "Summarise the ledger" });
+      await waitFor(
+        () => events.some((event) => event.type === "error" && event.code === "fallback_model"),
+        15_000,
+      );
+      const note = events.find(
+        (event) => event.type === "error" && event.code === "fallback_model",
+      );
+      expect(note && "message" in note ? note.message : "").toContain("ChatGPT is busy right now");
+      expect(note && "message" in note ? note.message : "").toContain(
+        "Your next message goes back to ChatGPT.",
+      );
+      // Two short retries came first, on the same AI.
+      expect(
+        events.filter((event) => event.type === "error" && event.code === "transient_retry"),
+      ).toHaveLength(2);
+      // A busy AI is not marked as out of its limit.
+      expect(events.some((event) => event.type === "notice" && event.code === "ai_switched")).toBe(
+        false,
+      );
+    } finally {
+      setTransientRetryDelaysForTests();
+    }
+  });
+
+  it("starts a fresh chat with a hand-over note when the chat grew too long, once", async () => {
+    process.env.SAHKARMI_FAKE_AUTO_COMPLETE = "Here is the October summary.";
+    process.env.SAHKARMI_FAKE_FAIL_TURNS = "2";
+    process.env.SAHKARMI_FAKE_FAIL_MESSAGE = "prompt is too long: 212000 tokens > 200000 maximum";
+    const { store, mailbox } = stores();
+    service = new AgentService(store, mailbox, fakeBrowser());
+    const events: AgentEvent[] = [];
+    service.on("event", (event) => events.push(event));
+    await service.initialize();
+    const turnStarts = async () =>
+      (await protocolMessages()).filter((message) => message.method === "turn/start");
+
+    await service.sendMessage({ botId: "chief", text: "Draft the GST summary for October" });
+    await waitFor(async () => (await turnStarts()).length === 1);
+    await waitFor(() =>
+      service?.listQueue("chief").deliveries.every((item) => item.status === "completed"),
+    );
+    await service.sendMessage({ botId: "chief", text: "Now add the November figures" });
+    await waitFor(() =>
+      events.some((event) => event.type === "notice" && event.code === "chat_renewed"),
+    );
+    await waitFor(async () => (await turnStarts()).length === 3);
+    const starts = await turnStarts();
+    const threads = starts.map((message) => (message.params as { threadId: string }).threadId);
+    // The re-sent message runs in a new chat, and carries the hand-over note.
+    expect(threads[2]).not.toBe(threads[0]);
+    const text = String(
+      (starts[2].params as { input?: Array<{ text?: string }> }).input?.[0]?.text ?? "",
+    );
+    expect(text).toContain("grew too long");
+    expect(text).toContain("Now add the November figures");
   });
 
   it("moves ChatGPT to the owner's other saved account at a usage limit and carries on", async () => {
@@ -4192,6 +4270,36 @@ describe("plan and credit limits", () => {
     ["ENOENT: no such file", false],
   ])("isTransientError(%j) is %s", (reason, expected) => {
     expect(isTransientError(reason)).toBe(expected);
+  });
+
+  it.each([
+    ["The model `gpt-4.1-legacy` does not exist or you do not have access to it.", true],
+    ["model_not_found", true],
+    ["Error: model 'claude-sonnet-3' has been deprecated", true],
+    ["HTTP 410 Gone: this model was removed", true],
+    ["Unknown model: gemini-1.0-pro", true],
+    ["404 Not Found: https://shop.example/page", false],
+    ["File not found: model.xlsx", false],
+    ["Overloaded", false],
+    ["You've hit your usage limit", false],
+  ])("isModelGoneError(%j) is %s", (reason, expected) => {
+    expect(isModelGoneError(reason)).toBe(expected);
+  });
+
+  it.each([
+    ["prompt is too long: 212000 tokens > 200000 maximum", true],
+    ["Your input exceeds the context window of this model.", true],
+    ["context_length_exceeded", true],
+    ["This model's maximum context length is 128000 tokens.", true],
+    ["input length and `max_tokens` exceed context limit", true],
+    ["Too many images in the request (max 100)", true],
+    ["HTTP 413 Payload Too Large", true],
+    ["Request too large for gpt-5 on tokens per min (TPM): Limit 30000", false],
+    ["rate_limit_error", false],
+    ["The prompt in notes.txt is long", false],
+    ["Overloaded", false],
+  ])("isChatTooLongError(%j) is %s", (reason, expected) => {
+    expect(isChatTooLongError(reason)).toBe(expected);
   });
 });
 

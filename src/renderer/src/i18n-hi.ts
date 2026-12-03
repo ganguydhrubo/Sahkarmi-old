@@ -13,6 +13,7 @@ import { intelligenceHi } from "./i18n-intelligence";
 import { marketplaceHi } from "./i18n-marketplace-hi";
 import { mcpHi } from "./i18n-mcp";
 import { memoryHi } from "./i18n-memory";
+import { myChromeHi } from "./i18n-my-chrome";
 import { onboardingHi } from "./i18n-onboarding";
 import { revampHi } from "./i18n-revamp";
 import { safetyHi } from "./i18n-safety";
@@ -323,4 +324,5 @@ export const hi: Dictionary = {
   ...skillPacksHi,
   ...onboardingHi,
   ...hostHi,
+  ...myChromeHi,
 };

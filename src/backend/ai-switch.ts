@@ -68,8 +68,11 @@ export interface SwitchNoteInput {
   messages: ConversationMessage[];
   from: AgentProviderId;
   to: AgentProviderId;
-  /** Why the chat moved: the owner picked another AI, or the first one ran out of its limit. */
-  reason: "owner" | "limit";
+  /**
+   * Why the chat moved: the owner picked another AI, the first one ran out of its limit, or the
+   * chat grew too long for the AI to read and starts again on the same AI.
+   */
+  reason: "owner" | "limit" | "too-long";
   /** The coworker's own task list when the old AI stopped, if it kept one. */
   plan?: TurnPlan | null;
   /** Files made or changed during this job, newest first (paths from the disk). */
@@ -168,9 +171,11 @@ export function switchNote(input: SwitchNoteInput): string | null {
   if (body.length > NOTE_CHAT_CHARS) body = `…${body.slice(-NOTE_CHAT_CHARS)}`;
 
   const why =
-    input.reason === "limit"
-      ? `${PROVIDER_LABELS[input.from]} could not carry on in the middle of this work (its usage limit is used up, or it stopped answering), so you (${PROVIDER_LABELS[input.to]}) are carrying it on.`
-      : `The owner moved this coworker from ${PROVIDER_LABELS[input.from]} to you (${PROVIDER_LABELS[input.to]}).`;
+    input.reason === "too-long"
+      ? "The earlier chat grew too long for you to read in one go (too much text or too many pictures), so Sahkarmi started a fresh chat for you."
+      : input.reason === "limit"
+        ? `${PROVIDER_LABELS[input.from]} could not carry on in the middle of this work (its usage limit is used up, or it stopped answering), so you (${PROVIDER_LABELS[input.to]}) are carrying it on.`
+        : `The owner moved this coworker from ${PROVIDER_LABELS[input.from]} to you (${PROVIDER_LABELS[input.to]}).`;
 
   return [
     "[Hand-over note from Sahkarmi. This is not from the owner.]",

@@ -520,6 +520,8 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #transientRetries = new Map<string, number>();
   /** Messages already sent again after an MCP server was left out (one resend each). */
   readonly #mcpSkipResent = new Set<string>();
+  /** Messages already sent again in a fresh chat after the chat grew too long (once each). */
+  readonly #longChatRescued = new Set<string>();
   /** Coworkers whose queue waits while a re-send is being prepared (model switch, backoff). */
   readonly #heldDrains = new Set<string>();
   /** Coworkers with a queued message waiting for a free turn slot (the concurrent-turn cap). */
@@ -2347,7 +2349,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   async #rememberBeforeSwitch(
     bot: BotSummary,
     to: AgentProvider,
-    reason: "owner" | "limit",
+    reason: "owner" | "limit" | "too-long",
   ): Promise<void> {
     try {
       const from = providerForBot(bot);
@@ -6898,6 +6900,8 @@ ${carryOver}`
         if (!(await this.#moveToBackup(botId, delivery, "usage limit"))) {
           await this.#fallBackToOtherFreeProvider(botId, delivery);
         }
+      } else if (isChatTooLongError(reason)) {
+        await this.#rescueLongChat(botId, delivery);
       } else if (isQuotaError(reason)) {
         await this.#recoverFromLimit(botId, delivery, reason);
       } else if (reason.includes(MCP_SERVER_SKIPPED_HINT)) {
@@ -6908,7 +6912,13 @@ ${carryOver}`
           this.#mcpSkipResent.add(nextId);
         }
       } else if (isTransientError(reason)) {
-        await this.#retryTransient(botId, turnId, delivery);
+        // Two short retries first; an AI still busy after them hands this one message to the
+        // backup AI (or the free model) instead of leaving the job stuck.
+        if (!(await this.#retryTransient(botId, turnId, delivery))) {
+          await this.#coverWhileUnavailable(botId, turnId, delivery, "busy");
+        }
+      } else if (isModelGoneError(reason)) {
+        await this.#coverWhileUnavailable(botId, turnId, delivery, "model-gone");
       }
     }
     this.#lastTurnError.delete(botId);
@@ -7145,6 +7155,57 @@ ${carryOver}`
     this.#leanChats.add(botId);
     this.emit("log", `repeated job of ${botId} starts in a clean chat (was ${oldThreadId})`);
     this.#emit({ type: "bots-changed", bots: this.#store.list() });
+    return true;
+  }
+
+  /**
+   * The AI refused the message because the chat had grown too long for it (too much text or too
+   * many pictures). The coworker gets a fresh chat on the same AI with the hand-over note (goal,
+   * plan, steps, files, latest messages), the owner keeps seeing the whole earlier chat, and the
+   * same message goes again once. A second failure is a real one and is shown as it is.
+   */
+  async #rescueLongChat(botId: string, delivery: DeliveryContext): Promise<boolean> {
+    if (!this.#canResend(delivery) || this.#longChatRescued.has(delivery.delivery.id)) {
+      return false;
+    }
+    const bot = this.#store.list().find((candidate) => candidate.id === botId);
+    if (!bot?.threadId || this.#snapshots.get(botId)?.activeTurnId) return false;
+    const provider = providerForBot(bot);
+    const oldThreadId = bot.threadId;
+    const live = this.#snapshots.get(botId);
+    // The hand-over note and the earlier chat on screen come from what the owner sees now.
+    await this.#rememberBeforeSwitch(bot, provider, "too-long");
+    if (live?.messages.length) await this.#aiSwitch.remember(botId, oldThreadId, live.messages);
+    await this.#store.clearThread(botId);
+    this.#threadToBot.delete(oldThreadId);
+    this.#loadedThreads.delete(oldThreadId);
+    this.#freshReads.delete(botId);
+    this.#sentMemories.forget(oldThreadId);
+    this.#contextBudgets.delete(oldThreadId);
+    this.#snapshots.set(botId, {
+      botId,
+      threadId: null,
+      activeTurnId: null,
+      revision: (live?.revision ?? 0) + 1,
+      messages: [],
+    });
+    this.emit(
+      "log",
+      `chat of ${botId} was too long; fresh chat on ${provider} (was ${oldThreadId})`,
+    );
+    this.#emit({ type: "bots-changed", bots: this.#store.list() });
+    try {
+      const nextId = await this.#resend(botId, delivery);
+      this.#longChatRescued.add(nextId);
+    } catch {
+      return false;
+    }
+    this.#emit({
+      type: "notice",
+      botId,
+      code: "chat_renewed",
+      message: `This chat had grown too long for ${friendlyAiName(provider)} to read, so ${bot.name} carries on in a fresh chat with a note of the work so far. The earlier messages stay here.`,
+    });
     return true;
   }
 
@@ -7852,7 +7913,7 @@ ${carryOver}`
         message.turnId === turnId && (message.itemType === "toolCall" || Boolean(message.tool)),
     );
     if (usedTools) return false;
-    const delayMs = TRANSIENT_RETRY_DELAYS_MS[attempts] ?? 8_000;
+    const delayMs = transientRetryDelaysMs[attempts] ?? 8_000;
     this.#emitError(
       "transient_retry",
       `The AI service had a brief problem, so this message is being sent again in ${Math.round(delayMs / 1000)} s (try ${attempts + 1} of ${MAX_TRANSIENT_RETRIES}).`,
@@ -7861,6 +7922,53 @@ ${carryOver}`
     const nextId = await this.#resend(botId, delivery, { delayMs });
     this.#transientRetries.set(nextId, attempts + 1);
     return true;
+  }
+
+  /**
+   * The coworker's AI is still busy after the short retries, or says its model is gone: this one
+   * message goes to the next ready AI in the owner's backup order, else to the free model. The
+   * coworker's own AI is not marked as limited and the next message goes back to it, so a short
+   * outage never moves anyone for long. Never after the turn used a tool: running those steps
+   * again on another AI could do them twice.
+   */
+  async #coverWhileUnavailable(
+    botId: string,
+    turnId: string,
+    delivery: DeliveryContext,
+    why: "busy" | "model-gone",
+  ): Promise<boolean> {
+    if (!this.#canResend(delivery)) return false;
+    const bot = this.#store.list().find((candidate) => candidate.id === botId);
+    if (!bot) return false;
+    const usedTools = this.#snapshots
+      .get(botId)
+      ?.messages.some(
+        (message) =>
+          message.turnId === turnId && (message.itemType === "toolCall" || Boolean(message.tool)),
+      );
+    if (usedTools) return false;
+    const from = providerForBot(bot);
+    const fromName = friendlyAiName(from);
+    const what =
+      why === "busy"
+        ? `${sentenceStart(fromName)} is busy right now`
+        : `${sentenceStart(fromName)} says this coworker's model is no longer available`;
+    const target = this.#backupFor(from);
+    const covered = target
+      ? await this.#fallBackTo(
+          botId,
+          delivery,
+          DEFAULT_MODEL_FOR_PROVIDER[target],
+          (name) =>
+            `${what}, so ${name} is answering this message on ${friendlyAiName(target)}. Your next message goes back to ${fromName}.`,
+        )
+      : await this.#fallBackToFreeModel(
+          botId,
+          delivery,
+          why === "busy" ? "is busy right now" : "says this model is no longer available",
+        );
+    if (covered) this.emit("log", `${botId}: ${from} ${why}; one message covered`);
+    return covered;
   }
 
   /**
@@ -9199,7 +9307,35 @@ const WATCHDOG_TICK_MS = 60_000;
 
 /** At most this many brief-fault retries per message, after these waits. */
 const MAX_TRANSIENT_RETRIES = 2;
-const TRANSIENT_RETRY_DELAYS_MS = [2_000, 8_000] as const;
+const TRANSIENT_RETRY_DELAYS_MS: readonly number[] = [2_000, 8_000];
+let transientRetryDelaysMs: readonly number[] = TRANSIENT_RETRY_DELAYS_MS;
+
+/** Tests only: shorter waits between brief-fault retries. No argument restores the real ones. */
+export function setTransientRetryDelaysForTests(delays?: readonly number[]): void {
+  transientRetryDelaysMs = delays ?? TRANSIENT_RETRY_DELAYS_MS;
+}
+
+/**
+ * The AI says the chosen model is gone or unknown (removed, renamed, retired), so a backup can
+ * still answer. Needs a model word next to a "gone" word, so an ordinary 404 page never counts.
+ */
+export function isModelGoneError(reason: string): boolean {
+  if (isQuotaError(reason) || isTransientError(reason)) return false;
+  return /\bmodel_not_found\b|\b(?:model|engine)\b[^\n]{0,80}?\b(?:not found|does not exist|doesn't exist|is not available|no longer (?:available|supported)|has been (?:deprecated|removed|retired|shut down)|is deprecated|was removed)\b|\b(?:unknown|invalid|unsupported) model\b|\b(?:HTTP|status(?: code)?|error|code)\b[\s:=#(]*410\b/i.test(
+    reason,
+  );
+}
+
+/**
+ * The chat has grown past what the AI can read in one go (too many words, too many or too big
+ * pictures). A token-per-minute rate limit ("Request too large … per min") is a limit, not this.
+ */
+export function isChatTooLongError(reason: string): boolean {
+  if (/per min|\bTPM\b|rate.?limit|quota/i.test(reason)) return false;
+  return /prompt is too long|context_length_exceeded|context[ _-]?window[^\n.]{0,40}?(?:exceed|full)|exceeds? (?:the )?(?:model'?s? )?(?:maximum )?context|maximum context length|input length and [`']?max_tokens[`']? exceed|input (?:token count|tokens?)[^\n.]{0,60}?exceeds?|too many (?:images|tokens)|request_too_large|request too large|\b(?:HTTP|status(?: code)?|error|code)\b[\s:=#(]*413\b|payload too large|conversation (?:is )?too long/i.test(
+    reason,
+  );
+}
 
 /** Google's harness logs pages of startup chatter at ERROR level that mean nothing to the owner. */
 export function isNoisyDiagnostic(provider: AgentProvider, message: string): boolean {
