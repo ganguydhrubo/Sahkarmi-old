@@ -260,6 +260,10 @@
               : /itch\.io/.test(href) ? "itch"
               : /uptodown\.com/.test(href) ? "uptodown"
               : /obtainium/.test(href) ? "obtainium"
+              : /github\.com\/sponsors\//i.test(href) ? "sponsor"
+              : /wa\.me\/\?text=/i.test(href) ? "share"
+              : /wa\.me\/[0-9]/i.test(href) ? "whatsapp"
+              : /(^|\/)#support$/.test(href) ? "support"
               : /github\.com\/ganguydhrubo\//i.test(href) ? "github"
               : "";
           }
