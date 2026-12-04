@@ -169,7 +169,8 @@ async function post(
 }
 
 describe("webhook server", () => {
-  const ports = [49625 + Math.floor(Math.random() * 300)];
+  // Port 0: the system picks a free port. A fixed random port can fall in a range Windows reserves.
+  const ports = [0];
   const routine = (id: string, enabled: boolean, kind: "webhook" | null = "webhook") => ({
     id,
     name: id,
@@ -200,7 +201,8 @@ describe("webhook server", () => {
 
       await hooks.sync([routine("r1", true), routine("plain", true, null)]);
       const url = hooks.info("r1").url as string;
-      expect(url).toMatch(new RegExp(`^http://127\\.0\\.0\\.1:${ports[0]}/routines/r1\\?key=`));
+      expect(hooks.port).toBeGreaterThan(0);
+      expect(url).toMatch(new RegExp(`^http://127\\.0\\.0\\.1:${hooks.port}/routines/r1\\?key=`));
       expect(hooks.info("plain").url).toBeNull();
       const key = new URL(url).searchParams.get("key") as string;
       const bare = url.split("?")[0];
