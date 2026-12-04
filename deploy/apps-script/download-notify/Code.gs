@@ -662,6 +662,8 @@ function recordClickTally(props, day, click) {
 
 var SITE_CHANNELS = {
   store: 1, github: 1, winget: 1, scoop: 1, brew: 1, itch: 1, uptodown: 1, obtainium: 1,
+  // Money signals for the owner's dashboard: Support section, GitHub Sponsors, WhatsApp help, share.
+  support: 1, sponsor: 1, whatsapp: 1, share: 1,
 };
 
 /** A visit to the site or a click on a store / GitHub / copy button: per-day totals, no mail. */
