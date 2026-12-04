@@ -45,7 +45,6 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
-    "upstream:check": "node scripts/check-upstream.mjs",
     "test:backend": "vitest run src/backend",
     "test:browser": "bun scripts/browser-smoke.ts",
     "test:codex": "bun scripts/codex-doctor.ts --strict",
