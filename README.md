@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **This is the old Sahkarmi repository (versions up to 0.38). It is no longer updated.**
+> The current Sahkarmi, with the latest version and downloads, is here: **https://github.com/ganguydhrubo/Sahkarmi**
+> Website: https://sahkarmi.site/
+
 <p align="center">
   <img src="build/logo.svg" width="104" alt="Sahkarmi logo: two overlapping rounded shapes in saffron and indigo" />
 </p>
